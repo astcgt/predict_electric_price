@@ -64,7 +64,12 @@ def main():
         print(df.round(1).to_string(index=False))
         # figure: ensemble rows only
         e = df[df.strategy.str.endswith("/ens") | (df.strategy == "mean7")].copy()
-        e["fam"] = e.strategy.str.extract(r"^(s\d|mean7)")[0].str.upper().str.replace("MEAN7", "mean7")
+        def fam_of(name):
+            if name == "mean7": return "mean7"
+            if "ridge" in name or "lgbm" in name: return "control"
+            m = pd.Series([name]).str.extract(r"^(s\d)")[0].iloc[0]
+            return m.upper() if isinstance(m, str) else "control"
+        e["fam"] = e.strategy.map(fam_of)
         fig, ax = plt.subplots(figsize=(9, 0.5 * len(e) + 1.5))
         y = np.arange(len(e))[::-1]
         cols = [PAL.get(fm, "#666666") for fm in e.fam]
@@ -80,7 +85,7 @@ def main():
         fig, ax = plt.subplots(figsize=(10, 3.8))
         for name, d in rows.items():
             if name == "mean7" or name.endswith("/ens"):
-                fm = name.split("_")[0].upper() if name != "mean7" else "mean7"
+                fm = "mean7" if name == "mean7" else ("control" if ("ridge" in name or "lgbm" in name) else name[:2].upper())
                 ax.plot(np.cumsum(d - base), lw=1.6 if name != "mean7" else 1.0, color=PAL.get(fm, "#666666"), label=name)
         for x in (28, 56):
             ax.axvline(x, color="#e5e5e5", lw=1)
