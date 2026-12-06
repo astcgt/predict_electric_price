@@ -134,8 +134,8 @@ def fig_robustness():
             ax.bar(x + (k - 1) * w, vals, width=w - 0.03, color=col, label=lab, edgecolor="white")
         ax.axhline(0, color=PAL["floor"], lw=1)
         ax.set_xticks(x); ax.set_xticklabels(["none", "×0.7", "×1.5", "+20 $/MWh", "+50 $/MWh"], fontsize=8)
-        ax.set_ylabel("dev revenue minus mean7 under the same transform ($)")
-        ax.set_title(f"{b}: robustness to a level shift of all prices (inputs and truth)", loc="left", fontsize=10)
+        ax.set_ylabel("revenue − mean7, same transform ($)")
+        ax.set_title(f"{b}: level shift of all prices (inputs + truth), dev 282 days", loc="left", fontsize=10)
     axes[0].legend(frameon=False, fontsize=8)
     fig.tight_layout(); fig.savefig(FIG / "fig7_robustness.png", dpi=160); plt.close(fig)
 
@@ -156,7 +156,7 @@ def fig_dfl_pairs(df):
         ax.axvline(0, color=PAL["floor"], lw=1.2, ls="--")
         ax.set_yticks(y); ax.set_yticklabels([r[0] for r in rows], fontsize=8)
         ax.set_xlabel("dev revenue minus mean7 floor ($, seed mean ± seed sd)")
-        ax.set_title(f"{b}: same network, MSE loss (grey) vs decision-focused loss (orange)", loc="left", fontsize=10)
+        ax.set_title(f"{b}: MSE loss (grey) vs decision-focused loss (orange)", loc="left", fontsize=10)
     fig.tight_layout(); fig.savefig(FIG / "fig8_dfl_vs_mse.png", dpi=160); plt.close(fig)
 
 
@@ -174,9 +174,9 @@ def fig_online():
             d = [per[f"{v}|{b}|dev_fold_{i}"]["total"] - per[f"base|{b}|dev_fold_{i}"]["total"] for i in range(10)]
             ax.bar(x + (k - 1.5) * w, d, width=w - 0.02, color=col, label=f"{lab} (Σ {sum(d):+,.0f})", edgecolor="white")
         ax.axhline(0, color=PAL["floor"], lw=1); ax.set_xticks(x); ax.set_xticklabels([f"f{i}" for i in range(10)], fontsize=8)
-        ax.set_ylabel("revenue minus plain tf_03 ensemble ($ per dev fold)"); ax.set_ylim(-900, 300)
-        ax.set_title(f"{b}: online recalibration wrappers around the S1 winner", loc="left", fontsize=10)
-    axes[0].legend(frameon=False, fontsize=7)
+        ax.set_ylabel("revenue − plain tf_03 ensemble ($/fold)"); ax.set_ylim(-900, 300)
+        ax.set_title(f"{b}: online wrappers around the S1 winner (dev)", loc="left", fontsize=10)
+        ax.legend(frameon=False, fontsize=7, loc="lower left")
     fig.tight_layout(); fig.savefig(FIG / "fig9_online.png", dpi=160); plt.close(fig)
 
 
