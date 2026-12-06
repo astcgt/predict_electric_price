@@ -1,0 +1,12 @@
+data_raw/
+starter_raw/
+results/**/*.pt
+results/**/*.pth
+results/**/checkpoints/
+results/**/*.npy
+results/**/*.npz
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.zip
+!submission/*.zip
