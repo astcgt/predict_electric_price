@@ -28,6 +28,16 @@ def main():
     ap.add_argument("--only", default=None, help="comma-separated config names to run")
     args = ap.parse_args()
     torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "2")))
+    # one live process per configs file: a duplicate queue entry exits immediately instead of clashing
+    lock = Path(args.configs).with_suffix(".lock")
+    if lock.exists():
+        try:
+            other = int(lock.read_text().strip())
+            os.kill(other, 0)
+            print(f"another run_cv (pid {other}) is working on {args.configs}; exiting"); return
+        except (ValueError, ProcessLookupError, PermissionError):
+            pass
+    lock.write_text(str(os.getpid()))
     seeds = [int(s) for s in args.seeds.split(",")]
     cfgs = json.loads(Path(args.configs).read_text())
     if args.only:
@@ -40,6 +50,7 @@ def main():
             print("skip", r.name); continue
         r.run()
         done.write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
+    lock.unlink(missing_ok=True)
     print("ALL DONE")
 
 
