@@ -86,7 +86,18 @@
 【待補：完整表格與 fig3_strategy_dev、fig6_seasonal；hold-out 表與 fig4／fig5】
 
 ## 根據文獻／GitHub 還可以再優化的方向
-【待補：依最終結果整理，候選包括：狀態相依的終端價值（近似動態規劃）、以排序／top-k 命中為目標的 ranking loss、conformal／robust DFL、跨架構 ensemble 的 DFL 微調、每日局部標準化、負電價日專用模式⋯】
+
+依本專案量到的瓶頸排序（先寫「還剩多少空間」，再寫「文獻怎麼做」）：
+
+1. **峰值小時的排序才是收益來源（Exp12），但我們的損失函數沒有直接對它最佳化。** 決策導向損失（SPO+／PFYL）已經是間接做法；更直接的是 learning-to-rank／top-k 命中損失（例如 LambdaRank 式的 pairwise loss 只對「最高／最低 2–4 小時」計分），或 Lago et al. 2021（*Applied Energy*，epftoolbox）強調的「peak timing」評估。預期空間：mean7 到 oracle 的 4.5k 美元中，S2b 目前拿到約 1.1k。
+2. **午夜 SoC 的價值是狀態相依的，不是常數（Exp18）。** 常數終端價值完全無效；文獻做法是近似動態規劃／價值函數學習（Jiang & Powell 2015 的儲能套利 ADP；Kotary et al. 2021 的 end-to-end CO 綜述）：用 rollout 估 V(SoC_24, 明日特徵)，再把 V 當終端項餵給 LP。天花板只有 1%（Exp10），所以這是「最後 1%」的工程。
+3. **穩健／保形決策導向學習。** 隱藏測試集可能是另一年；Chenreddy & Delage 2024、Yeh et al. 2025 的 robust／conformal DFL 直接在損失裡放不確定集。本專案的 mean7 混合（Exp19）是它的零成本近似；完整版可以讓 w 隨「今天的預測可信度」變動（例如用重建的前 5 天 OOF 誤差當權重）。
+4. **每日完整重訓（daily recalibration）而不是 5 步 SGD。** epftoolbox（Lago et al.）的 LEAR／DNN 基準每天用全部已揭露資料重訓；我們的 OnlineFineTune 只做 5 步、且在尖峰日出事（Exp18）。合法版本：評測期間每天把已揭露的 (特徵, 價格) 加進緩衝、每天重訓一個小 ridge／today_linear 校正層（CPU 30 秒內做得到），只在跨年度時才可能有可測收益。
+5. **lossy 專用的雙門檻決策。** η=0.95 讓「小價差」不值得交易、負電價讓「同時充放」有利可圖；Exp14 顯示代理電池 η 一致就多賺 1.6%。再進一步可以用 Mensch & Blondel 的可微分 DP 直接把 MILP 的二元充放模式納入訓練（本專案的 soft-DP 溫度沒調好），或 PyEPO（Tang & Khalil 2022）裡的 DBB／NCE 損失。
+6. **Ensemble 的組成。** 組員 Exp09 顯示 3–4 個種子飽和；本專案 dev 上所有 today_linear 設定的差距都在種子雜訊內（Exp13），所以與其再調超參數，不如把「MSE 版 + SPO+ 版 + 不同 hist」混成跨目標 ensemble（Exp08 的跨架構 ensemble 思路）；成本只在訓練，推論仍 < 0.1 秒/天。
+7. **不該做的**：更大的 Transformer／更長訓練（Exp13 飽和）、擴散模型情境（Exp17：風險中立單日決策用不到分布）、純 MLP 直接策略（Exp16）。
+
+參考實作：PyEPO（github.com/khalil-research/PyEPO，SPO+／PFYL／DBB／NCE）、epftoolbox（github.com/jeslago/epftoolbox，EPF 基準與每日重校正）、pytorch-forecasting（N-BEATS／TFT 類時間序列骨幹）、cvxpylayers／OptNet（可微分 LP 層，若要把 LP 本身放進網路）。
 
 ## 附錄 A：流程與工具
 - 所有 GPU 工作經 `gpusched` 排程（佇列、顯存帳、自動分卡），`preflight` 檢查後才排；每個會產生結論的步驤先寫預先註冊並 commit，跑完寫結論稽核（`postflight --check` 全過才寫進本檔）。
