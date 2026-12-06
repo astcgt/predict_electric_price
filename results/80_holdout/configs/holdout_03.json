@@ -1,0 +1,63 @@
+[
+ {
+  "name": "s1c_s1c_09",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "lr": 0.0003,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 4,
+  "dropout": 0.2,
+  "loss": "mse",
+  "epochs": 150,
+  "src": "12_s1c/s1c_09",
+  "role": "winner"
+ },
+ {
+  "name": "s3_pol_lossy_mlp256_h1_w7",
+  "kind": "policy",
+  "model": "mlp",
+  "hidden": 256,
+  "layers": 2,
+  "hist_days": 1,
+  "battery": "lossy",
+  "batteries": [
+   "lossy"
+  ],
+  "window": 7,
+  "epochs": 150,
+  "batch": 64,
+  "lr": 0.001,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "input_noise": 0.05,
+  "src": "30_s3/pol_lossy_mlp256_h1_w7",
+  "role": "winner"
+ },
+ {
+  "name": "s4_diff_resid_mean7_h2_median",
+  "kind": "diffusion",
+  "hist_days": 2,
+  "hidden": 256,
+  "cond_dim": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "T": 200,
+  "sample_steps": 50,
+  "K": 64,
+  "epochs": 1500,
+  "lr": 0.001,
+  "wd": 0.0001,
+  "batch": 64,
+  "target_mode": "resid_mean7",
+  "rule": "median",
+  "alpha": 0.2,
+  "beta": 0.5,
+  "src": "40_s4/diff_resid_mean7_h2_median",
+  "role": "winner"
+ }
+]

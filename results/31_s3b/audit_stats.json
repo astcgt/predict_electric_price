@@ -1,0 +1,189 @@
+{
+ "exp": "31_s3b",
+ "best": {
+  "lossy": {
+   "config": "31_s3b/pol_lossy_tf_tl_h1_lr0.0003",
+   "summary": "results/31_s3b/pol_lossy_tf_tl_h1_lr0.0003_d772e354/summary.json",
+   "per_fold_gain_vs_mean7": [
+    -906.4,
+    -443.4,
+    -473.5,
+    -360.0,
+    -415.9,
+    -153.7,
+    -198.2,
+    -52.0,
+    -177.8,
+    -346.4
+   ],
+   "per_fold_seed_mean": [
+    7870.1,
+    6780.9,
+    10009.3,
+    8697.1,
+    7330.7,
+    9753.6,
+    9316.2,
+    6229.6,
+    5724.3,
+    4220.8
+   ],
+   "sum": -3527,
+   "sd": 239.9,
+   "max_gap": 432.9,
+   "folds_positive": 0,
+   "total_seed_mean": 75933,
+   "total_ens": 75507,
+   "mean7": 79460,
+   "oracle": 84146,
+   "gain_pct": -4.44,
+   "pct_oracle": 90.2,
+   "mean7_oracle_gap": 4686,
+   "ratio_gain_to_gap": -0.75,
+   "shape": {
+    "ratio": 2.907,
+    "crit": 3.219,
+    "main_sd": 148.896,
+    "verdict": "否",
+    "raw": "n = 10｜sd = 239.901｜最大相鄰間隔 = 432.9｜主群 sd = 148.896（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.907｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 239.9，最大相鄰間隔 = 432.9，主群 sd = 148.9\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.91 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+   }
+  },
+  "lossless": {
+   "config": "31_s3b/pol_lossless_tf_tl_h1_lr0.001",
+   "summary": "results/31_s3b/pol_lossless_tf_tl_h1_lr0.001_e92ee321/summary.json",
+   "per_fold_gain_vs_mean7": [
+    -310.8,
+    -71.1,
+    47.5,
+    28.3,
+    -206.9,
+    -852.4,
+    -116.8,
+    -97.2,
+    -34.6,
+    -58.5
+   ],
+   "per_fold_seed_mean": [
+    10561.1,
+    8208.8,
+    11166.5,
+    9426.9,
+    7819.2,
+    9944.4,
+    10581.9,
+    7152.0,
+    6867.9,
+    5770.0
+   ],
+   "sum": -1673,
+   "sd": 262.9,
+   "max_gap": 541.6,
+   "folds_positive": 2,
+   "total_seed_mean": 87499,
+   "total_ens": 87617,
+   "mean7": 89171,
+   "oracle": 93717,
+   "gain_pct": -1.88,
+   "pct_oracle": 93.4,
+   "mean7_oracle_gap": 4546,
+   "ratio_gain_to_gap": -0.37,
+   "shape": {
+    "ratio": 4.832,
+    "crit": 3.219,
+    "main_sd": 112.081,
+    "verdict": "是",
+    "raw": "n = 10｜sd = 262.908｜最大相鄰間隔 = 541.6｜主群 sd = 112.081（主群 n = 9）\n最大間隔 ÷ 主群 sd = 4.832｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 262.9，最大相鄰間隔 = 541.6，主群 sd = 112.1\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 4.83 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+   }
+  }
+ },
+ "refs": {},
+ "seed_noise": {
+  "lossless": {
+   "n_configs": 4,
+   "median_abs_seed_diff": 1536,
+   "p90_abs_seed_diff": 2608
+  },
+  "lossy": {
+   "n_configs": 4,
+   "median_abs_seed_diff": 724,
+   "p90_abs_seed_diff": 2152
+  }
+ },
+ "derived": {
+  "note": "per_fold = seed-mean(config) - seed-mean(10_s1/tf_03) per dev fold; seeds = per-seed dev totals; paired_t over the 10 folds",
+  "seed_scale_2x_median": {
+   "lossless": 3072,
+   "lossy": 1448
+  },
+  "pol_lossy_tf_tl_h1_lr0.0003_vs_ref": {
+   "lossless": null,
+   "lossy": {
+    "vs": "10_s1/tf_03",
+    "per_fold": [
+     -1077,
+     -452,
+     -757,
+     -407,
+     -545,
+     -227,
+     -313,
+     -186,
+     -293,
+     -338
+    ],
+    "sum": -4596,
+    "pct": -5.71,
+    "folds_positive": 0,
+    "seeds": {
+     "0": 77247,
+     "1": 74618
+    },
+    "abs_seed_diff": 2629,
+    "paired_t": -5.32
+   }
+  },
+  "pol_lossless_tf_tl_h1_lr0.001_vs_ref": {
+   "lossless": {
+    "vs": "10_s1/tf_03",
+    "per_fold": [
+     -316,
+     -3,
+     -229,
+     -47,
+     -384,
+     -1000,
+     -112,
+     -179,
+     -69,
+     -40
+    ],
+    "sum": -2381,
+    "pct": -2.65,
+    "folds_positive": 0,
+    "seeds": {
+     "0": 87331,
+     "1": 87666
+    },
+    "abs_seed_diff": 336,
+    "paired_t": -2.55
+   },
+   "lossy": null
+  },
+  "ref_seeds": {
+   "lossless": {
+    "seeds": {
+     "0": 89847,
+     "1": 89911
+    },
+    "abs_seed_diff": 64
+   },
+   "lossy": {
+    "seeds": {
+     "0": 80530,
+     "1": 80528
+    },
+    "abs_seed_diff": 2
+   }
+  }
+ }
+}

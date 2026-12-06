@@ -58,7 +58,12 @@
 
 ## Exp16 – 策略 S3：端到端直接學排程（30_s3、31_s3b）
 - **測試內容**：網路把九個輸入（含 SoC、days_remaining）直接映成 24 小時動作，經可微分投影層保證可行，損失 = 多日 rollout 的負實際收益（解析式策略梯度，window 5／7 天）；MLP 與 today_linear Transformer 骨幹，lossless／lossy 各自訓練。
-- **主要發現**：【待補：第一次執行時損失少一個負號（策略在做反向套利，收益 ≈ −mean7），閘門 G2「訓練收益必須隨 epoch 上升」抓到並作廢重跑；重跑後 pol_lossless_mlp256_h2_w7 lossless 87,059（低於 mean7 2.4%）。其餘設定完成後填入。】
+- **主要發現**：
+  - **端到端策略全部低於 mean7 地板**：12 組 lossless、12 組 lossy 設定中沒有一組超過 mean7。lossless 最佳 pol_lossless_tf_tl_h1_lr0.001（31_s3b，today_linear 骨幹）87,499（oracle 的 93.4%，比 mean7 少 1,673，-1.88%）；lossy 最佳 pol_lossy_mlp256_h1_w7（30_s3，MLP）78,053（92.8%，少 1,407，-1.77%）。比 S1 的 tf_03 少 2,381／2,476，是五個家族中最低的。判定：不採用。
+  - **閘門 G2 救了一次**：第一次執行時 bess/policy.py 的損失少一個負號，策略在做「反向套利」（收益 ≈ −mean7，例如 fold 0 −10,329 vs mean7 10,872）。G2「訓練收益必須隨 epoch 上升」抓到並作廢；修正後重跑，320 + 160 個折×種子的訓練收益全部上升且為正。
+  - **為什麼學不過 PTO**：策略確實學到「低價充、高價放」（收益達 oracle 的 93%，遠高於不動作的 0），但峰值小時的排序精度不及「mean7 餵 LP」。本題的最適化層（LP/MILP）精確可解，用神經網路去學一個已能精確解出的排程，等於放棄求解器的精確性；S2 的 DFL（保留求解器、只改訓練目標）才是任務損失在本題的正確用法（Exp14／15）。
+  - today_linear 骨幹（31_s3b）在 lossless 比原清單最佳多 440，在 lossy 反而少 2,120（lossy 的 tf_tl 策略種子間差 2,629，很不穩）。window 7 ≥ window 5（lossless +163／+17，lossy +351／+97），符合預先預測 P3；跨種子 sd（167.8／65.2）大於 S1／S2 但沒到 1%（P2 部分符合）。
+  - 稽核：results/030_S3_POLICY_CONCLUSION_AUDIT.md（通過，判定不採用）。S3 的 hold-out 代表（家族參考）：pol_lossless_tf_tl_h1_lr0.001（lossless）、pol_lossy_mlp256_h1_w7（lossy）。
 
 ## Exp17 – 策略 S4：擴散模型情境預測（40_s4）
 - **測試內容**：條件式 DDPM 直接對 24 維電價向量建模（條件 = 九個輸入的編碼），每天 DDIM 抽 K=64 條情境，以情境平均／中位數／CVaR（α=0.2, β=0.5）排程；9 組 × 10 折 × 2 種子、每組 1,500 epochs。
