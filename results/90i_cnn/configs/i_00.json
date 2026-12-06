@@ -1,0 +1,61 @@
+[
+ {
+  "name": "cnn2d_h7_mse",
+  "model": "cnn2d",
+  "hist_days": 7,
+  "epochs": 100,
+  "batch": 32,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "loss": "mse"
+ },
+ {
+  "name": "cnn2d_h3_mse",
+  "model": "cnn2d",
+  "hist_days": 3,
+  "epochs": 100,
+  "batch": 32,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "loss": "mse"
+ },
+ {
+  "name": "gaf_h7_mse",
+  "model": "gaf",
+  "hist_days": 7,
+  "epochs": 100,
+  "batch": 32,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "ch": 16,
+  "loss": "mse"
+ },
+ {
+  "name": "tcn_h7_mse",
+  "model": "tcn",
+  "hist_days": 7,
+  "epochs": 100,
+  "batch": 32,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "ch": 64,
+  "layers": 5,
+  "loss": "mse"
+ },
+ {
+  "name": "cnn2d_h7_mse_resid",
+  "model": "cnn2d",
+  "hist_days": 7,
+  "epochs": 100,
+  "batch": 32,
+  "lr": 0.0003,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "loss": "mse",
+  "target_mode": "resid_mean7"
+ }
+]

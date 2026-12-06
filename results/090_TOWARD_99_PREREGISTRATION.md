@@ -77,3 +77,14 @@
 - results/90a_generalization/、results/90b_ceiling/、results/90c_hpsearch/、results/90d_moe/、results/90e_embed/、results/90f_rl/、results/90g_lit/、results/90h_combo/、results/91_holdout2/（第二次 hold-out）；
 - 各輪紀錄 results/90_rounds.json（候選、巢狀分數、Y_round、有效與否、停止判定）；
 - results/090_TOWARD_99_CONCLUSION_AUDIT.md；report/REPORT.md 加 Exp23+。
+
+
+## 修訂 1（2026-12-07 07:45 (+0800)；此時 R1 的 90e／90d／90g 與 96 組超參數中的 75 組已看過，90h 基礎組合已看過，PPO 未跑）
+使用者問「有嘗試變成圖然後用 CNN 嗎」——兩階段都沒有卷積模型。加入子實驗 **I 卷積／影像編碼**（算在 R2，計分與其他候選完全相同：巢狀 dev、Y_round、相對現任 tl_spo）：
+- I1 歷史網格當圖：(k+1 列 × 24 行 × 4 通道 [淨負載預測、實際淨負載、電價、今日遮罩]) 的 2D CNN（3×3 ×2 → (k+1)×1 收合天軸 → 逐小時 1D 頭），k ∈ {7, 3}；
+- I2 Gramian Angular Summation Field（Wang & Oates 2015）：168 小時電價、168 小時淨負載預測、「前 144 小時預測＋今日 24 小時預測」各轉一張 168×168 GASF 圖 → 3 通道 strided CNN → 4×4 池化 ＋ 昨日電價與今日預測原值 → 24 小時；
+- I3 1D 擴張卷積（TCN，5 層、擴張 1–16）在 [168 小時歷史 ; 24 小時未來] 序列上，當「有卷積但不是圖」的對照；
+- 每種 MSE 與 SPO+ 各一版；I1／I2 另加 resid_mean7 目標版（影像編碼會丟掉絕對價位）。共 10 組，2 種子 10 折，epochs 100、lr 3e-4、wd 1e-2、batch 32、dropout 0.1（與 S1 家族相同，不另搜超參數）。
+- 閘門：G0 重現閘門重跑（models.py 只新增類別，舊路徑不變）；其餘閘門同本文。
+- 事先預測 P11：I1／I3 落在 tf_03 ±Y_round 內、低於 tl_spo；I2（GASF）比 tf_03 低 > Y_round（影像丟掉尺度，282 天訓練不足）；沒有一組達到 Y_round。
+- 輸出：results/90i_cnn/；R2 計分把 90i_cnn 併入候選池（scripts/90_nested_score.py 的 ROUNDS["R2"]）。

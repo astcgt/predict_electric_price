@@ -65,6 +65,92 @@ class NBeatsXLite(nn.Module):
         return out.view(-1, self.horizon, 24, self.n_out)
 
 
+# --------------------------------------------------------------------------- 090-I: "time series as image" CNN families
+def _ctx(x, include_state):
+    parts = [x["cal"], x["extra"]] + ([x["soc"], x["days_remaining"]] if include_state else [])
+    return torch.cat(parts, 1)
+
+
+class HistGridCNN(nn.Module):
+    """2D CNN on the history grid 'image': rows = days (yesterday .. k days ago, then today), cols = 24 hours, channels =
+    [net-load forecast, realised net load, price, is_today]. Today's row carries only the forecast (load/price = 0, mask = 1).
+    Two 3x3 conv layers, then a (k+1)x1 conv collapses the day axis -> per-hour features -> linear head (+ context)."""
+    def __init__(self, hist_days, ch=32, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.conv = nn.Sequential(nn.Conv2d(4, ch, 3, padding=1), nn.GELU(), nn.Conv2d(ch, 2 * ch, 3, padding=1), nn.GELU(),
+                                  nn.Conv2d(2 * ch, 2 * ch, (hist_days + 1, 1)), nn.GELU())           # -> (B,2ch,1,24)
+        self.ctx = nn.Linear(CAL_DIM + 50 + (2 if include_state else 0), 2 * ch)
+        self.head = nn.Sequential(nn.Dropout(dropout), nn.Conv1d(2 * ch, 2 * ch, 3, padding=1), nn.GELU(), nn.Conv1d(2 * ch, horizon * n_out, 1))
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"]                                                                   # (B,k,24,3)
+        today = torch.cat([x["today"][:, :, :1], torch.zeros(B, 24, 2, device=hist.device)], -1)[:, None]   # (B,1,24,3)
+        img = torch.cat([hist, today], 1)                                                  # (B,k+1,24,3)
+        mask = torch.zeros(B, self.k + 1, 24, 1, device=hist.device); mask[:, -1] = 1.0
+        img = torch.cat([img, mask], -1).permute(0, 3, 1, 2)                               # (B,4,k+1,24)
+        h = self.conv(img).squeeze(2)                                                      # (B,2ch,24)
+        h = h + self.ctx(_ctx(x, self.include_state))[:, :, None]
+        return self.head(h).permute(0, 2, 1).reshape(B, self.horizon, 24, self.n_out)
+
+
+def gasf(series):
+    """Gramian Angular Summation Field (Wang & Oates 2015). series (B,L) -> (B,L,L): cos(phi_i + phi_j), phi = arccos of the
+    series min-max rescaled to [-1,1] within each window."""
+    lo, hi = series.min(1, keepdim=True).values, series.max(1, keepdim=True).values
+    z = (2 * (series - lo) / (hi - lo).clamp(min=1e-6) - 1).clamp(-1 + 1e-6, 1 - 1e-6)
+    phi = torch.arccos(z)
+    return torch.cos(phi[:, :, None] + phi[:, None, :])
+
+
+class GAFCNN(nn.Module):
+    """Time series -> images -> CNN: channel 0 = GASF of the last 24k hours of realised prices (chronological), channel 1 =
+    GASF of the matching net-load forecasts, channel 2 = GASF of the series [forecasts of the last 24(k-1) h, today's 24 h
+    forecast] (same length). Strided convs -> 4x4 pooled features + context -> 24 outputs."""
+    def __init__(self, hist_days, ch=16, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.conv = nn.Sequential(nn.Conv2d(3, ch, 5, stride=2, padding=2), nn.GELU(), nn.Conv2d(ch, 2 * ch, 3, stride=2, padding=1), nn.GELU(),
+                                  nn.Conv2d(2 * ch, 4 * ch, 3, stride=2, padding=1), nn.GELU(), nn.AdaptiveAvgPool2d(4))
+        self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(4 * ch * 16 + CAL_DIM + 50 + (2 if include_state else 0) + 48, 256), nn.GELU(),
+                                  nn.Dropout(dropout), nn.Linear(256, horizon * 24 * n_out))
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"].flip(1)                                                           # chronological: k days ago .. yesterday
+        price = hist[..., 2].reshape(B, -1); fc = hist[..., 0].reshape(B, -1)
+        fc_today = torch.cat([hist[:, 1:, :, 0].reshape(B, -1), x["today"][:, :, 0]], 1)
+        img = torch.stack([gasf(price), gasf(fc), gasf(fc_today)], 1)                      # (B,3,24k,24k)
+        h = self.conv(img).flatten(1)
+        # raw last-day price profile and today's forecast go straight to the head (the image loses absolute level)
+        h = torch.cat([h, _ctx(x, self.include_state), x["hist"][:, 0, :, 2], x["today"][:, :, 0]], 1)
+        return self.head(h).view(B, self.horizon, 24, self.n_out)
+
+
+class TCN1D(nn.Module):
+    """1D dilated convolution over the hourly sequence [24k past hours (fc, load, price, 0) ; 24 future hours (fc, 0, 0, 1)];
+    the last 24 positions are read out as the forecast (control for the 2D 'image' models: convolution without the image)."""
+    def __init__(self, hist_days, ch=64, layers=5, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.inp = nn.Conv1d(4, ch, 1)
+        self.blocks = nn.ModuleList([nn.Sequential(nn.Conv1d(ch, ch, 3, padding=2 ** i, dilation=2 ** i), nn.GELU(), nn.Dropout(dropout)) for i in range(layers)])
+        self.ctx = nn.Linear(CAL_DIM + 50 + (2 if include_state else 0), ch)
+        self.out = nn.Conv1d(ch, horizon * n_out, 1)
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"].flip(1).reshape(B, -1, 3)                                         # (B,24k,3) chronological
+        past = torch.cat([hist, torch.zeros(B, hist.shape[1], 1, device=hist.device)], -1)
+        fut = torch.cat([x["today"][:, :, :1], torch.zeros(B, 24, 2, device=hist.device), torch.ones(B, 24, 1, device=hist.device)], -1)
+        seq = torch.cat([past, fut], 1).permute(0, 2, 1)                                   # (B,4,24k+24)
+        h = self.inp(seq) + self.ctx(_ctx(x, self.include_state))[:, :, None]
+        for blk in self.blocks:
+            h = h + blk(h)
+        return self.out(h[:, :, -24:]).permute(0, 2, 1).reshape(B, self.horizon, 24, self.n_out)
+
+
 class MoEFFN(nn.Module):
     """090-D1: sparsely gated mixture-of-experts feed-forward (top-k softmax gate, Switch-style load-balance aux loss)."""
     def __init__(self, d, ff, n_experts=4, top_k=2, dropout=0.0):
@@ -240,6 +326,12 @@ def _build(cfg, include_state=False):
         return MLPForecaster(k, cfg.get("hidden", 256), cfg.get("layers", 2), cfg.get("dropout", 0.1), H, n_out, include_state)
     if kind == "nbeats":
         return NBeatsXLite(k, cfg.get("hidden", 256), cfg.get("blocks", 3), cfg.get("layers", 2), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "cnn2d":
+        return HistGridCNN(k, cfg.get("ch", 32), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "gaf":
+        return GAFCNN(k, cfg.get("ch", 16), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "tcn":
+        return TCN1D(k, cfg.get("ch", 64), cfg.get("layers", 5), cfg.get("dropout", 0.1), H, n_out, include_state)
     if kind == "transformer":
         return TokenTransformer(k, cfg.get("d_model", 64), cfg.get("nhead", 4), cfg.get("layers", 2),
                                 cfg.get("dec_layers", 1), cfg.get("dropout", 0.1), cfg.get("head", "decoder"),

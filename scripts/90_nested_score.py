@@ -22,7 +22,7 @@ OUT = ROOT / "results/90_rounds.json"
 B = ("lossless", "lossy")
 OLD_EXPS = ("10_s1", "11_s1b", "12_s1c", "20_s2", "21_s2b", "30_s3", "31_s3b", "40_s4", "50_s5")
 ROUNDS = {"R1": ("90c_hpsearch", "90d_moe", "90e_embed", "90g_lit"),
-          "R2": ("90f_rl", "90h_combo"),
+          "R2": ("90f_rl", "90h_combo", "90i_cnn"),
           "R3": ("90r3_refine",)}
 INCUMBENT = {"lossless": "21_s2b/tl_spo_a0", "lossy": "21_s2b/tl_spo_a0.5"}
 HEAD = json.load(open(ROOT / "results/00_headroom/headroom.json"))["table"]
@@ -33,8 +33,11 @@ def load_pool(exps):
     """name -> {b: {"folds": [10 seed-mean values], "seeds": {s: total}, "n_seeds": k}} for complete configs."""
     pool = {}
     for exp in exps:
-        for f in sorted(glob.glob(str(ROOT / "results" / exp / "*" / "summary.json"))):
-            s = json.load(open(f))
+        entries = [json.load(open(f)) for f in sorted(glob.glob(str(ROOT / "results" / exp / "*" / "summary.json")))]
+        tpath = ROOT / "results" / exp / "table.json"          # CPU experiments (90h) write one table instead of per-run dirs
+        if tpath.exists():
+            entries += [{"name": n, "folds": v["folds"]} for n, v in json.load(open(tpath))["table"].items()]
+        for s in entries:
             if not s.get("folds"):
                 continue
             name = f"{exp}/{s['name']}"
@@ -52,7 +55,7 @@ def load_pool(exps):
                 M = np.array([[per_seed[sd][i] for i in range(10)] for sd in sorted(per_seed)])
                 rec[b] = {"folds": M.mean(0).tolist(), "seeds": {sd: float(sum(per_seed[sd].values())) for sd in sorted(per_seed)},
                           "n_seeds": len(per_seed)}
-            if rec:
+            if rec and not s["name"].startswith("ctrl:"):
                 pool[name] = rec
     return pool
 
