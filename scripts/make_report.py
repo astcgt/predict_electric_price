@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "report" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
 PAL = {"S1": "#257de0", "S2": "#f47230", "S3": "#00b894", "S4": "#f2a600", "S5": "#ee7fac", "control": "#666666", "floor": "#9c9c9c", "oracle": "#191919"}
-FAMILY_OF = {"10_s1": "S1", "11_s1b": "S1", "20_s2": "S2", "30_s3": "S3", "40_s4": "S4", "50_s5": "S5"}
+FAMILY_OF = {"10_s1": "S1", "11_s1b": "S1", "12_s1c": "S1", "20_s2": "S2", "21_s2b": "S2", "30_s3": "S3", "31_s3b": "S3", "40_s4": "S4", "50_s5": "S5"}
 ORACLE = {"lossless": 93717.0, "lossy": 84146.0}
 FLOOR = {"lossless": 89171.0, "lossy": 79460.0}
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
