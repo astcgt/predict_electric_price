@@ -1,0 +1,138 @@
+[
+ {
+  "name": "ridge_h1_a1",
+  "model": "ridge",
+  "hist_days": 1,
+  "alpha": 1.0
+ },
+ {
+  "name": "ridge_h1_a10",
+  "model": "ridge",
+  "hist_days": 1,
+  "alpha": 10.0
+ },
+ {
+  "name": "ridge_h1_a100",
+  "model": "ridge",
+  "hist_days": 1,
+  "alpha": 100.0
+ },
+ {
+  "name": "ridge_h1_a1000",
+  "model": "ridge",
+  "hist_days": 1,
+  "alpha": 1000.0
+ },
+ {
+  "name": "ridge_h2_a1",
+  "model": "ridge",
+  "hist_days": 2,
+  "alpha": 1.0
+ },
+ {
+  "name": "ridge_h2_a10",
+  "model": "ridge",
+  "hist_days": 2,
+  "alpha": 10.0
+ },
+ {
+  "name": "ridge_h2_a100",
+  "model": "ridge",
+  "hist_days": 2,
+  "alpha": 100.0
+ },
+ {
+  "name": "ridge_h2_a1000",
+  "model": "ridge",
+  "hist_days": 2,
+  "alpha": 1000.0
+ },
+ {
+  "name": "ridge_h7_a1",
+  "model": "ridge",
+  "hist_days": 7,
+  "alpha": 1.0
+ },
+ {
+  "name": "ridge_h7_a10",
+  "model": "ridge",
+  "hist_days": 7,
+  "alpha": 10.0
+ },
+ {
+  "name": "ridge_h7_a100",
+  "model": "ridge",
+  "hist_days": 7,
+  "alpha": 100.0
+ },
+ {
+  "name": "ridge_h7_a1000",
+  "model": "ridge",
+  "hist_days": 7,
+  "alpha": 1000.0
+ },
+ {
+  "name": "lgbm_h1_n300_l7",
+  "model": "lgbm",
+  "hist_days": 1,
+  "n_estimators": 300,
+  "num_leaves": 7,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h1_n300_l15",
+  "model": "lgbm",
+  "hist_days": 1,
+  "n_estimators": 300,
+  "num_leaves": 15,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h1_n800_l7",
+  "model": "lgbm",
+  "hist_days": 1,
+  "n_estimators": 800,
+  "num_leaves": 7,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h1_n800_l15",
+  "model": "lgbm",
+  "hist_days": 1,
+  "n_estimators": 800,
+  "num_leaves": 15,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h2_n300_l7",
+  "model": "lgbm",
+  "hist_days": 2,
+  "n_estimators": 300,
+  "num_leaves": 7,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h2_n300_l15",
+  "model": "lgbm",
+  "hist_days": 2,
+  "n_estimators": 300,
+  "num_leaves": 15,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h2_n800_l7",
+  "model": "lgbm",
+  "hist_days": 2,
+  "n_estimators": 800,
+  "num_leaves": 7,
+  "lr": 0.03
+ },
+ {
+  "name": "lgbm_h2_n800_l15",
+  "model": "lgbm",
+  "hist_days": 2,
+  "n_estimators": 800,
+  "num_leaves": 15,
+  "lr": 0.03
+ }
+]

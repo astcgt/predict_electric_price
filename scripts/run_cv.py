@@ -1,0 +1,40 @@
+"""Run a list of configs through the CV/hold-out Runner. Resumable.
+
+usage: python scripts/run_cv.py --exp 10_s1 --configs path.json [--seeds 0,1,2] [--mode dev|holdout] [--device cuda]
+Writes results/<exp>/<name>_<hash>/summary.json per config and a DONE marker per config.
+"""
+from __future__ import annotations
+import argparse, json, sys, time, os
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import torch
+from bess.cv import Runner, RESULTS, cfg_hash
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--exp", required=True)
+    ap.add_argument("--configs", required=True)
+    ap.add_argument("--seeds", default="0")
+    ap.add_argument("--mode", default="dev")
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--only", default=None, help="comma-separated config names to run")
+    args = ap.parse_args()
+    torch.set_num_threads(int(os.environ.get("OMP_NUM_THREADS", "2")))
+    seeds = [int(s) for s in args.seeds.split(",")]
+    cfgs = json.loads(Path(args.configs).read_text())
+    if args.only:
+        keep = set(args.only.split(","))
+        cfgs = [c for c in cfgs if c.get("name") in keep]
+    for cfg in cfgs:
+        r = Runner(args.exp, cfg, seeds, args.device, mode=args.mode)
+        done = r.dir / f"DONE_{args.mode}_{'-'.join(map(str, seeds))}"
+        if done.exists():
+            print("skip", r.name); continue
+        r.run()
+        done.write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
+    print("ALL DONE")
+
+
+if __name__ == "__main__":
+    main()
