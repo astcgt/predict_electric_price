@@ -61,10 +61,18 @@ def consecutive_runs(days):
     return np.split(days, cuts)
 
 
-def eval_blocks(fn, market, days, batteries=B):
-    """evaluate_forecaster over each consecutive run of days (SoC restarts full at each run); returns per-battery totals and n."""
+def dev_block_runs(days):
+    """The 28-day dev blocks contained in `days` (same protocol as a test fold: SoC restarts full at every block). Adjacent
+    training blocks must NOT be merged into one long run: the free initial full battery would then be amortised over 84+ days
+    instead of 28, which alone makes 'train' look ~1% poorer than 'test'."""
+    ds = set(int(d) for d in days)
+    return [blk for blk in split()["dev_blocks"] if all(int(d) in ds for d in blk)]
+
+
+def eval_blocks(fn, market, days, batteries=B, runs=None):
+    """evaluate_forecaster over each run of days (SoC restarts full at each run); returns per-battery totals and n."""
     tot = {b: 0.0 for b in batteries}; n = 0
-    for run in consecutive_runs(days):
+    for run in (dev_block_runs(days) if runs is None else runs):
         ev = evaluate_forecaster(fn, market, run, batteries, 1, 0.0)
         for b in batteries:
             tot[b] += ev[b]["total_revenue"]
@@ -108,26 +116,37 @@ def main():
         a2[f"in_minus_oos_pct_{b}"] = round(100 * (cache[key] - oos) / oos, 2)
     print("A2i", a2, flush=True)
     # ---------------- A2 (ii): dev-fold checkpoints on own training blocks vs test block
+    # Protocol: training days are rolled out block by block (28-day dev blocks, SoC full at each block start), exactly like a
+    # test fold. mean7 (no training) is the measurement control: its train/test gap must be ~0; a non-zero mean7 gap would
+    # mean the comparison itself is biased. (A first version merged adjacent training blocks into long runs; the free initial
+    # battery was then amortised over more days, which produced a spurious -1.2% 'gap' for every model; kept as *_consecutive.)
     cfgs = {"tf_03": "results/10_s1/tf_03_*", "tl_spo_a0": "results/21_s2b/tl_spo_a0_*", "s1c_09": "results/12_s1c/s1c_09_*"}
     a2ii = {}
-    for cname, pat in cfgs.items():
-        d = rdir(pat); per = {b: {"train_daily": [], "test_daily": []} for b in B}
+    for cname, pat in list(cfgs.items()) + [("mean7", None)]:
+        d = rdir(pat) if pat else None; per = {b: {"train_daily": [], "test_daily": []} for b in B}
         for i, (tr, te) in enumerate(folds):
-            key = f"A2ii|{cname}|{i}"
+            key = f"A2iib|{cname}|{i}"
             if key not in cache:
-                paths = [str(d / "ckpt" / f"dev_fold_{i}_seed{s}.pt.final") for s in (0, 1)]
-                fn = ForecastEnsemble(members(paths))
+                fn = mean7_fn if d is None else ForecastEnsemble(members([str(d / "ckpt" / f"dev_fold_{i}_seed{s}.pt.final") for s in (0, 1)]))
                 tot, n = eval_blocks(fn, market, tr)
+                assert n == len(tr), (n, len(tr))
                 cache[key] = {b: tot[b] / n for b in B}; save()
-                print(f"A2ii {cname} fold {i}: train daily " + " ".join(f"{b} {cache[key][b]:.1f}" for b in B), flush=True)
-            te_rec = json.load(open(d / f"dev_fold_{i}_ens.json"))
+                print(f"A2iib {cname} fold {i}: train daily " + " ".join(f"{b} {cache[key][b]:.1f}" for b in B), flush=True)
+            te_daily = ({b: HEAD[f"{b}|dev_fold_{i}"]["mean7"] / len(te) for b in B} if d is None
+                        else {b: json.load(open(d / f"dev_fold_{i}_ens.json"))[b] / len(te) for b in B})
             for b in B:
-                per[b]["train_daily"].append(cache[key][b]); per[b]["test_daily"].append(te_rec[b] / len(te))
+                per[b]["train_daily"].append(cache[key][b]); per[b]["test_daily"].append(te_daily[b])
         a2ii[cname] = {b: {"train_daily_mean": round(float(np.mean(per[b]["train_daily"])), 1), "test_daily_mean": round(float(np.mean(per[b]["test_daily"])), 1),
                            "gap_pct": round(100 * (np.mean(per[b]["train_daily"]) - np.mean(per[b]["test_daily"])) / np.mean(per[b]["test_daily"]), 2)} for b in B}
-    # mean7 has no training: its train/test daily means come from headroom folds (same blocks)
-    a2ii["mean7"] = {b: {"test_daily_mean": round(sum(HEAD[f"{b}|dev_fold_{i}"]["mean7"] for i in range(10)) / 282, 1)} for b in B}
-    a2["fold_train_vs_test"] = a2ii; res["A2"] = a2; print("A2ii", a2ii, flush=True)
+    a2ii_old = {c: {} for c in cfgs}
+    for cname in cfgs:
+        for b in B:
+            v = [cache[f"A2ii|{cname}|{i}"][b] for i in range(10) if f"A2ii|{cname}|{i}" in cache]
+            if len(v) == 10:
+                a2ii_old[cname][b] = {"train_daily_mean_consecutive_runs": round(float(np.mean(v)), 1)}
+    a2["fold_train_vs_test"] = a2ii; a2["fold_train_vs_test_consecutive"] = a2ii_old
+    a2["control_ok"] = all(abs(a2ii["mean7"][b]["gap_pct"]) < 0.3 for b in B)
+    res["A2"] = a2; print("A2ii", a2ii, "control_ok", a2["control_ok"], flush=True)
     # ---------------- A3 nested selection over stored dev configs
     table = {}      # (exp/name) -> {b: per-fold seed-mean list}
     for e in DEV_EXPS:

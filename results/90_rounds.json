@@ -1,0 +1,499 @@
+{
+ "oracle_dev": {
+  "lossless": 93717,
+  "lossy": 84146
+ },
+ "rounds": {
+  "R1": {
+   "time": "2026-12-07 06:01:42",
+   "exps": [
+    "90c_hpsearch",
+    "90d_moe",
+    "90e_embed",
+    "90g_lit"
+   ],
+   "n_configs": 17,
+   "Y_round": {
+    "lossless": {
+     "value": 120.1,
+     "median_seed_absdiff": 60.1,
+     "n_with_2_seeds": 17
+    },
+    "lossy": {
+     "value": 128.6,
+     "median_seed_absdiff": 64.3,
+     "n_with_2_seeds": 17
+    }
+   },
+   "batteries": {
+    "lossless": {
+     "incumbent": "21_s2b/tl_spo_a0",
+     "incumbent_raw": 90251,
+     "oracle": 93717,
+     "target_99": 92780,
+     "nested_old_pool": 90251,
+     "nested_old_pool_picks": [
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0"
+     ],
+     "n_old": 207,
+     "nested_before_round": 90251,
+     "nested_after_round": 90251,
+     "round_pool_gain": 0,
+     "round_effective": false,
+     "picks_after_round": [
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0",
+      "21_s2b/tl_spo_a0"
+     ],
+     "pct_oracle_nested_after": 96.3,
+     "distance_to_99": 2529,
+     "reached_99": false,
+     "sanity_nested_le_rawbest_old": true,
+     "best_raw_candidate": "90c_hpsearch/dfl_50",
+     "best_raw_total": 90028,
+     "n_effective": 0,
+     "effective": [],
+     "top10_raw": [
+      "90c_hpsearch/dfl_50",
+      "90c_hpsearch/dfl_57",
+      "90c_hpsearch/dfl_01",
+      "90c_hpsearch/dfl_33",
+      "90c_hpsearch/dfl_51",
+      "90c_hpsearch/dfl_09",
+      "90c_hpsearch/dfl_00",
+      "90c_hpsearch/dfl_10",
+      "90c_hpsearch/dfl_08",
+      "90c_hpsearch/dfl_16"
+     ],
+     "candidates": {
+      "90c_hpsearch/dfl_00": {
+       "raw_total": 89786,
+       "gain_raw": -465,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 20.6,
+       "effective": false,
+       "pct_oracle_raw": 95.8
+      },
+      "90c_hpsearch/dfl_01": {
+       "raw_total": 89998,
+       "gain_raw": -253,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 5.9,
+       "effective": false,
+       "pct_oracle_raw": 96.03
+      },
+      "90c_hpsearch/dfl_02": {
+       "raw_total": 88896,
+       "gain_raw": -1355,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 480.1,
+       "effective": false,
+       "pct_oracle_raw": 94.86
+      },
+      "90c_hpsearch/dfl_08": {
+       "raw_total": 89740,
+       "gain_raw": -511,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 5.0,
+       "effective": false,
+       "pct_oracle_raw": 95.76
+      },
+      "90c_hpsearch/dfl_09": {
+       "raw_total": 89791,
+       "gain_raw": -460,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 13.8,
+       "effective": false,
+       "pct_oracle_raw": 95.81
+      },
+      "90c_hpsearch/dfl_10": {
+       "raw_total": 89780,
+       "gain_raw": -471,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 25.9,
+       "effective": false,
+       "pct_oracle_raw": 95.8
+      },
+      "90c_hpsearch/dfl_16": {
+       "raw_total": 89643,
+       "gain_raw": -608,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 577.9,
+       "effective": false,
+       "pct_oracle_raw": 95.65
+      },
+      "90c_hpsearch/dfl_24": {
+       "raw_total": 89460,
+       "gain_raw": -791,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 81.4,
+       "effective": false,
+       "pct_oracle_raw": 95.46
+      },
+      "90c_hpsearch/dfl_32": {
+       "raw_total": 89402,
+       "gain_raw": -849,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 13.5,
+       "effective": false,
+       "pct_oracle_raw": 95.4
+      },
+      "90c_hpsearch/dfl_33": {
+       "raw_total": 89813,
+       "gain_raw": -438,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 31.7,
+       "effective": false,
+       "pct_oracle_raw": 95.83
+      },
+      "90c_hpsearch/dfl_34": {
+       "raw_total": 89571,
+       "gain_raw": -680,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 886.3,
+       "effective": false,
+       "pct_oracle_raw": 95.58
+      },
+      "90c_hpsearch/dfl_48": {
+       "raw_total": 89181,
+       "gain_raw": -1070,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 229.0,
+       "effective": false,
+       "pct_oracle_raw": 95.16
+      },
+      "90c_hpsearch/dfl_49": {
+       "raw_total": 89485,
+       "gain_raw": -767,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 60.1,
+       "effective": false,
+       "pct_oracle_raw": 95.48
+      },
+      "90c_hpsearch/dfl_50": {
+       "raw_total": 90028,
+       "gain_raw": -223,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 72.5,
+       "effective": false,
+       "pct_oracle_raw": 96.06
+      },
+      "90c_hpsearch/dfl_51": {
+       "raw_total": 89796,
+       "gain_raw": -456,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 146.4,
+       "effective": false,
+       "pct_oracle_raw": 95.82
+      },
+      "90c_hpsearch/dfl_56": {
+       "raw_total": 89512,
+       "gain_raw": -739,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 27.7,
+       "effective": false,
+       "pct_oracle_raw": 95.51
+      },
+      "90c_hpsearch/dfl_57": {
+       "raw_total": 90005,
+       "gain_raw": -247,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 157.3,
+       "effective": false,
+       "pct_oracle_raw": 96.04
+      }
+     }
+    },
+    "lossy": {
+     "incumbent": "21_s2b/tl_spo_a0.5",
+     "incumbent_raw": 80851,
+     "oracle": 84146,
+     "target_99": 83304,
+     "nested_old_pool": 80851,
+     "nested_old_pool_picks": [
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5"
+     ],
+     "n_old": 207,
+     "nested_before_round": 80851,
+     "nested_after_round": 80693,
+     "round_pool_gain": -159,
+     "round_effective": false,
+     "picks_after_round": [
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "21_s2b/tl_spo_a0.5",
+      "90c_hpsearch/dfl_57",
+      "90c_hpsearch/dfl_01",
+      "21_s2b/tl_spo_a0.5",
+      "90c_hpsearch/dfl_57",
+      "90c_hpsearch/dfl_57"
+     ],
+     "pct_oracle_nested_after": 95.9,
+     "distance_to_99": 2612,
+     "reached_99": false,
+     "sanity_nested_le_rawbest_old": true,
+     "best_raw_candidate": "90c_hpsearch/dfl_57",
+     "best_raw_total": 80838,
+     "n_effective": 0,
+     "effective": [],
+     "top10_raw": [
+      "90c_hpsearch/dfl_57",
+      "90c_hpsearch/dfl_01",
+      "90c_hpsearch/dfl_50",
+      "90c_hpsearch/dfl_09",
+      "90c_hpsearch/dfl_16",
+      "90c_hpsearch/dfl_33",
+      "90c_hpsearch/dfl_34",
+      "90c_hpsearch/dfl_00",
+      "90c_hpsearch/dfl_08",
+      "90c_hpsearch/dfl_10"
+     ],
+     "candidates": {
+      "90c_hpsearch/dfl_00": {
+       "raw_total": 80359,
+       "gain_raw": -492,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 44.6,
+       "effective": false,
+       "pct_oracle_raw": 95.5
+      },
+      "90c_hpsearch/dfl_01": {
+       "raw_total": 80806,
+       "gain_raw": -46,
+       "gain_nested_pair": -94,
+       "picked_in_folds": 1,
+       "n_seeds": 2,
+       "seed_absdiff": 56.6,
+       "effective": false,
+       "pct_oracle_raw": 96.03
+      },
+      "90c_hpsearch/dfl_02": {
+       "raw_total": 79465,
+       "gain_raw": -1387,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 538.7,
+       "effective": false,
+       "pct_oracle_raw": 94.44
+      },
+      "90c_hpsearch/dfl_08": {
+       "raw_total": 80183,
+       "gain_raw": -669,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 35.9,
+       "effective": false,
+       "pct_oracle_raw": 95.29
+      },
+      "90c_hpsearch/dfl_09": {
+       "raw_total": 80581,
+       "gain_raw": -270,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 76.6,
+       "effective": false,
+       "pct_oracle_raw": 95.76
+      },
+      "90c_hpsearch/dfl_10": {
+       "raw_total": 80168,
+       "gain_raw": -684,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 24.7,
+       "effective": false,
+       "pct_oracle_raw": 95.27
+      },
+      "90c_hpsearch/dfl_16": {
+       "raw_total": 80550,
+       "gain_raw": -301,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 649.4,
+       "effective": false,
+       "pct_oracle_raw": 95.73
+      },
+      "90c_hpsearch/dfl_24": {
+       "raw_total": 79991,
+       "gain_raw": -860,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 30.4,
+       "effective": false,
+       "pct_oracle_raw": 95.06
+      },
+      "90c_hpsearch/dfl_32": {
+       "raw_total": 79012,
+       "gain_raw": -1840,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 42.5,
+       "effective": false,
+       "pct_oracle_raw": 93.9
+      },
+      "90c_hpsearch/dfl_33": {
+       "raw_total": 80464,
+       "gain_raw": -388,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 64.3,
+       "effective": false,
+       "pct_oracle_raw": 95.62
+      },
+      "90c_hpsearch/dfl_34": {
+       "raw_total": 80441,
+       "gain_raw": -410,
+       "gain_nested_pair": -423,
+       "picked_in_folds": 1,
+       "n_seeds": 2,
+       "seed_absdiff": 741.1,
+       "effective": false,
+       "pct_oracle_raw": 95.6
+      },
+      "90c_hpsearch/dfl_48": {
+       "raw_total": 79227,
+       "gain_raw": -1625,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 31.9,
+       "effective": false,
+       "pct_oracle_raw": 94.15
+      },
+      "90c_hpsearch/dfl_49": {
+       "raw_total": 79914,
+       "gain_raw": -937,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 30.2,
+       "effective": false,
+       "pct_oracle_raw": 94.97
+      },
+      "90c_hpsearch/dfl_50": {
+       "raw_total": 80690,
+       "gain_raw": -161,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 166.6,
+       "effective": false,
+       "pct_oracle_raw": 95.89
+      },
+      "90c_hpsearch/dfl_51": {
+       "raw_total": 79849,
+       "gain_raw": -1002,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 277.1,
+       "effective": false,
+       "pct_oracle_raw": 94.89
+      },
+      "90c_hpsearch/dfl_56": {
+       "raw_total": 79755,
+       "gain_raw": -1096,
+       "gain_nested_pair": 0,
+       "picked_in_folds": 0,
+       "n_seeds": 2,
+       "seed_absdiff": 89.2,
+       "effective": false,
+       "pct_oracle_raw": 94.78
+      },
+      "90c_hpsearch/dfl_57": {
+       "raw_total": 80838,
+       "gain_raw": -14,
+       "gain_nested_pair": -95,
+       "picked_in_folds": 4,
+       "n_seeds": 2,
+       "seed_absdiff": 146.4,
+       "effective": false,
+       "pct_oracle_raw": 96.07
+      }
+     }
+    }
+   }
+  }
+ },
+ "stop": {
+  "rounds_scored": 1,
+  "effective_by_round": [
+   false
+  ],
+  "two_futile_in_a_row": false,
+  "reached_99": {
+   "lossless": false,
+   "lossy": false
+  }
+ }
+}

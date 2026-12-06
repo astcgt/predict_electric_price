@@ -399,3 +399,105 @@ def evaluate(kind, obj, market, days, b):
     if counts:
         rec["counts"] = dict(counts)
     return rec, pred
+
+
+# --------------------------------------------------------------------------- 090 round-2 wrappers (G3, G4, D2, F3)
+class AffineRecal:
+    """090-G3: per-hour affine recalibration p'_h = a_h + b_h p_h fitted by ridge (shrunk toward a=0, b=1) on the last m
+    reconstructable days (Lago et al. 2021 daily recalibration, 7-day-window version); then shrunk toward the raw forecast."""
+    def __init__(self, forecast_fn, hist_days, lam=10.0, shrink=0.5, m=None):
+        self.f, self.k, self.lam, self.shrink = forecast_fn, hist_days, float(lam), float(shrink)
+        self.m = m or max(1, 7 - hist_days)
+
+    def __call__(self, obs_list):
+        out = []
+        for o in obs_list:
+            pairs = [past_day_obs(o, j) for j in range(1, self.m + 1) if j + self.k <= 7]
+            P = self.f([p for p, _ in pairs])[:, 0, :, 0]                                   # (m,24) past forecasts
+            Y = np.stack([t for _, t in pairs])                                               # (m,24) realised
+            pred = self.f([o]).copy(); p = pred[0, 0, :, 0]
+            adj = np.empty(24)
+            for h in range(24):
+                X = np.stack([np.ones(len(P)), P[:, h]], 1)
+                # ridge toward (0,1): minimise |Xw - y|^2 + lam |w - (0,1)|^2
+                w = np.linalg.solve(X.T @ X + self.lam * np.eye(2), X.T @ Y[:, h] + self.lam * np.array([0.0, 1.0]))
+                adj[h] = w[0] + w[1] * p[h]
+            pred[0, 0, :, 0] = (1 - self.shrink) * p + self.shrink * adj
+            out.append(pred[0])
+        return np.stack(out)
+
+
+class Adjust:
+    """090-F3: p' = scale * wd_scale[weekday] * p + offset[hour] on a base forecast (parameters fitted outside)."""
+    def __init__(self, forecast_fn, offset, wd_scale, scale):
+        self.f, self.offset, self.wd, self.scale = forecast_fn, np.asarray(offset, float), np.asarray(wd_scale, float), float(scale)
+
+    def __call__(self, obs_list):
+        pred = self.f(obs_list).copy()
+        for i, o in enumerate(obs_list):
+            pred[i, 0, :, 0] = self.scale * self.wd[o["weekday"] - 1] * pred[i, 0, :, 0] + self.offset
+        return pred
+
+
+def gate_features(o, norm):
+    """Calendar (13) + extra (50) + volatility (1) + bias (1) -> (65,) gate input (all from the nine inputs)."""
+    from .features import obs_to_inputs
+    x = obs_to_inputs(o, 1, norm)
+    return np.concatenate([x["cal"], x["extra"], [vol_stat(o) / 20.0, 1.0]]).astype(np.float32)
+
+
+class Gate:
+    """090-D2: softmax gate over member forecasts, weights = softmax(W^T phi(o)); W (65, M) fitted outside (SPO+)."""
+    def __init__(self, fns, W, norm):
+        self.fns, self.W, self.norm = list(fns), np.asarray(W, float), dict(norm)
+        self.counts = {f"w{m}": 0.0 for m in range(len(self.fns))}
+
+    def __call__(self, obs_list):
+        P = np.stack([_day0(f(obs_list))[:, 0, :, 0] for f in self.fns], -1)                 # (B,24,M)
+        Phi = np.stack([gate_features(o, self.norm) for o in obs_list])                       # (B,65)
+        z = Phi @ self.W; z -= z.max(1, keepdims=True); w = np.exp(z); w /= w.sum(1, keepdims=True)
+        for m in range(w.shape[1]):
+            self.counts[f"w{m}"] += float(w[:, m].sum())
+        return np.einsum("bhm,bm->bh", P, w)[:, None, :, None]
+
+
+def saa_scheduler(forecast_fn, battery, K=16, hist_days=2, seed=0, time_limit=20.0):
+    """090-G4: sample-average MILP. Scenarios c_k = forecast + bootstrapped per-hour residual vectors of the forecaster over
+    the reconstructable past days (K draws with replacement). One schedule w is committed for all scenarios, and the
+    objective is linear in prices, so max_w (1/K) sum_k c_k.w == max_w c_bar.w: the SAA MILP IS the point MILP on the
+    scenario mean c_bar (checked numerically below). It is therefore a noisy bias correction, not stochastic programming."""
+    eta = eta_of(battery); js = reconstructable(hist_days, 5); rng = np.random.default_rng(seed)
+    stats = {"max_saa_vs_mean_gap": 0.0}
+
+    def f(**o):
+        past = [past_day_obs(o, j) for j in js]
+        preds = forecast_fn([po for po, _ in past])[:, 0, :, 0]
+        resid = np.stack([t - p for p, (_, t) in zip(preds, past)])                          # (m,24) realised - forecast
+        p = point_from_pred(forecast_fn([o])[0])[0]
+        scen = p[None, :] + resid[rng.integers(0, len(resid), K)]                              # (K,24)
+        c_bar = scen.mean(0)
+        r = solve_exact(c_bar, o["initial_energy"], battery, time_limit=time_limit)
+        a = r["actions"][:24] if r.get("actions") is not None else np.zeros(24)
+        # numerical check of the identity: mean_k(c_k . a) == c_bar . a
+        stats["max_saa_vs_mean_gap"] = max(stats["max_saa_vs_mean_gap"], float(abs((scen @ a).mean() - c_bar @ a)))
+        return project(a, o["initial_energy"], eta)
+    f.stats = stats
+    return f
+
+
+def build2(spec, ctx, b):
+    """build() extension for the 090 spec types; falls back to build()."""
+    t = spec["type"]
+    if t == "recal":
+        return "forecast", AffineRecal(build2(spec["base"], ctx, b)[1], ctx.hist_days, spec.get("lam", 10.0), spec.get("shrink", 0.5))
+    if t == "adjust":
+        return "forecast", Adjust(build2(spec["base"], ctx, b)[1], spec["offset"], spec["wd_scale"], spec["scale"])
+    if t == "gate":
+        return "forecast", Gate([build2(s, ctx, b)[1] for s in spec["parts"]], spec["W"], spec["norm"])
+    if t == "saa":
+        kind, base = build2(spec["base"], ctx, b)
+        assert kind == "forecast"
+        return "scheduler", saa_scheduler(base, b, spec.get("K", 16), ctx.hist_days, spec.get("seed", 0))
+    if t == "weighted":
+        return "forecast", Weighted([build2(s, ctx, b)[1] for s in spec["parts"]], spec["weights"])
+    return build(spec, ctx, b)

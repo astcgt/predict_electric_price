@@ -120,6 +120,9 @@ class Runner:
         if self.kind == "policy":
             from .policy import train_policy
             return train_policy(cfg, self.market, train_days, self.device, seed, ckpt), None
+        if self.kind == "ppo":
+            from .rl import train_ppo
+            return train_ppo(cfg, self.market, train_days, self.device, seed, ckpt), None
         if self.kind == "diffusion":
             from .diffusion import train_diffusion
             return train_diffusion(cfg, self.market, train_days, self.device, seed, ckpt), None
@@ -159,8 +162,11 @@ class Runner:
                 ckpt = self.dir / "ckpt" / f"{fname}_seed{seed}.pt"
                 if fpath.exists() and self.mode != "full":
                     rec = json.loads(fpath.read_text())
-                    if self.kind != "policy":
+                    if self.kind not in ("policy", "ppo"):
                         preds.append(np.load(self.dir / f"{fname}_seed{seed}_pred.npy"))
+                    elif self.kind == "ppo":
+                        from .rl import load_ppo_policy
+                        members.append(load_ppo_policy(str(ckpt) + ".final", self.device))
                     else:
                         from .policy import load_policy
                         members.append(load_policy(str(ckpt) + ".final", self.device))
@@ -170,7 +176,7 @@ class Runner:
                 obj, info = self.fit(train_days, seed, ckpt, fname)
                 if self.mode == "full":
                     continue
-                if self.kind == "policy":
+                if self.kind in ("policy", "ppo"):
                     members.append(obj)
                     ev = evaluate_policy([obj], self.market, test_days, self.batteries)
                 else:
@@ -197,7 +203,7 @@ class Runner:
             if len(self.seeds) > 1:
                 epath = self.dir / f"{fname}_ens.json"
                 if not epath.exists():
-                    if self.kind == "policy":
+                    if self.kind in ("policy", "ppo"):
                         ev = evaluate_policy(members, self.market, test_days, self.batteries)
                     else:
                         P = np.mean(preds, 0)
