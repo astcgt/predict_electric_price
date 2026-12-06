@@ -1,0 +1,7 @@
+numpy>=1.26,<3.0
+scipy>=1.11,<2.0
+torch>=2.4,<3.0
+pandas>=2.1,<4.0      # training / local evaluation only (not imported at inference)
+scikit-learn>=1.5      # ridge control (experiments only)
+lightgbm>=4.0          # LightGBM control (experiments only)
+matplotlib>=3.8        # report figures only

@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 import numpy as np
-import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
@@ -54,6 +53,7 @@ def _frame_to_arrays(df):
 
 
 def load_market(data_dir=DATA) -> Market:
+    import pandas as pd
     tr = pd.read_csv(Path(data_dir) / "training_data.csv")
     hi = pd.read_csv(Path(data_dir) / "initial_history.csv")
     for f in (tr, hi):

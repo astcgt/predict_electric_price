@@ -1,0 +1,16 @@
+{
+ "name": "tf_24",
+ "model": "transformer",
+ "hist_days": 7,
+ "d_model": 32,
+ "nhead": 4,
+ "layers": 3,
+ "head": "flat_mlp",
+ "dec_layers": 1,
+ "dropout": 0.0,
+ "loss": "huber1",
+ "wd": 0.0001,
+ "lr": 0.0003,
+ "epochs": 100,
+ "batch": 32
+}

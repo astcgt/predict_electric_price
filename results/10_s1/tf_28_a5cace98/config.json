@@ -1,0 +1,16 @@
+{
+ "name": "tf_28",
+ "model": "transformer",
+ "hist_days": 1,
+ "d_model": 128,
+ "nhead": 4,
+ "layers": 3,
+ "head": "today_linear",
+ "dec_layers": 2,
+ "dropout": 0.2,
+ "loss": "huber1",
+ "wd": 0.01,
+ "lr": 0.0003,
+ "epochs": 100,
+ "batch": 32
+}

@@ -1,0 +1,14 @@
+{
+ "name": "mlp_20",
+ "model": "mlp",
+ "hist_days": 1,
+ "hidden": 128,
+ "layers": 3,
+ "dropout": 0.0,
+ "loss": "mse",
+ "wd": 0.1,
+ "lr": 0.003,
+ "epochs": 100,
+ "batch": 32,
+ "input_noise": 0.0
+}
