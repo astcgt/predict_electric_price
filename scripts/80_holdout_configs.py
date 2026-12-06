@@ -11,6 +11,9 @@ REFERENCES = [("10_s1", "teammate_ref"), ("10_s1", "tf_03")]
 df = pd.read_csv(ROOT / "results" / "aggregate_dev.csv")
 df["family"] = df["exp"].map(FAMILY_OF)
 df.loc[df.model.isin(["ridge", "lgbm"]), "family"] = "control"
+# 50_s5's h1_* configs are same-architecture horizon-1 controls, not S5 methods
+df.loc[(df.exp == "50_s5") & df.name.str.startswith("h1_"), "family"] = "S5_control"
+df = df[df.family != "S5_control"]
 df = df[df.folds == 10]
 picked = {}
 for b in ("lossless", "lossy"):

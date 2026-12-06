@@ -50,6 +50,7 @@ def main():
     base_market = load_market()
     rp = OUT / "robustness.json"
     res = json.load(open(rp)) if rp.exists() else {}
+    res = res.get("per_fold", res)                     # resume from the wrapped final file as well
     for tname, (a, b) in TRANSFORMS.items():
         market = dataclasses.replace(base_market, price=a * base_market.price + b)
         for i, (train_days, test_days) in enumerate(cv_folds()):
@@ -85,6 +86,7 @@ def main():
     # ---- D: quantization (identity transform only)
     qp = OUT / "quant.json"
     q = json.load(open(qp)) if qp.exists() else {}
+    q = q.get("per_fold", q)
     for i, (train_days, test_days) in enumerate(cv_folds()):
         fname = f"dev_fold_{i}"
         for tag, quant in (("float", False), ("int8", True)):
