@@ -1,0 +1,15 @@
+{
+ "name": "pfyl_mlp_h2_lr0.0003",
+ "target_mode": "resid_mean7",
+ "zero_init": true,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "batch": 32,
+ "model": "mlp",
+ "hidden": 256,
+ "layers": 2,
+ "hist_days": 2,
+ "loss": "dfl:pfyl",
+ "lr": 0.0003,
+ "epochs": 200
+}

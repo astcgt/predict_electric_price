@@ -1,0 +1,19 @@
+{
+ "name": "pol_lossless_mlp256_h2_w5",
+ "kind": "policy",
+ "model": "mlp",
+ "hidden": 256,
+ "layers": 2,
+ "hist_days": 2,
+ "battery": "lossless",
+ "batteries": [
+  "lossless"
+ ],
+ "window": 5,
+ "epochs": 150,
+ "batch": 64,
+ "lr": 0.001,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "input_noise": 0.05
+}
