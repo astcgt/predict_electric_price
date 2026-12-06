@@ -46,7 +46,10 @@ def main():
                     fp = ROOT / "results" / "80_holdout" / Path(f).parent.name / (f"holdout_{i}_ens.json" if tag == "ens" else f"holdout_{i}_seed{tag}.json")
                     if not fp.exists():
                         break
-                    daily.append(json.load(open(fp))[b + "_daily"])
+                    rec = json.load(open(fp))
+                    if b + "_daily" not in rec:          # single-battery config (e.g. a policy trained for one battery)
+                        break
+                    daily.append(rec[b + "_daily"])
                 if len(daily) == 3:
                     rows[f"{s['name']}/{tag}"] = np.concatenate(daily)
         out = []
