@@ -41,3 +41,7 @@ window 5／7 天、input_noise 0／0.05、lr 1e-3／3e-4、epochs 150、batch 64
 
 ## 輸出
 results/30_s3/<name>_<hash>/、ledger exp=30_s3。
+
+## 附錄 A（2026-12-07 00:51 追加）：today_linear 骨幹的策略網路
+同 010 附錄 B 的理由，追加 31_s3b（scripts/31_s3b_configs.py）：transformer d128、3 層、today_linear head（每小時 token 直接輸出該小時動作）、
+hist {1,2}、window 5、lr {1e-3, 3e-4}、epochs 150，lossless／lossy 各自訓練，2 種子。預測 P4：優於 S3 原清單中的 mlp／decoder 策略。

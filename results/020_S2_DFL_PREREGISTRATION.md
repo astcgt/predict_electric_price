@@ -53,3 +53,9 @@ lr ∈ {1e-4, 3e-4}、epochs ∈ {100, 300}、每組 2 個種子；另含同參�
 
 ## 輸出
 results/20_s2/<name>_<hash>/、ledger exp=20_s2。
+
+## 附錄 A（2026-12-07 00:51 追加，於這批運算前 commit）：以 today_linear Transformer 為骨幹的 DFL
+010 附錄 B 發現 today_linear head 是唯一有效的 head。原 S2 清單中的 transformer 用 decoder head（事後看是差的骨幹）。
+追加 21_s2b（scripts/21_s2b_configs.py）：(a) 從零訓練：tf_03 架構（hist 2、d128、3 層、today_linear、dropout 0.1）+ 損失 dfl:spo／dfl:pfyl／dfl:softdp，
+lr 3e-4、epochs 100，dfl_alpha {0, 0.5}；(b) 微調：init_from = 10_s1/tf_03 同折同種子的檢查點，損失 dfl:pfyl／dfl:spo，lr {3e-5, 1e-4}，epochs {30, 100}。
+每組 2 種子。預測 P6：微調版優於 tf_03 的幅度 0–1%；P7：從零 DFL 訓練的 Transformer ≥ 同架構 MSE（tf_03）。

@@ -58,3 +58,11 @@ lossless 89,385（ens 89,601）vs mean7 89,171；lossy 80,214（ens 80,390）vs 
 第二階段（11_s1b，scripts/11_s1b_configs.py）在 tf_20 附近做局部搜尋：hist {3,5,7}、d_model {64,128,256}、layers {1,2}、
 head {today_linear, decoder}、dropout {0, 0.1}、epochs {200, 400}、target_mode {mean, resid_mean7(+zero_init)}、wd {1e-2, 1e-1}，
 共 24 組、2 種子。事先預測：P6 精修的最佳設定優於 tf_20 的幅度 < 1%（已接近此家族的上限）；P7 resid_mean7 參數化在這個架構上「無差異」（attention 已能自行做 7 天平均）。
+
+## 附錄 B（2026-12-07 00:51 追加，於第三階段運算前 commit）：head 的發現與 S1 第三階段
+10_s1 跑到 57/68 時，所有超過 mean7 的設定（tf_03、tf_28、tf_11、tf_02、tf_20、tf_16、tf_23）**全部使用 today_linear head**；
+所有 decoder 與 flat_mlp head 的 Transformer 都在 82k–87k（低於 mean7）。P3（decoder ≥ today_linear）**錯誤**：
+per-hour token head（第 t 小時的價格只由第 t 小時的 token 讀出）才是對的歸納偏置。
+最佳三組（tf_03：hist 2、d128、3 層、dropout 0.1、MSE、100 epochs；tf_28：hist 1、huber；tf_11：hist 1、d32）都是 3 層、100 epochs。
+第三階段（12_s1c，scripts/12_s1c_configs.py）：today_linear 固定，hist {1,2,3}、layers {3,4}、d_model {64,128}、dropout {0.1,0.2}、
+epochs {50,100,150}、loss {mse,huber1}、lr 3e-4、wd 1e-2，共 16 組、2 種子。預測 P8：最佳設定優於 tf_03 的幅度 < 0.5%（家族上限已近）。

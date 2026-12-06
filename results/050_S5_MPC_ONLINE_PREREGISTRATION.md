@@ -45,3 +45,6 @@ S1/S2 最佳模型套用 BiasCorrected(shrink ∈ {0.25, 0.5, 1.0}) 與 OnlineFi
 
 ## 輸出
 results/05_s5_cheap/、results/50_s5/、ledger exp=05_s5／50_s5。
+
+## 附錄 A（2026-12-07 00:51 追加）：today_linear 骨幹的 horizon-2 模型
+追加 h2_mse_tf_tl（tf_03 架構、horizon 2、horizon_used 2，today_linear head 每 token 輸出 2 個水平）與對照 h1_mse_tf_tl（同架構、horizon 1），2 種子，放在 50_s5/configs/chunk_01.json。

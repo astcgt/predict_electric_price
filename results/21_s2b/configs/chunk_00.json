@@ -1,0 +1,78 @@
+[
+ {
+  "name": "tl_spo_a0",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:spo",
+  "dfl_alpha": 0.0,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0
+ },
+ {
+  "name": "tl_softdp_a0",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:softdp",
+  "dfl_alpha": 0.0,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0
+ },
+ {
+  "name": "ft_pfyl_lr0.0001_e30",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:pfyl",
+  "lr": 0.0001,
+  "epochs": 30,
+  "init_from": {
+   "exp": "10_s1",
+   "name": "tf_03"
+  }
+ },
+ {
+  "name": "ft_spo_lr0.0001_e30",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:spo",
+  "lr": 0.0001,
+  "epochs": 30,
+  "init_from": {
+   "exp": "10_s1",
+   "name": "tf_03"
+  }
+ }
+]
