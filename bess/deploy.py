@@ -4,7 +4,9 @@ manifest = {"kind": "forecast"|"policy", "members": ["saved_models/m0.pt", ...],
             optional per-battery lists "members_lossless" / "members_lossy" (override "members" for that battery),
             "time_limit_s": 10, "horizon_used": 1, "terminal_value": 0.0,
             "online_bias_shrink": 0.0  (>0: stateless per-hour bias correction rebuilt from the nine inputs, bess.online),
-            "mean7_blend": 0.0        (w>0: forecast = w*mean7 + (1-w)*model)}
+            "mean7_blend": 0.0,       (w>0: forecast = w*mean7 + (1-w)*model)
+            optional "combo": {battery: {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], "tlspo": [paths], ...}}}
+            (080: the spec is rebuilt with bess.combo.build; its logical member names map to the listed files; no caching)}
 Each member file: {"state": state_dict, "norm": {...}, "cfg": {...}}.
 """
 from __future__ import annotations
@@ -47,7 +49,16 @@ def _manifest():
             cache[path] = _load_member(ROOT / path)
         return cache[path]
     members = {b: [load(m) for m in man.get(f"members_{b}", man.get("members", []))] for b in ("lossless", "lossy")}
-    return man, members
+    combos = {}
+    for b, ent in man.get("combo", {}).items():
+        from .combo import Context, build
+        fns = {}
+        for logical, paths in ent["members"].items():
+            mem = [load(p) for p in paths]
+            fns[logical] = (lambda obs_list, mem=mem: np.stack([_forecast(mem, o) for o in obs_list])[:, :, :, None])
+        hist = max(cfg["hist_days"] for paths in ent["members"].values() for _, _, cfg in [load(p) for p in paths]) if ent["members"] else 2
+        combos[b] = build(ent["spec"], Context(fns, hist_days=hist), b)
+    return man, members, combos
 
 
 def _forecast_fn(members, man):
@@ -120,9 +131,19 @@ def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_l
         o = dict(month=int(month), day=int(day), weekday=int(weekday), initial_energy=s0,
                  days_remaining=int(max(0, int(days_remaining))), net_load_forecast=fc.reshape(24, 1),
                  past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
-        man, all_members = _manifest()
+        man, all_members, combos = _manifest()
         members = all_members[battery]
-        if man.get("kind") == "policy":
+        if battery in combos:
+            kind, obj = combos[battery]
+            if kind == "scheduler":
+                a = np.asarray(obj(**o), dtype=float)
+            else:
+                p = obj([o])[0, 0, :, 0]
+                r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
+                if r.get("actions") is None:
+                    r = GridDP(eta, 0.0125).solve(p, s0)
+                a = np.asarray(r["actions"][:24], dtype=float)
+        elif man.get("kind") == "policy":
             a = _policy_raw(members, o, battery)
         else:
             p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)

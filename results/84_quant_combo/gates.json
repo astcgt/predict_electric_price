@@ -1,0 +1,50 @@
+{
+ "G0_max_state_dependence": 0.0,
+ "G2": {
+  "ctrl:mean7|lossless": {
+   "ours": 89171.17451371947,
+   "reference": 89171.0,
+   "diff": 0.1745137194666313
+  },
+  "ctrl:mean7|lossy": {
+   "ours": 79459.79398890097,
+   "reference": 79460.0,
+   "diff": -0.206011099027819
+  },
+  "ctrl:tf03|lossless": {
+   "ours": 89899.35256942085,
+   "reference": 89899.35256942085,
+   "diff": 0.0
+  },
+  "ctrl:tf03|lossy": {
+   "ours": 80563.4865645191,
+   "reference": 80563.4865645191,
+   "diff": 0.0
+  },
+  "ctrl:tlspo|lossless": {
+   "ours": 90265.19900289548,
+   "reference": 90265.19900289548,
+   "diff": 0.0
+  },
+  "ctrl:tlspo|lossy": {
+   "ours": 80877.13471444102,
+   "reference": 80877.13471080798,
+   "diff": 3.6330457078292966e-06
+  }
+ },
+ "G2_pass": true,
+ "G3_margin0_minus_pto": {
+  "tf03|lossless": 0.0,
+  "tf03|lossy": 0.0,
+  "tlspo|lossless": 0.0,
+  "tlspo|lossy": 0.0
+ },
+ "G3_pass": true,
+ "G3b_throughput_m10_minus_m0": {
+  "tf03|lossless": -4.927379066904761,
+  "tf03|lossy": -3.4586541525005927,
+  "tlspo|lossless": -4.972617158333331,
+  "tlspo|lossy": -4.038182899357241
+ },
+ "G3b_pass": true
+}

@@ -1,12 +1,14 @@
 """Assemble the evaluator-ready submission folder + zip from a manifest of trained member files.
 
 usage: python scripts/build_submission.py --members results/.../ckpt/full_seed0.pt.final ... --kind forecast --out submission
+       [--combo-json <file>]  080: {"lossless"|"lossy": {"spec": <frozen bess.combo spec>, "members": {"tf03": [paths], ...}}};
+       the battery entries given there are scheduled by the combo (bess.deploy builds it with bess.combo.build)
 """
 import argparse, json, shutil, zipfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = ["__init__.py", "battery.py", "data.py", "features.py", "models.py", "train.py", "solvers.py", "deploy.py",
-           "policy.py", "dfl.py", "cv.py", "evaluator.py", "classical.py", "diffusion.py", "online.py"]
+           "policy.py", "dfl.py", "cv.py", "evaluator.py", "classical.py", "diffusion.py", "online.py", "combo.py"]
 ENTRY = '''"""Official evaluator entrypoint ({fn}). Delegates to bess.deploy (CPU, offline, no hidden files)."""
 import sys
 from pathlib import Path
@@ -36,6 +38,7 @@ def main():
     ap.add_argument("--horizon-used", type=int, default=1)
     ap.add_argument("--terminal-value", type=float, default=0.0)
     ap.add_argument("--zip", default="submission_ready.zip")
+    ap.add_argument("--combo-json", default=None, help="080 combo specs + logical member paths per battery")
     a = ap.parse_args()
     out = ROOT / a.out
     if out.exists():
@@ -47,8 +50,10 @@ def main():
         shutil.copy(ROOT / "bess" / m, out / "bess" / m)
     for s in sorted((ROOT / "scripts").glob("*.py")):
         shutil.copy(s, out / "scripts" / s.name)
-    if not (a.members or (a.members_lossless and a.members_lossy)):
-        ap.error("give --members, or both --members-lossless and --members-lossy")
+    combo = json.load(open(a.combo_json)) if a.combo_json else {}
+    for b in ("lossless", "lossy"):
+        if b not in combo and not (a.members or getattr(a, f"members_{b}")):
+            ap.error(f"{b}: give --members / --members-{b}, or a combo entry in --combo-json")
     copied = {}
     def copy(m):
         if m not in copied:
@@ -61,6 +66,9 @@ def main():
     for b, lst in (("lossless", a.members_lossless), ("lossy", a.members_lossy)):
         if lst:
             man[f"members_{b}"] = [copy(m) for m in lst]
+    if combo:
+        man["combo"] = {b: {"spec": ent["spec"], "members": {k: [copy(m) for m in v] for k, v in ent["members"].items()},
+                            "sources": ent["members"], "dev_name": ent.get("dev_name")} for b, ent in combo.items()}
     (out / "saved_models" / "manifest.json").write_text(json.dumps(man, indent=1))
     for fn, bat in (("schedule_lossless", "lossless"), ("schedule_lossy", "lossy")):
         (out / f"{fn}.py").write_text(ENTRY.format(fn=fn, battery=bat))
