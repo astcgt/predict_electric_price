@@ -48,7 +48,8 @@ Predict-then-optimize with a small forecast combination, chosen by a rule fixed 
 
 Local evidence (2024 data, 84 hold-out days never used for tuning): lossless 31,274 USD (95.8 % of perfect foresight),
 lossy 28,735 USD (95.9 %); versus the plain `tf_03` forecaster +37 / +123 USD and versus the 7-day-mean baseline -401 / -272 USD,
-all three paired 95 % bootstrap intervals contain 0. The full comparison of five strategy families (predict-then-optimize,
+all four paired 95 % bootstrap intervals contain 0. The strongest single component alone (lossless `tl_spo_a0`) scored 373 USD
+more than the combination on the hold-out, inside the same noise band; the combination is what the pre-registered rule selected. The full comparison of five strategy families (predict-then-optimize,
 decision-focused learning, direct policy, diffusion scenarios, multi-day MPC + online recalibration) and of the "quant-style"
 combinations is in `report/REPORT.md`; `results/holdout_summary.json` holds every candidate's hold-out numbers.
 

@@ -177,15 +177,15 @@ def main():
         ax.set_title(f"{b}: hold-out blocks (Mar 25–Apr 21, Jul 15–Aug 11, Nov 4–Dec 1)", loc="left", fontsize=10)
         fig.tight_layout(); fig.savefig(FIG / f"fig4_holdout_{b}.png", dpi=160); plt.close(fig)
         # cumulative curves
-        fig, ax = plt.subplots(figsize=(10, 3.8))
+        fig, ax = plt.subplots(figsize=(12.5, 4.6))
         for name, d in rows.items():
             if name == "mean7" or name.endswith("/ens"):
-                fm = "mean7" if name == "mean7" else ("control" if ("ridge" in name or "lgbm" in name) else name[:2].upper())
+                fm = fam_of(name)
                 ax.plot(np.cumsum(d - base), lw=1.6 if name != "mean7" else 1.0, color=PAL.get(fm, "#666666"), label=name)
         for x in (28, 56):
             ax.axvline(x, color="#e5e5e5", lw=1)
         ax.set_xlabel("hold-out day (three 28-day blocks)"); ax.set_ylabel("cumulative revenue minus mean7 ($)")
-        ax.set_title(f"{b}: cumulative advantage over the mean7 floor", loc="left", fontsize=10); ax.legend(frameon=False, fontsize=7, ncol=2)
+        ax.set_title(f"{b}: cumulative advantage over the mean7 floor", loc="left", fontsize=10); ax.legend(frameon=False, fontsize=6.5, ncol=1, loc="center left", bbox_to_anchor=(1.01, 0.5))
         fig.tight_layout(); fig.savefig(FIG / f"fig5_cumulative_{b}.png", dpi=160); plt.close(fig)
     json.dump(res, open(ROOT / "results" / "holdout_summary.json", "w"), indent=1)
 

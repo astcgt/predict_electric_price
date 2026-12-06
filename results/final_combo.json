@@ -32,15 +32,15 @@
    ]
   },
   "members": {
-   "tf03": [
-    "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
-    "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
-    "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
-   ],
    "tlspo": [
     "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed0.pt.final",
     "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed1.pt.final",
     "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed2.pt.final"
+   ],
+   "tf03": [
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
    ]
   },
   "dev_name": "q1b:w0.00_0.25_0.75_0.00"

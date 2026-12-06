@@ -39,6 +39,8 @@ app = f'''
 {chr(10).join(lines)}
 - 000 附錄 C 的最終挑選：lossless D = {HS["lossless"]["pick"]["D"]} → 提交 {HS["lossless"]["pick"]["final"]}（{HS["lossless"]["pick"]["reason"]}）；lossy D = {HS["lossy"]["pick"]["D"]} → 提交 {HS["lossy"]["pick"]["final"]}（{HS["lossy"]["pick"]["reason"]}）。
 - **hold-out 判定（組合 vs 自己最強的單一成分）：{overall}**。數字來源：results/holdout_summary.json、results/84_quant_combo/holdout_combos.json。
+- 偏離紀錄：81 的「組合成分」判定在 hold-out 數字出現後修正過一次（權重為 0 的成員不再算成分）；只影響 lossless 組合的「最強成分」欄位（由 mean7 改為 s2b_tl_spo_a0），挑選規則、D、其他區間都不變（bootstrap 流消耗相同，重跑前後 pick 相同，scripts/81_holdout_analysis.py）。
+- 補充：lossless 的最強單一成分 s2b_tl_spo_a0 單獨在 hold-out 比提交的組合多 373（CI [−2, 1,120]），差 2 美元就會觸發附錄 C 第 3 步換成它；500 個 bootstrap 種子重算 0% 會換（results/81b_pick_sensitivity.json）。規則照跑，但這條要在報告裡講。
 '''
 p = ROOT / "results/080_QUANT_COMBO_CONCLUSION_AUDIT.md"
 s = p.read_text()

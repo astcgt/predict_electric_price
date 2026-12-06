@@ -60,7 +60,7 @@
 - 與預先註冊的偏差要照實記：(i) 門檻用充放分離的 LP/MILP 實作（精確），不是註冊的格點 DP；(ii) G0（預測器與狀態無關）與 G3b（門檻降 throughput）兩個實作檢查在註冊 commit 之後加入，兩者都不涉及挑選；(iii) 變體的 counts 診斷因批次 MAE 計算會重複一次，audit_stats 已除以 2；(iv) 85 的 hold-out 身分對照在註冊後加入。
 - 不能在 hold-out 之後再改任何權重、門檻、成員。
 
-## 附錄 A（2026-12-07 04:46 追加）：hold-out 結果與最終判定
+## 附錄 A（2026-12-07 05:02 追加）：hold-out 結果與最終判定
 
 預先註冊寫「判準以 hold-out 的 CI 為準；dev 只決定入選」。hold-out 84 天（3 個 28 天區塊）、成員為在全部 dev 282 天重訓的 3 種子 ensemble、組合以 dev 選定的固定包裝重建（scripts/85_holdout_combo.py，身分對照全過）：
   - lossless／combo_best_single_lossless/ens：hold-out 31,274（oracle 的 95.8%；dev 90299）；相對最強成分 s2b_tl_spo_a0/ens −373（95% CI [-1114, 2]）→ 無差異；相對 tf_03 +37（CI [-3, 57]）；相對 mean7 −401（CI [-1450, 132]）（本身即 D）
@@ -69,3 +69,5 @@
   - lossy／combo_eq4_lossy/ens：hold-out 28,703（oracle 的 95.8%；dev 80808）；相對最強成分 mean7 −303（95% CI [-1209, 177]）→ 無差異；相對 tf_03 +92（CI [-28, 234]）；相對 mean7 −303（CI [-1204, 179]）；相對 D −32（CI [-131, 119]）
 - 000 附錄 C 的最終挑選：lossless D = combo_best_single_lossless/ens → 提交 combo_best_single_lossless/ens（step 5: D stands (no candidate significantly better; direction vs tf_03 ok)）；lossy D = combo_best_single_lossy/ens → 提交 combo_best_single_lossy/ens（step 5: D stands (no candidate significantly better; direction vs tf_03 ok)）。
 - **hold-out 判定（組合 vs 自己最強的單一成分）：無差異**。數字來源：results/holdout_summary.json、results/84_quant_combo/holdout_combos.json。
+- 偏離紀錄：81 的「組合成分」判定在 hold-out 數字出現後修正過一次（權重為 0 的成員不再算成分）；只影響 lossless 組合的「最強成分」欄位（由 mean7 改為 s2b_tl_spo_a0），挑選規則、D、其他區間都不變（bootstrap 流消耗相同，重跑前後 pick 相同，scripts/81_holdout_analysis.py）。
+- 補充：lossless 的最強單一成分 s2b_tl_spo_a0 單獨在 hold-out 比提交的組合多 373（CI [−2, 1,120]），差 2 美元就會觸發附錄 C 第 3 步換成它；500 個 bootstrap 種子重算 0% 會換（results/81b_pick_sensitivity.json）。規則照跑，但這條要在報告裡講。

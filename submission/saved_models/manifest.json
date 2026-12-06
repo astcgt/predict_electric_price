@@ -6,7 +6,7 @@
  "terminal_value": 0.0,
  "online_bias_shrink": 0.0,
  "mean7_blend": 0.0,
- "built": "2026-12-07 04:52:29",
+ "built": "2026-12-07 05:02:25",
  "sources": {
   "shared": [],
   "lossless": [],
@@ -46,27 +46,27 @@
     ]
    },
    "members": {
-    "tf03": [
+    "tlspo": [
      "saved_models/member_00.pt",
      "saved_models/member_01.pt",
      "saved_models/member_02.pt"
     ],
-    "tlspo": [
+    "tf03": [
      "saved_models/member_03.pt",
      "saved_models/member_04.pt",
      "saved_models/member_05.pt"
     ]
    },
    "sources": {
-    "tf03": [
-     "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
-     "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
-     "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
-    ],
     "tlspo": [
      "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed0.pt.final",
      "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed1.pt.final",
      "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed2.pt.final"
+    ],
+    "tf03": [
+     "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
+     "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
+     "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
     ]
    },
    "dev_name": "q1b:w0.00_0.25_0.75_0.00"
@@ -91,9 +91,9 @@
    },
    "members": {
     "tf03": [
-     "saved_models/member_00.pt",
-     "saved_models/member_01.pt",
-     "saved_models/member_02.pt"
+     "saved_models/member_03.pt",
+     "saved_models/member_04.pt",
+     "saved_models/member_05.pt"
     ]
    },
    "sources": {

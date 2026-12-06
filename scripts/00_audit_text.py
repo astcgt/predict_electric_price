@@ -64,6 +64,15 @@ for b in B:
         if seeds:
             ens_vs_seed[base] = {"ens": round(v["total"]), "seed_mean": round(float(np.mean(seeds))), "best_seed": round(max(seeds)), "ens_minus_best_seed": round(v["total"] - max(seeds))}
     n_ens_above_best_seed = sum(d["ens_minus_best_seed"] > 0 for d in ens_vs_seed.values())
+    m7 = R["mean7"]["total"]
+    sig_below = [(k, round(100 * v["diff_vs_mean7"] / m7, 2)) for k, v in ens.items() if v["ci_hi"] < 0]
+    rest = [v for k, v in ens.items() if v["ci_hi"] >= 0]
+    rest_max_abs_pct = round(max(abs(100 * v["diff_vs_mean7"] / m7) for v in rest), 2)
+    rest_range = round(max(v["total"] for v in rest) - min(v["total"] for v in rest))
+    all_range = round(max(v["total"] for v in ens.values()) - min(v["total"] for v in ens.values()))
+    seed_spread = lambda base: round(max(R[f"{base}/{s}"]["total"] for s in range(3)) - min(R[f"{base}/{s}"]["total"] for s in range(3)))
+    s3_base = "s3b_pol_lossless_tf_tl_h1_lr0.001" if b == "lossless" else "s3_pol_lossy_mlp256_h1_w7"
+    s3_seed_spread, tf_seed_spread = seed_spread(s3_base), seed_spread("s1_tf_03")
     S["per_battery"][b] = {
         "oracle": round(oracle), "mean7": round(R["mean7"]["total"]), "yesterday_lp": round(yest), "teammate_ref": round(ref),
         "G3_oracle_ge_all": g3, "G4_dev_teammate_ref": round(dev_ref), "G4_dev_yesterday": round(dev_yest), "G4_dev_diff": round(dev_ref - dev_yest), "G4_dev_pct": round(100 * (dev_ref - dev_yest) / dev_yest, 2),
@@ -82,6 +91,12 @@ for b in B:
         "P6_bias_vs_tf03": round(bias.get("diff_vs_tf03", 0)), "P6_bias_vs_tf03_pct": round(100 * bias.get("diff_vs_tf03", 0) / tf["total"], 2), "P6_ci": [round(bias.get("ci_tf03_lo", 0)), round(bias.get("ci_tf03_hi", 0))],
         "P7_seed_ens_vs_best_seed": ens_vs_seed, "P7_n_ens_above_best_seed": n_ens_above_best_seed, "P7_n_models": len(ens_vs_seed),
         "n_rows_ens": len(ens), "mean7_pct_oracle": round(100 * R["mean7"]["total"] / oracle, 1),
+        "sig_below_mean7": sig_below, "rest_max_abs_pct_vs_mean7": rest_max_abs_pct, "rest_range": rest_range, "all_range": all_range,
+        "gap_mean7_oracle": round(oracle - R["mean7"]["total"]),
+        "s1_best_total": round(max(R["s1c_s1c_09/ens"]["total"], tf["total"])), "s2_total": round(s2["total"]), "s3_total": round(s3["total"]),
+        "s3_vs_tf03_ci": [round(s3.get("ci_tf03_lo", 0)), round(s3.get("ci_tf03_hi", 0))], "s3_seed_spread": s3_seed_spread, "tf03_seed_spread": tf_seed_spread,
+        "P5_s3_vs_tf03_pct": round(100 * (s3["total"] - tf["total"]) / tf["total"], 2),
+        "P4_s4_ci_hi_below_0": s4["ci_hi"] < 0,
     }
 S["pick_seed_sensitivity"] = {b: SENS[b] for b in B}; S["e2e_max_abs_diff"] = E2E_MAX; S["e2e_max_day_s"] = VERIFY_MAX
 import os, re, subprocess
@@ -98,6 +113,21 @@ for b in B:
     S["per_battery"][b]["cand_spread"] = {"n": int(len(vals)), "sd": round(float(vals.std(ddof=1)), 1), "max_gap": round(float(np.diff(srt).max()), 1), "shape": shape(vals)}
 (ROOT / "results/final_summary_stats.json").write_text(json.dumps(S, indent=1, ensure_ascii=False))
 L, Y = S["per_battery"]["lossless"], S["per_battery"]["lossy"]
+PV = {}
+p1_dir = L["P1_s1_vs_yesterday_pct"] > 0 and Y["P1_s1_vs_yesterday_pct"] > 0
+p1_ridge = abs(L["P1_ridge_vs_s1_pct"]) <= 5 and abs(Y["P1_ridge_vs_s1_pct"]) <= 5
+PV["P1"] = ("符合" if min(L["P1_s1_vs_yesterday_pct"], Y["P1_s1_vs_yesterday_pct"]) >= 2 else "部分符合（方向對，但幅度 < 2%，不算「明顯」；ridge ±5% 內符合）") if (p1_dir and p1_ridge) else "不符合"
+p2_rng = 0 <= L["P2_s2_vs_tf03_pct"] <= 5 and 0 <= Y["P2_s2_vs_tf03_pct"] <= 5
+PV["P2"] = ("符合" if Y["P2_s2_vs_tf03_pct"] >= L["P2_s2_vs_tf03_pct"] else "部分符合（幅度 0–5% 符合；「lossy ≥ lossless」不符合）") if p2_rng else "不符合"
+PV["P3"] = "符合（增益不存在）" if L["P3_s5_vs_tf03"] <= L["P3_myopic_gap"] and Y["P3_s5_vs_tf03"] <= Y["P3_myopic_gap"] and max(L["P3_s5_vs_tf03_pct"], Y["P3_s5_vs_tf03_pct"]) < 3 else "不符合"
+PV["P4"] = "不符合（兩種電池都顯著低於 mean7，不是無差異）" if (L["P4_s4_ci_hi_below_0"] or Y["P4_s4_ci_hi_below_0"]) else "符合"
+p5_not_better = L["s3_vs_tf03_ci"][0] <= 0 and Y["s3_vs_tf03_ci"][0] <= 0
+p5_var = L["s3_seed_spread"] > L["tf03_seed_spread"] and Y["s3_seed_spread"] > Y["tf03_seed_spread"]
+PV["P5"] = "符合（lossless 相當、lossy 顯著較低；種子變異較大）" if (p5_not_better and p5_var) else ("部分符合（相當或略低，但種子變異沒有較大）" if p5_not_better else "不符合")
+PV["P6"] = "符合" if (L["P6_bias_vs_tf03"] > 0 and Y["P6_bias_vs_tf03"] > 0 and L["P6_ci"][0] > 0 and Y["P6_ci"][0] > 0) else ("不符合（lossless 方向相反；lossy 正向但 CI 含 0）" if L["P6_bias_vs_tf03"] < 0 else "部分符合（方向對但 CI 含 0）")
+PV["P7"] = "符合" if (L["P7_n_ens_above_best_seed"] == L["P7_n_models"] and Y["P7_n_ens_above_best_seed"] == Y["P7_n_models"]) else "不符合（多數模型的 ensemble 不高於自己最好的種子）"
+S["prediction_verdicts"] = PV
+(ROOT / "results/final_summary_stats.json").write_text(json.dumps(S, indent=1, ensure_ascii=False))
 
 
 def verdict(b):
@@ -124,7 +154,7 @@ txt = f'''# 000_STUDY_DESIGN 結論稽核（全研究最終稽核）
 
 ## 結論句
 
-五個策略家族（S1 PTO、S2 DFL、S3 直接策略、S4 擴散情境、S5 多日 MPC＋線上調整）加上 070 的三個再優化點與 080 的量化式組合，在同一套尺上比完：dev 10 折選出每個家族的代表，一次性放到 84 天 hold-out（3 個 28 天區塊、在全部 dev 天重訓的 3 種子 ensemble）。依 000 附錄 C 事先寫死的規則，lossless 提交 {L["pick"]["final"]}（hold-out {L["final_total"]:,}，oracle 的 {L["final_pct_oracle"]}%，相對 mean7 地板 {sign(L["final_vs_mean7"])}，{L["final_vs_mean7_pct"]}%，95% CI {L["final_ci_mean7"]}；相對 tf_03 {sign(L["final_vs_tf03"])}，CI {L["final_ci_tf03"]}），lossy 提交 {Y["pick"]["final"]}（{Y["final_total"]:,}，{Y["final_pct_oracle"]}%，相對 mean7 {sign(Y["final_vs_mean7"])}，{Y["final_vs_mean7_pct"]}%，CI {Y["final_ci_mean7"]}；相對 tf_03 {sign(Y["final_vs_tf03"])}，CI {Y["final_ci_tf03"]}）。依 000 的判準（CI 不含 0 且 ≥ 2% 才「採用」），相對 mean7 的判定為 {vl}（lossless）／{vy}（lossy）：所有學習型方法與 mean7 地板的差距都在 2% 以內，mean7 本身已是 oracle 的 {L["mean7_pct_oracle"]}%／{Y["mean7_pct_oracle"]}%。四個閘門在它們該檢查的地方都過（G1 全部可行、G2 DP 對 LP 差 1e-13 美元、G3 oracle ≥ 每個策略、G4 在 dev 282 天上組員參考模型高於「昨天電價餵 LP」{sign(L["G4_dev_diff"])}（{L["G4_dev_pct"]}%）／{sign(Y["G4_dev_diff"])}（{Y["G4_dev_pct"]}%））；但在 hold-out 84 天上，組員參考模型相對「昨天電價餵 LP」只有 {sign(L["holdout_teammate_ref_minus_yesterday"])}／{sign(Y["holdout_teammate_ref_minus_yesterday"])}（lossless 方向相反），「昨天電價餵 LP」本身 {L["yesterday_lp"]:,}／{Y["yesterday_lp"]:,}：hold-out 這三段的持續性基準特別強，84 天分不出學習型模型與單純持續性之間 1% 以內的差距。
+五個策略家族（S1 PTO、S2 DFL、S3 直接策略、S4 擴散情境、S5 多日 MPC＋線上調整）加上 070 的三個再優化點與 080 的量化式組合，在同一套尺上比完：dev 10 折選出每個家族的代表，一次性放到 84 天 hold-out（3 個 28 天區塊、在全部 dev 天重訓的 3 種子 ensemble）。依 000 附錄 C 事先寫死的規則，lossless 提交 {L["pick"]["final"]}（hold-out {L["final_total"]:,}，oracle 的 {L["final_pct_oracle"]}%，相對 mean7 地板 {sign(L["final_vs_mean7"])}，{L["final_vs_mean7_pct"]}%，95% CI {L["final_ci_mean7"]}；相對 tf_03 {sign(L["final_vs_tf03"])}，CI {L["final_ci_tf03"]}），lossy 提交 {Y["pick"]["final"]}（{Y["final_total"]:,}，{Y["final_pct_oracle"]}%，相對 mean7 {sign(Y["final_vs_mean7"])}，{Y["final_vs_mean7_pct"]}%，CI {Y["final_ci_mean7"]}；相對 tf_03 {sign(Y["final_vs_tf03"])}，CI {Y["final_ci_tf03"]}）。依 000 的判準（CI 不含 0 且 ≥ 2% 才「採用」），相對 mean7 的判定為 {vl}（lossless）／{vy}（lossy）：顯著低於 mean7（CI 整個 < 0）的只有 {"、".join(f"{k} {v}%" for k, v in L["sig_below_mean7"])}（lossless）與 {"、".join(f"{k} {v}%" for k, v in Y["sig_below_mean7"])}（lossy），其餘候選與 mean7 的差距都在 ±{max(L["rest_max_abs_pct_vs_mean7"], Y["rest_max_abs_pct_vs_mean7"])}% 以內且 CI 含 0；mean7 本身已是 oracle 的 {L["mean7_pct_oracle"]}%／{Y["mean7_pct_oracle"]}%。四個閘門在它們該檢查的地方都過（G1 全部可行、G2 DP 對 LP 差 1e-13 美元、G3 oracle ≥ 每個策略、G4 在 dev 282 天上組員參考模型高於「昨天電價餵 LP」{sign(L["G4_dev_diff"])}（{L["G4_dev_pct"]}%）／{sign(Y["G4_dev_diff"])}（{Y["G4_dev_pct"]}%））；但在 hold-out 84 天上，組員參考模型相對「昨天電價餵 LP」只有 {sign(L["holdout_teammate_ref_minus_yesterday"])}／{sign(Y["holdout_teammate_ref_minus_yesterday"])}（lossless 方向相反），「昨天電價餵 LP」本身 {L["yesterday_lp"]:,}／{Y["yesterday_lp"]:,}：hold-out 這三段的持續性基準特別強，84 天分不出學習型模型與單純持續性之間 1% 以內的差距。
 
 ## 一、方法
 
@@ -144,13 +174,13 @@ txt = f'''# 000_STUDY_DESIGN 結論稽核（全研究最終稽核）
 ## 三、背景
 
 - 這個結論必須與下列先前結果／文獻相容：
-  - Final_Project_2026.pdf §4（三種架構）：相容——PTO 準確度導向（S1）、PTO 收益導向（S2）、直接策略（S3）都做了，S2 ≥ S1 > S3。
+  - Final_Project_2026.pdf §4（三種架構）：相容——PTO 準確度導向（S1）、PTO 收益導向（S2）、直接策略（S3）都做了。排序：dev 上 S2 ≥ S1 > S3；hold-out 上 S1 最佳 {L["s1_best_total"]:,}／{Y["s1_best_total"]:,} 與 S2 {L["s2_total"]:,}／{Y["s2_total"]:,} 分不出（差距在 CI 內），S3 {L["s3_total"]:,}／{Y["s3_total"]:,} 相對 tf_03 的 CI 為 {L["s3_vs_tf03_ci"]}（lossless，含 0）／{Y["s3_vs_tf03_ci"]}（lossy，顯著較低）。
   - Donti et al. 2017／Elmachtoub & Grigas 2022（決策導向訓練幫助有限但為正）：相容——S2b 相對 tf_03 hold-out {sign(L["P2_s2_vs_tf03"])}（{L["P2_s2_vs_tf03_pct"]}%，CI {L["P2_ci_tf03"]}）／{sign(Y["P2_s2_vs_tf03"])}（{Y["P2_s2_vs_tf03_pct"]}%，CI {Y["P2_ci_tf03"]}）。
   - 組員 Exp05（1 天歷史優於 7 天）：相容——dev 上 hist 2 的 tf_03 系列最好，7 天歷史只以 mean7 統計量進入（010 稽核）。
-  - 組員 Exp09（Transformer ensemble 收益最高、3–4 種子飽和）：相容——hold-out 上 {L["P7_n_ens_above_best_seed"]}/{L["P7_n_models"]}（lossless）／{Y["P7_n_ens_above_best_seed"]}/{Y["P7_n_models"]}（lossy）個模型的 3 種子 ensemble 高於自己最好的單一種子。
+  - 組員 Exp09（Transformer ensemble 收益最高、3–4 種子飽和）：部分相容——dev 上 ensemble 最高（010 稽核）；hold-out 上只有 {L["P7_n_ens_above_best_seed"]}/{L["P7_n_models"]}（lossless）／{Y["P7_n_ens_above_best_seed"]}/{Y["P7_n_models"]}（lossy）個模型的 3 種子 ensemble 高於自己最好的單一種子，ensemble 的增益在 hold-out 上在雜訊內。
   - 組員 README（48h rolling 沒有穩定優於 24h PTO）：相容——S5 horizon-2 相對 tf_03 hold-out {sign(L["P3_s5_vs_tf03"])}／{sign(Y["P3_s5_vs_tf03"])}，而短視損失上界（全區段 oracle − 24h oracle）只有 {L["P3_myopic_gap"]:,}／{Y["P3_myopic_gap"]:,}（{L["P3_myopic_gap_pct"]}%／{Y["P3_myopic_gap_pct"]}%）。
   - 收益對排程線性（風險中立單日只需條件期望）：相容——S4 相對 mean7 {sign(L["P4_s4_vs_mean7"])}（CI {L["P4_ci"]}）／{sign(Y["P4_s4_vs_mean7"])}（CI {Y["P4_ci"]}），沒有測到分布資訊的價值。
-  - 預先預測對照：P1（調過的 S1 明顯高於「昨天電價餵 LP」；ridge 與 Transformer 相差 ±5% 內）：S1 相對昨天 LP {L["P1_s1_vs_yesterday_pct"]}%／{Y["P1_s1_vs_yesterday_pct"]}%，ridge 相對 S1 {L["P1_ridge_vs_s1_pct"]}%／{Y["P1_ridge_vs_s1_pct"]}% → 符合；P2（S2 相對同架構 S1 改善 0–5%，lossy ≥ lossless）：{L["P2_s2_vs_tf03_pct"]}%／{Y["P2_s2_vs_tf03_pct"]}% → {"符合" if 0 <= L["P2_s2_vs_tf03_pct"] <= 5 and 0 <= Y["P2_s2_vs_tf03_pct"] <= 5 else "部分符合"}；P3（S5 增益 ≤ 短視損失上界、< 3%）：{L["P3_s5_vs_tf03_pct"]}%／{Y["P3_s5_vs_tf03_pct"]}% → 符合（增益不存在）；P4（S4 lossless 無差異、lossy 最多小幅）：符合（兩者皆無差異或為負）；P5（S3 相當或略低、種子變異大）：S3 相對 tf_03 {L["P5_s3_vs_tf03_pct"]}%／{Y["P5_s3_vs_tf03_pct"]}% → {"符合" if L["P5_s3_vs_tf03_pct"] <= 0 and Y["P5_s3_vs_tf03_pct"] <= 0 else "不符合"}；P6（線上重校正 hold-out 小幅正向 < 5%）：bias0.25 相對 tf_03 {sign(L["P6_bias_vs_tf03"])}（{L["P6_bias_vs_tf03_pct"]}%，CI {L["P6_ci"]}）／{sign(Y["P6_bias_vs_tf03"])}（{Y["P6_bias_vs_tf03_pct"]}%，CI {Y["P6_ci"]}） → {"符合（但 CI 含 0）" if L["P6_bias_vs_tf03"] >= 0 and Y["P6_bias_vs_tf03"] >= 0 else "不符合"}；P7（ensemble 高於任一單一模型）：種子 ensemble 高於最佳單一種子 {L["P7_n_ens_above_best_seed"]}/{L["P7_n_models"]}／{Y["P7_n_ens_above_best_seed"]}/{Y["P7_n_models"]}，跨策略組合見 080 附錄 A → 部分符合。
+  - 預先預測對照：P1（調過的 S1 明顯高於「昨天電價餵 LP」；ridge 與 Transformer 相差 ±5% 內）：S1 相對昨天 LP {L["P1_s1_vs_yesterday_pct"]}%／{Y["P1_s1_vs_yesterday_pct"]}%，ridge 相對 S1 {L["P1_ridge_vs_s1_pct"]}%／{Y["P1_ridge_vs_s1_pct"]}% → {PV["P1"]}；P2（S2 相對同架構 S1 改善 0–5%，lossy ≥ lossless）：{L["P2_s2_vs_tf03_pct"]}%／{Y["P2_s2_vs_tf03_pct"]}% → {PV["P2"]}；P3（S5 增益 ≤ 短視損失上界、< 3%）：{L["P3_s5_vs_tf03_pct"]}%／{Y["P3_s5_vs_tf03_pct"]}% → {PV["P3"]}；P4（S4 lossless 無差異、lossy 最多小幅增益）：S4 相對 mean7 CI {L["P4_ci"]}／{Y["P4_ci"]} → {PV["P4"]}；P5（S3 相當或略低、種子變異大）：S3 相對 tf_03 {L["P5_s3_vs_tf03_pct"]}%（CI {L["s3_vs_tf03_ci"]}）／{Y["P5_s3_vs_tf03_pct"]}%（CI {Y["s3_vs_tf03_ci"]}），種子全距 {L["s3_seed_spread"]}／{Y["s3_seed_spread"]} 對 tf_03 的 {L["tf03_seed_spread"]}／{Y["tf03_seed_spread"]} → {PV["P5"]}；P6（線上重校正 hold-out 小幅正向 < 5%）：bias0.25 相對 tf_03 {sign(L["P6_bias_vs_tf03"])}（{L["P6_bias_vs_tf03_pct"]}%，CI {L["P6_ci"]}）／{sign(Y["P6_bias_vs_tf03"])}（{Y["P6_bias_vs_tf03_pct"]}%，CI {Y["P6_ci"]}） → {PV["P6"]}；P7（ensemble 高於任一單一模型）：種子 ensemble 高於最佳單一種子 {L["P7_n_ens_above_best_seed"]}/{L["P7_n_models"]}／{Y["P7_n_ens_above_best_seed"]}/{Y["P7_n_models"]}，跨策略組合見 080 附錄 A（無差異） → {PV["P7"]}。
 
 ## 四、邏輯
 
@@ -159,7 +189,7 @@ txt = f'''# 000_STUDY_DESIGN 結論稽核（全研究最終稽核）
 3. hold-out 一次性：dev 選代表、000 附錄 C 的規則在任何 hold-out 數字出現前 commit、81 只執行規則 → 沒有在 hold-out 上調參；規則的第 3 步對 bootstrap 種子的敏感度：{SENS["seeds"]} 個種子裡 {round(100 * SENS["lossless"]["frac_seeds_any_candidate_beats_D"])}%（lossless）／{round(100 * SENS["lossy"]["frac_seeds_any_candidate_beats_D"])}%（lossy）會換掉 D → 挑選結果不依賴種子（證據：results/000_STUDY_DESIGN_PREREGISTRATION.md 附錄 C、scripts/81_holdout_analysis.py、results/holdout_summary.json 的 pick、results/81b_pick_sensitivity.json）
 3b. 提交的套件與 hold-out 數字是同一個程式：用 hold-out 訓練的成員打包後，經官方進入點重放三個 hold-out 區塊，兩種電池六個區塊總收益與 85 的紀錄相差 {E2E_MAX:.4f} 美元；全資料重訓成員的套件通過 verify（可行、每天 ≤ {VERIFY_MAX:.2f} s）（證據：results/88_e2e_check.json、scripts/verify_submission.py）
 4. 最終提交相對 mean7 {sign(L["final_vs_mean7"])}（CI {L["final_ci_mean7"]}）／{sign(Y["final_vs_mean7"])}（CI {Y["final_ci_mean7"]}），相對 tf_03 {sign(L["final_vs_tf03"])}（CI {L["final_ci_tf03"]}）／{sign(Y["final_vs_tf03"])}（CI {Y["final_ci_tf03"]}）→ 依 2% 規則判 {vl}／{vy}（證據：results/holdout_summary.json、results/final_summary_stats.json）
-5. 家族排序（hold-out ensemble 層級）：lossless {", ".join(f"{k} {v:,}" for k, v, _ in L["ranking_ens"][:5])}；lossy {", ".join(f"{k} {v:,}" for k, v, _ in Y["ranking_ens"][:5])} → 學習型方法彼此的差距都小於 mean7–oracle 差距的一小部分（證據：results/final_summary_stats.json 的 ranking_ens）
+5. 家族排序（hold-out ensemble 層級）：lossless {", ".join(f"{k} {v:,}" for k, v, _ in L["ranking_ens"][:5])}；lossy {", ".join(f"{k} {v:,}" for k, v, _ in Y["ranking_ens"][:5])} → 排除顯著更差的 S4／S3 之後，其餘候選的全距 {L["rest_range"]}／{Y["rest_range"]} 美元與 mean7–oracle 差距 {L["gap_mean7_oracle"]}／{Y["gap_mean7_oracle"]} 同量級，而每個配對差的 CI 都含 0 → hold-out 上無法在學習型方法之間排序（證據：results/final_summary_stats.json 的 ranking_ens、rest_range、gap_mean7_oracle）
 
 ## 五、尺度
 

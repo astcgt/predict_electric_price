@@ -259,6 +259,30 @@
    "P7_n_models": 10,
    "n_rows_ens": 25,
    "mean7_pct_oracle": 97.0,
+   "sig_below_mean7": [
+    [
+     "s4_diff_resid_mean7_h2_cvar/ens",
+     -3.41
+    ],
+    [
+     "s4_diff_resid_mean7_h2_median/ens",
+     -3.41
+    ]
+   ],
+   "rest_max_abs_pct_vs_mean7": 2.0,
+   "rest_range": 732,
+   "all_range": 1181,
+   "gap_mean7_oracle": 970,
+   "s1_best_total": 31719,
+   "s2_total": 31646,
+   "s3_total": 31422,
+   "s3_vs_tf03_ci": [
+    -21,
+    492
+   ],
+   "s3_seed_spread": 354,
+   "tf03_seed_spread": 27,
+   "P4_s4_ci_hi_below_0": true,
    "cand_spread": {
     "n": 25,
     "sd": 317.3,
@@ -526,6 +550,38 @@
    "P7_n_models": 10,
    "n_rows_ens": 25,
    "mean7_pct_oracle": 96.8,
+   "sig_below_mean7": [
+    [
+     "s1_ridge_resid_h2_a10000/ens",
+     -0.34
+    ],
+    [
+     "s3_pol_lossy_mlp256_h1_w7/ens",
+     -2.35
+    ],
+    [
+     "s4_diff_resid_mean7_h2_cvar/ens",
+     -1.91
+    ],
+    [
+     "s4_diff_resid_mean7_h2_median/ens",
+     -1.91
+    ]
+   ],
+   "rest_max_abs_pct_vs_mean7": 1.61,
+   "rest_range": 594,
+   "all_range": 809,
+   "gap_mean7_oracle": 964,
+   "s1_best_total": 29052,
+   "s2_total": 28701,
+   "s3_total": 28324,
+   "s3_vs_tf03_ci": [
+    -547,
+    -82
+   ],
+   "s3_seed_spread": 123,
+   "tf03_seed_spread": 29,
+   "P4_s4_ci_hi_below_0": true,
    "cand_spread": {
     "n": 25,
     "sd": 230.7,
@@ -560,5 +616,14 @@
   }
  },
  "e2e_max_abs_diff": 0.0,
- "e2e_max_day_s": 0.128
+ "e2e_max_day_s": 0.128,
+ "prediction_verdicts": {
+  "P1": "部分符合（方向對，但幅度 < 2%，不算「明顯」；ridge ±5% 內符合）",
+  "P2": "部分符合（幅度 0–5% 符合；「lossy ≥ lossless」不符合）",
+  "P3": "符合（增益不存在）",
+  "P4": "不符合（兩種電池都顯著低於 mean7，不是無差異）",
+  "P5": "符合（lossless 相當、lossy 顯著較低；種子變異較大）",
+  "P6": "不符合（lossless 方向相反；lossy 正向但 CI 含 0）",
+  "P7": "不符合（多數模型的 ensemble 不高於自己最好的種子）"
+ }
 }
