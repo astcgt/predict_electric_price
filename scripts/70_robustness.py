@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT)); sys.path.append(site.getusersitepackages())
 import numpy as np, torch
 from torch import nn
 torch.set_num_threads(4)
+torch.backends.mha.set_fastpath_enabled(False)   # the encoder fast path breaks on dynamically quantized Linear layers
 from bess.data import load_market, cv_folds
 from bess.models import build_model
 from bess.train import ForecastEnsemble

@@ -1,9 +1,9 @@
-"""070 O2 on hold-out: wrap every forecast-type hold-out run (results/80_holdout/*) with BiasCorrected(shrink=0.25)
-and write results in the format 81_holdout_analysis.py reads (holdout_{i}_ens.json + summary.json), under
-results/80_holdout/<name>_bias025_online/. shrink is FIXED at 0.25 from dev (051); nothing is selected on hold-out.
-
-Preregistration: results/070_FURTHER_OPTIMIZATION_PREREGISTRATION.md (O2). CPU only.
-usage: python scripts/82_holdout_online.py [--seeds 0,1,2] [--shrink 0.25] [--only name1,name2]
+"""070 O2 / O3 on hold-out: wrap forecast-type hold-out runs (results/80_holdout/*) with a FIXED wrapper chosen on dev,
+and write results in the format 81_holdout_analysis.py reads (holdout_{i}_ens.json + summary.json):
+  --mode bias  : BiasCorrected(shrink=0.25)            -> results/80_holdout/<name>_bias025_online/
+  --mode blend : w*mean7 + (1-w)*forecast, w = 0.5      -> results/80_holdout/<name>_blend05/
+Nothing is selected on hold-out. Preregistration: results/070_FURTHER_OPTIMIZATION_PREREGISTRATION.md (O2, O3). CPU only.
+usage: python scripts/82_holdout_online.py --mode bias|blend [--seeds 0,1,2] [--shrink 0.25] [--w 0.5] [--only name1,name2]
 """
 from __future__ import annotations
 import argparse, glob, json, site, sys, time
@@ -35,7 +35,9 @@ def members(ckdir, fname, seeds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--seeds", default="0,1,2"); ap.add_argument("--shrink", type=float, default=0.25); ap.add_argument("--only", default=None)
+    ap.add_argument("--mode", choices=("bias", "blend"), required=True)
+    ap.add_argument("--seeds", default="0,1,2"); ap.add_argument("--shrink", type=float, default=0.25); ap.add_argument("--w", type=float, default=0.5)
+    ap.add_argument("--only", default=None)
     a = ap.parse_args()
     seeds = [int(s) for s in a.seeds.split(",")]
     market = load_market(); sp = split()
@@ -43,13 +45,16 @@ def main():
         src = Path(sdir).parent
         s = json.load(open(sdir))
         cfg = s["cfg"]
-        if cfg.get("kind", "forecast") != "forecast" or "_bias" in s["name"]:
+        if cfg.get("kind", "forecast") != "forecast" or "_bias" in s["name"] or "_blend" in s["name"]:
             continue
         if a.only and s["name"] not in a.only.split(","):
             continue
-        name = f"{s['name']}_bias{str(a.shrink).replace('.', '')}_online"
+        if a.mode == "bias":
+            name = f"{s['name']}_bias{str(a.shrink).replace('.', '')}_online"; extra = {"online_bias_shrink": a.shrink}
+        else:
+            name = f"{s['name']}_blend{str(a.w).replace('.', '')}"; extra = {"mean7_blend": a.w}
         dst = HO / name; dst.mkdir(exist_ok=True)
-        summ = {"exp": "80_holdout", "name": name, "hash": "online", "cfg": {**cfg, "name": name, "online_bias_shrink": a.shrink, "wraps": s["name"]}, "folds": {}}
+        summ = {"exp": "80_holdout", "name": name, "hash": a.mode, "cfg": {**cfg, "name": name, **extra, "wraps": s["name"]}, "folds": {}}
         ok = True
         for i, block in enumerate(sp["holdout_blocks"]):
             fname = f"holdout_{i}"
@@ -61,7 +66,13 @@ def main():
                 if mem is None:
                     print("missing checkpoints for", s["name"], fname); ok = False; break
                 ens = ForecastEnsemble(mem)
-                fn = BiasCorrected(ens, max(c["hist_days"] for _, _, c in mem), shrink=a.shrink)
+                if a.mode == "bias":
+                    fn = BiasCorrected(ens, max(c["hist_days"] for _, _, c in mem), shrink=a.shrink)
+                else:
+                    def fn(obs, ens=ens, w=a.w):
+                        m7 = np.stack([np.asarray(o["past_realized_da_prices"], float).mean(1) for o in obs])[:, None, :, None]
+                        p = ens(obs)
+                        return w * m7 + (1 - w) * p if p.shape[1] == 1 else np.concatenate([w * m7 + (1 - w) * p[:, :1], p[:, 1:]], 1)
                 t0 = time.time()
                 ev = evaluate_forecaster(fn, market, block, ("lossless", "lossy"), cfg.get("horizon_used", 1), cfg.get("terminal_value", 0.0))
                 rec = {"fold": fname, "mae": ev["mae"], **{b: ev[b]["total_revenue"] for b in ("lossless", "lossy")},
