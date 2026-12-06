@@ -1,0 +1,22 @@
+{
+ "mean7_tv0|lossless": 89171.17451371947,
+ "mean7_tv5|lossless": 89171.17451371947,
+ "mean7_tv10|lossless": 89171.17451371947,
+ "mean7_tv15|lossless": 89171.17451371947,
+ "mean7_tv20|lossless": 89171.17451371947,
+ "mean7_tv30|lossless": 89081.18306865096,
+ "mean7_tv40|lossless": 87796.34498561587,
+ "mean7_bias0.25|lossless": 89058.58266652723,
+ "mean7_bias0.5|lossless": 88933.56992160669,
+ "mean7_bias1.0|lossless": 86856.30230671233,
+ "mean7_tv0|lossy": 79459.79398890097,
+ "mean7_tv5|lossy": 79459.79398890097,
+ "mean7_tv10|lossy": 79459.79398890097,
+ "mean7_tv15|lossy": 79459.79398890097,
+ "mean7_tv20|lossy": 79459.79398890097,
+ "mean7_tv30|lossy": 79283.39070149731,
+ "mean7_tv40|lossy": 77350.0543264768,
+ "mean7_bias0.25|lossy": 79209.39265830265,
+ "mean7_bias0.5|lossy": 79001.55440249566,
+ "mean7_bias1.0|lossy": 77025.82584268533
+}

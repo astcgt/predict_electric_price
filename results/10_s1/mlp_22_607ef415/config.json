@@ -1,0 +1,14 @@
+{
+ "name": "mlp_22",
+ "model": "mlp",
+ "hist_days": 2,
+ "hidden": 256,
+ "layers": 2,
+ "dropout": 0.1,
+ "loss": "huber1",
+ "wd": 0.0001,
+ "lr": 0.001,
+ "epochs": 200,
+ "batch": 16,
+ "input_noise": 0.05
+}
