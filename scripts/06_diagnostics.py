@@ -33,6 +33,7 @@ for label, g in (("ridge_a100", "ridge_h1_a100_*"), ("ridge_resid_a1000", "ridge
         print("skip", label, e)
 oracle_day = np.array([solve_lp(t, 0.0)["revenue"] for t in truth])
 res = {}
+daily = {}
 for name, pr in cands.items():
     rev = np.array([-(truth[i] * solve_lp(pr[i], 0.0)["actions"]).sum() for i in range(len(truth))])
     regret = oracle_day - rev
@@ -49,5 +50,10 @@ for name, pr in cands.items():
                                     "spread_ratio": float(spearmanr(regret, spread_ratio).correlation)}}
     print(name, json.dumps({k: (round(v, 3) if isinstance(v, float) else v) for k, v in res[name].items() if k != "corr_regret_vs"}),
           "corr", {k: round(v, 2) for k, v in res[name]["corr_regret_vs"].items()}, flush=True)
+    daily.setdefault(name, {})
+    daily[name] = {"regret": regret.round(2).tolist(), "top2": top2.tolist(), "spearman": np.round(rho, 4).tolist(),
+                   "spread_ratio": np.round(spread_ratio, 4).tolist(), "mae": np.round(mae, 3).tolist()}
 res["oracle_myopic_s0_total"] = float(oracle_day.sum())
+daily["oracle_day"] = oracle_day.round(2).tolist(); daily["days"] = days_all.tolist()
+json.dump(daily, open(OUT / "daily.json", "w"))
 json.dump(res, open(OUT / "diagnostics.json", "w"), indent=1)
