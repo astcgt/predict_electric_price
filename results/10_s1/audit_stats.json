@@ -1,0 +1,80 @@
+{
+ "lossless": {
+  "per_fold_gain_vs_mean7": [
+   5.4,
+   -67.6,
+   276.5,
+   75.4,
+   177.0,
+   147.5,
+   -4.9,
+   82.2,
+   34.4,
+   -18.0
+  ],
+  "sum": 708,
+  "sd": 104.3,
+  "max_gap": 99.5,
+  "folds_positive": 7,
+  "total_seed_mean": 89879,
+  "total_ens": 89899,
+  "mean7": 89171,
+  "oracle": 93717,
+  "gain_pct": 0.8,
+  "pct_oracle": 95.9,
+  "mean7_oracle_gap": 4546,
+  "ratio_gain_to_gap": 0.16
+ },
+ "lossy": {
+  "per_fold_gain_vs_mean7": [
+   170.9,
+   8.9,
+   283.4,
+   47.2,
+   129.3,
+   73.2,
+   114.5,
+   134.5,
+   115.2,
+   -7.9
+  ],
+  "sum": 1069,
+  "sd": 84.4,
+  "max_gap": 112.5,
+  "folds_positive": 9,
+  "total_seed_mean": 80529,
+  "total_ens": 80563,
+  "mean7": 79460,
+  "oracle": 84146,
+  "gain_pct": 1.3,
+  "pct_oracle": 95.7,
+  "mean7_oracle_gap": 4686,
+  "ratio_gain_to_gap": 0.23
+ },
+ "seed_noise_median": 508,
+ "seed_noise_p90": 1782,
+ "shape": {
+  "lossless": {
+   "ratio": 1.32,
+   "crit": 3.55,
+   "main_sd": 75.4,
+   "verdict": "否"
+  },
+  "lossy": {
+   "ratio": 82.1,
+   "crit": 3.55,
+   "main_sd": 1.37,
+   "verdict": "是",
+   "tight_cluster": [
+    114.5,
+    115.2,
+    129.3,
+    134.5
+   ]
+  }
+ },
+ "best_ridge": {
+  "lossless": 88799,
+  "lossy": 79209
+ }
+}
