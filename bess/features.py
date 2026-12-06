@@ -29,7 +29,7 @@ def fit_norm(market, train_days):
             "price_mean": float(market.price[k].mean()), "price_std": float(market.price[k].std())}
 
 
-def obs_to_inputs(o, hist_days, norm):
+def obs_to_inputs(o, hist_days, norm, dr_cap=30):
     """Structured, normalised model inputs from one observation dict.
 
     today: (24,1)  normalised net-load forecast
@@ -49,7 +49,8 @@ def obs_to_inputs(o, hist_days, norm):
             "cal": calendar_vector(o["month"], o["day"], o["weekday"]),
             "extra": extra.astype(np.float32),
             "soc": np.asarray([o["initial_energy"] / 5.0], dtype=np.float32),
-            "days_remaining": np.asarray([min(o["days_remaining"], 30) / 30.0], dtype=np.float32)}
+            "days_remaining": np.asarray([min(o["days_remaining"], dr_cap) / dr_cap], dtype=np.float32),
+            "base": np.asarray(o["past_realized_da_prices"], dtype=float).mean(1).astype(np.float32)}
 
 
 def flatten_inputs(x, include_state=False):
@@ -63,24 +64,36 @@ def stack_inputs(list_of_inputs):
     return {k: np.stack([d[k] for d in list_of_inputs]) for k in list_of_inputs[0]}
 
 
-def targets(market, day_indices, norm, horizon=1):
-    """Normalised price targets (B,H,24) for days d..d+H-1; mask (B,H) marks availability."""
+def target_shift(norm, base, target_mode):
+    """Per-day shift ($, shape (24,)) subtracted before scaling: price mean or the mean7 profile."""
+    if target_mode == "resid_mean7":
+        return base
+    return np.full(24, norm["price_mean"], dtype=np.float32)
+
+
+def targets(market, day_indices, norm, horizon=1, bases=None, target_mode="mean"):
+    """Normalised price targets (B,H,24) for days d..d+H-1; mask (B,H) marks availability.
+
+    A horizon-h target is only used when day d+h itself belongs to day_indices, so a
+    multi-day model never trains on prices of a held-out block."""
     n = market.n_days
     B = len(day_indices)
+    allowed = set(int(d) for d in day_indices)
     y = np.zeros((B, horizon, 24), np.float32)
     mask = np.zeros((B, horizon), np.float32)
     for b, d in enumerate(day_indices):
         for h in range(horizon):
-            if d + h < n:
-                y[b, h] = (market.price[d + h + 7] - norm["price_mean"]) / norm["price_std"]
+            if d + h < n and (h == 0 or int(d + h) in allowed):
+                shift = target_shift(norm, None if bases is None else bases[b], target_mode)
+                y[b, h] = (market.price[d + h + 7] - shift) / norm["price_std"]
                 mask[b, h] = 1.0
     return y, mask
 
 
-def build_dataset(market, day_indices, hist_days, norm, horizon=1, s0=5.0, days_remaining=30):
+def build_dataset(market, day_indices, hist_days, norm, horizon=1, s0=5.0, days_remaining=30, target_mode="mean"):
     xs = [obs_to_inputs(market.obs(int(d), s0, days_remaining), hist_days, norm) for d in day_indices]
     X = stack_inputs(xs)
-    y, mask = targets(market, day_indices, norm, horizon)
+    y, mask = targets(market, day_indices, norm, horizon, X["base"], target_mode)
     X["y"] = y; X["mask"] = mask
     X["price"] = np.stack([market.price[int(d) + 7] for d in day_indices]).astype(np.float32)
     return X

@@ -119,7 +119,32 @@ class TokenTransformer(nn.Module):
         return self.out(h.flatten(1)).view(B, self.horizon, 24, self.n_out)
 
 
+def zero_init_output(model):
+    """Zero the final linear layer so the network starts as the identity on the target shift
+    (with target_mode=resid_mean7 this means 'start from the mean7 forecast')."""
+    last = None
+    for mod in model.modules():
+        if isinstance(mod, nn.Linear):
+            last = mod
+    if isinstance(model, TokenTransformer):
+        last = model.out if isinstance(model.out, nn.Linear) else model.out[-1]
+    elif isinstance(model, NBeatsXLite):
+        for b in model.blocks:
+            nn.init.zeros_(b["fore"].weight); nn.init.zeros_(b["fore"].bias)
+        return model
+    nn.init.zeros_(last.weight); nn.init.zeros_(last.bias)
+    return model
+
+
 def build_model(cfg, include_state=False):
+    kind = cfg["model"]
+    m = _build(cfg, include_state)
+    if cfg.get("zero_init"):
+        zero_init_output(m)
+    return m
+
+
+def _build(cfg, include_state=False):
     kind = cfg["model"]
     H, n_out = cfg.get("horizon", 1), cfg.get("n_out", 1)
     k = cfg["hist_days"]

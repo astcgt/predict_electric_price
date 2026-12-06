@@ -1,0 +1,14 @@
+{
+ "name": "mlp_10",
+ "model": "mlp",
+ "hist_days": 7,
+ "hidden": 256,
+ "layers": 3,
+ "dropout": 0.1,
+ "loss": "huber1",
+ "wd": 0.1,
+ "lr": 0.003,
+ "epochs": 100,
+ "batch": 32,
+ "input_noise": 0.05
+}

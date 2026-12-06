@@ -1,0 +1,7 @@
+{
+ "name": "ridge_resid_h1_a10000",
+ "model": "ridge",
+ "hist_days": 1,
+ "alpha": 10000.0,
+ "target_mode": "resid_mean7"
+}

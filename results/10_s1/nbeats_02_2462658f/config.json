@@ -1,0 +1,14 @@
+{
+ "name": "nbeats_02",
+ "model": "nbeats",
+ "hist_days": 1,
+ "hidden": 256,
+ "blocks": 3,
+ "layers": 2,
+ "dropout": 0.3,
+ "lr": 0.001,
+ "wd": 0.01,
+ "epochs": 200,
+ "batch": 32,
+ "loss": "huber1"
+}

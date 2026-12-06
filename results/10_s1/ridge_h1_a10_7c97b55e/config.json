@@ -1,0 +1,6 @@
+{
+ "name": "ridge_h1_a10",
+ "model": "ridge",
+ "hist_days": 1,
+ "alpha": 10.0
+}

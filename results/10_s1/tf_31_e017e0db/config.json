@@ -1,0 +1,16 @@
+{
+ "name": "tf_31",
+ "model": "transformer",
+ "hist_days": 2,
+ "d_model": 64,
+ "nhead": 4,
+ "layers": 2,
+ "head": "flat_mlp",
+ "dec_layers": 2,
+ "dropout": 0.0,
+ "loss": "mse",
+ "wd": 0.01,
+ "lr": 0.0003,
+ "epochs": 200,
+ "batch": 32
+}

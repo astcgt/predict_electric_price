@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from .features import build_dataset, fit_norm, obs_to_inputs, stack_inputs
 from .models import build_model
 
-INPUT_KEYS = ("today", "hist", "cal", "extra", "soc", "days_remaining")
+INPUT_KEYS = ("today", "hist", "cal", "extra", "soc", "days_remaining", "base")
 
 
 def set_seed(seed):
@@ -77,7 +77,7 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     device = torch.device(device if torch.cuda.is_available() or device == "cpu" else "cpu")
     norm = fit_norm(market, train_days)
     H = cfg.get("horizon", 1)
-    X = build_dataset(market, train_days, cfg["hist_days"], norm, horizon=H)
+    X = build_dataset(market, train_days, cfg["hist_days"], norm, horizon=H, target_mode=cfg.get("target_mode", "mean"))
     xt = to_torch(X, device)
     yt = torch.as_tensor(X["y"], device=device)
     mt = torch.as_tensor(X["mask"], device=device)
@@ -141,7 +141,9 @@ def predict_obs(model, norm, cfg, obs_list, device=None):
     """Return de-normalised predictions (B,H,24,n_out) for a list of observation dicts."""
     device = device or next(model.parameters()).device
     X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm) for o in obs_list])
-    out = model(to_torch(X, device)).cpu().numpy()
+    out = model(to_torch(X, device)).cpu().numpy()                        # (B,H,24,n_out)
+    if cfg.get("target_mode", "mean") == "resid_mean7":
+        return out * norm["price_std"] + X["base"][:, None, :, None]
     return out * norm["price_std"] + norm["price_mean"]
 
 

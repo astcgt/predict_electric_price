@@ -1,0 +1,14 @@
+{
+ "name": "mlp_16",
+ "model": "mlp",
+ "hist_days": 3,
+ "hidden": 512,
+ "layers": 2,
+ "dropout": 0.1,
+ "loss": "mse",
+ "wd": 0.1,
+ "lr": 0.0003,
+ "epochs": 200,
+ "batch": 16,
+ "input_noise": 0.0
+}

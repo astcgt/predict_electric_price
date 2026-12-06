@@ -1,0 +1,16 @@
+{
+ "name": "tf_01",
+ "model": "transformer",
+ "hist_days": 2,
+ "d_model": 128,
+ "nhead": 4,
+ "layers": 2,
+ "head": "decoder",
+ "dec_layers": 1,
+ "dropout": 0.0,
+ "loss": "huber1",
+ "wd": 0.0001,
+ "lr": 0.001,
+ "epochs": 400,
+ "batch": 32
+}

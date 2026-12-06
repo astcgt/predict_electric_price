@@ -18,7 +18,8 @@ class ClassicalForecaster:
     def fit(self, market, train_days, seed=0):
         cfg = self.cfg
         self.norm = fit_norm(market, train_days)
-        X = build_dataset(market, train_days, cfg["hist_days"], self.norm, horizon=cfg.get("horizon", 1))
+        X = build_dataset(market, train_days, cfg["hist_days"], self.norm, horizon=cfg.get("horizon", 1),
+                          target_mode=cfg.get("target_mode", "mean"))
         F_, Y = _flat(X), X["y"].reshape(len(train_days), -1)
         if cfg["model"] == "ridge":
             from sklearn.linear_model import Ridge
@@ -36,7 +37,6 @@ class ClassicalForecaster:
         return self
 
     def predict_obs(self, obs_list):
-        X = {k: np.stack([v]) for k, v in obs_to_inputs(obs_list[0], self.cfg["hist_days"], self.norm).items()}
         Xs = [obs_to_inputs(o, self.cfg["hist_days"], self.norm) for o in obs_list]
         X = {k: np.stack([d[k] for d in Xs]) for k in Xs[0]}
         F_ = _flat(X)
@@ -45,4 +45,7 @@ class ClassicalForecaster:
         else:
             Y = np.stack([m.predict(F_) for m in self.models], 1)
         H = self.cfg.get("horizon", 1)
-        return (Y.reshape(len(obs_list), H, 24, 1) * self.norm["price_std"] + self.norm["price_mean"])
+        Y = Y.reshape(len(obs_list), H, 24, 1) * self.norm["price_std"]
+        if self.cfg.get("target_mode", "mean") == "resid_mean7":
+            return Y + X["base"][:, None, :, None]
+        return Y + self.norm["price_mean"]

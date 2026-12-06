@@ -1,0 +1,8 @@
+{
+ "name": "lgbm_h2_n800_l7",
+ "model": "lgbm",
+ "hist_days": 2,
+ "n_estimators": 800,
+ "num_leaves": 7,
+ "lr": 0.03
+}
