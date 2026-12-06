@@ -1,7 +1,10 @@
 """Deployment: build the nine-argument schedulers from saved_models/manifest.json (CPU only).
 
 manifest = {"kind": "forecast"|"policy", "members": ["saved_models/m0.pt", ...],
-            "time_limit_s": 10, "horizon_used": 1, "terminal_value": 0.0, "online_bias_shrink": 0.0}
+            optional per-battery lists "members_lossless" / "members_lossy" (override "members" for that battery),
+            "time_limit_s": 10, "horizon_used": 1, "terminal_value": 0.0,
+            "online_bias_shrink": 0.0  (>0: stateless per-hour bias correction rebuilt from the nine inputs, bess.online),
+            "mean7_blend": 0.0        (w>0: forecast = w*mean7 + (1-w)*model)}
 Each member file: {"state": state_dict, "norm": {...}, "cfg": {...}}.
 """
 from __future__ import annotations
@@ -38,8 +41,33 @@ def _load_member(path):
 @lru_cache(maxsize=1)
 def _manifest():
     man = json.loads((ROOT / "saved_models" / "manifest.json").read_text())
-    members = [_load_member(ROOT / m) for m in man["members"]]
+    cache = {}
+    def load(path):
+        if path not in cache:
+            cache[path] = _load_member(ROOT / path)
+        return cache[path]
+    members = {b: [load(m) for m in man.get(f"members_{b}", man.get("members", []))] for b in ("lossless", "lossy")}
     return man, members
+
+
+def _forecast_fn(members, man):
+    """obs_list -> (B,H,24,1) $ forecast, with the optional mean7 blend and online bias correction of the manifest."""
+    def raw(obs_list):
+        return np.stack([_forecast(members, o) for o in obs_list])[:, :, :, None]
+    w = float(man.get("mean7_blend", 0.0))
+    if w > 0:
+        def blended(obs_list, raw=raw):
+            m7 = np.stack([np.asarray(o["past_realized_da_prices"], float).mean(1) for o in obs_list])[:, None, :, None]
+            p = raw(obs_list)
+            return w * m7 + (1 - w) * p[:, :1] if p.shape[1] == 1 else np.concatenate([w * m7 + (1 - w) * p[:, :1], p[:, 1:]], 1)
+        fn = blended
+    else:
+        fn = raw
+    shrink = float(man.get("online_bias_shrink", 0.0))
+    if shrink > 0:
+        from .online import BiasCorrected
+        fn = BiasCorrected(fn, max(cfg["hist_days"] for _, _, cfg in members), shrink=shrink)
+    return fn
 
 
 @torch.no_grad()
@@ -92,11 +120,12 @@ def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_l
         o = dict(month=int(month), day=int(day), weekday=int(weekday), initial_energy=s0,
                  days_remaining=int(max(0, int(days_remaining))), net_load_forecast=fc.reshape(24, 1),
                  past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
-        man, members = _manifest()
+        man, all_members = _manifest()
+        members = all_members[battery]
         if man.get("kind") == "policy":
             a = _policy_raw(members, o, battery)
         else:
-            p = _forecast(members, o)                                   # (H,24)
+            p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
             h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
             tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
             r = solve_exact(p[:h].reshape(-1), s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))

@@ -25,7 +25,11 @@ def {fn}(month, day, weekday, initial_energy, days_remaining, net_load_forecast,
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--members", nargs="+", required=True)
+    ap.add_argument("--members", nargs="*", default=[], help="members shared by both batteries")
+    ap.add_argument("--members-lossless", nargs="*", default=[])
+    ap.add_argument("--members-lossy", nargs="*", default=[])
+    ap.add_argument("--bias-shrink", type=float, default=0.0, help="online_bias_shrink (070 O2); 0 = off")
+    ap.add_argument("--mean7-blend", type=float, default=0.0, help="mean7_blend weight (070 O3); 0 = off")
     ap.add_argument("--kind", default="forecast")
     ap.add_argument("--out", default="submission")
     ap.add_argument("--time-limit", type=float, default=10.0)
@@ -43,14 +47,21 @@ def main():
         shutil.copy(ROOT / "bess" / m, out / "bess" / m)
     for s in sorted((ROOT / "scripts").glob("*.py")):
         shutil.copy(s, out / "scripts" / s.name)
-    members = []
-    for i, m in enumerate(a.members):
-        dst = f"saved_models/member_{i:02d}.pt"
-        shutil.copy(m, out / dst)
-        members.append(dst)
-    (out / "saved_models" / "manifest.json").write_text(json.dumps(
-        {"kind": a.kind, "members": members, "time_limit_s": a.time_limit, "horizon_used": a.horizon_used,
-         "terminal_value": a.terminal_value, "built": time.strftime("%Y-%m-%d %H:%M:%S"), "sources": a.members}, indent=1))
+    if not (a.members or (a.members_lossless and a.members_lossy)):
+        ap.error("give --members, or both --members-lossless and --members-lossy")
+    copied = {}
+    def copy(m):
+        if m not in copied:
+            dst = f"saved_models/member_{len(copied):02d}.pt"
+            shutil.copy(m, out / dst); copied[m] = dst
+        return copied[m]
+    man = {"kind": a.kind, "members": [copy(m) for m in a.members], "time_limit_s": a.time_limit, "horizon_used": a.horizon_used,
+           "terminal_value": a.terminal_value, "online_bias_shrink": a.bias_shrink, "mean7_blend": a.mean7_blend,
+           "built": time.strftime("%Y-%m-%d %H:%M:%S"), "sources": {"shared": a.members, "lossless": a.members_lossless, "lossy": a.members_lossy}}
+    for b, lst in (("lossless", a.members_lossless), ("lossy", a.members_lossy)):
+        if lst:
+            man[f"members_{b}"] = [copy(m) for m in lst]
+    (out / "saved_models" / "manifest.json").write_text(json.dumps(man, indent=1))
     for fn, bat in (("schedule_lossless", "lossless"), ("schedule_lossy", "lossy")):
         (out / f"{fn}.py").write_text(ENTRY.format(fn=fn, battery=bat))
     shutil.copy(ROOT / "requirements.txt", out / "requirements.txt") if (ROOT / "requirements.txt").exists() else None
