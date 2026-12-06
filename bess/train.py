@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from .features import build_dataset, fit_norm, obs_to_inputs, stack_inputs
 from .models import build_model
 
-INPUT_KEYS = ("today", "hist", "cal", "extra", "soc", "days_remaining", "base")
+INPUT_KEYS = ("today", "hist", "cal", "cal_idx", "extra", "soc", "days_remaining", "base")
 
 
 def set_seed(seed):
@@ -47,6 +47,14 @@ def point_loss(pred, y, mask, cfg):
     elif loss_name.startswith("huber"):
         delta = float(loss_name[5:] or 1.0)
         l = F.huber_loss(pred[..., 0], y, reduction="none", delta=delta)
+    elif loss_name == "mse+rank":
+        # 090-G1: MSE + lambda * pairwise hour-ranking hinge weighted by the true price gap (learning-to-rank the hours)
+        l = (pred[..., 0] - y) ** 2
+        pz, tz = pred[:, 0, :, 0], y[:, 0]
+        dp = pz[:, :, None] - pz[:, None, :]; dy = tz[:, :, None] - tz[:, None, :]
+        wgt = dy.clamp(min=0.0)
+        r = (wgt * (float(cfg.get("rank_margin", 0.1)) - dp).clamp(min=0.0)).sum((1, 2)) / wgt.sum((1, 2)).clamp(min=1e-6)
+        return (l * w).sum() / w.expand_as(l).sum().clamp(min=1.0) + float(cfg.get("rank_lambda", 1.0)) * r.mean()
     else:
         raise ValueError(loss_name)
     return (l * w).sum() / w.expand_as(l).sum().clamp(min=1.0)
@@ -77,7 +85,8 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     device = torch.device(device if torch.cuda.is_available() or device == "cpu" else "cpu")
     norm = fit_norm(market, train_days)
     H = cfg.get("horizon", 1)
-    X = build_dataset(market, train_days, cfg["hist_days"], norm, horizon=H, target_mode=cfg.get("target_mode", "mean"))
+    X = build_dataset(market, train_days, cfg["hist_days"], norm, horizon=H, target_mode=cfg.get("target_mode", "mean"),
+                      today_channels=cfg.get("today_channels"))
     xt = to_torch(X, device)
     yt = torch.as_tensor(X["y"], device=device)
     mt = torch.as_tensor(X["mask"], device=device)
@@ -119,6 +128,8 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
                 loss = point_loss(model(xb), yb, mb, cfg)
             else:
                 loss = loss_fn(model, xb, yb, mb, idx, cfg, X)
+            if getattr(model, "moe_aux_loss", None) is not None:
+                loss = loss + float(cfg.get("moe_aux", 0.01)) * model.moe_aux_loss()
             if not torch.isfinite(loss):
                 raise FloatingPointError("non-finite loss")
             loss.backward()
@@ -140,7 +151,7 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
 def predict_obs(model, norm, cfg, obs_list, device=None):
     """Return de-normalised predictions (B,H,24,n_out) for a list of observation dicts."""
     device = device or next(model.parameters()).device
-    X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm) for o in obs_list])
+    X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels")) for o in obs_list])
     out = model(to_torch(X, device)).cpu().numpy()                        # (B,H,24,n_out)
     if cfg.get("target_mode", "mean") == "resid_mean7":
         return out * norm["price_std"] + X["base"][:, None, :, None]

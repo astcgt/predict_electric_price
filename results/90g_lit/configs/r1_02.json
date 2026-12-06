@@ -1,0 +1,22 @@
+[
+ {
+  "name": "ltr_list_a0.25",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:ltr_list",
+  "dfl_alpha": 0.25,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0,
+  "ltr_margin": 1.0,
+  "ltr_temp": 10.0
+ }
+]

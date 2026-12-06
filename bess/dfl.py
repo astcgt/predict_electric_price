@@ -117,7 +117,7 @@ def pfyl(c_hat, c, s0, dp, sigma=5.0, n_samples=8):
 def make_dfl_loss(cfg, norm, device):
     """Return loss_fn(model, xb, yb, mb, idx, cfg, X) implementing cfg['loss'] = 'dfl:<kind>'.
 
-    kinds: spo, pfyl, softdp. cfg['dfl_alpha'] mixes in MSE: alpha*MSE + (1-alpha)*DFL/scale.
+    kinds: spo, pfyl, softdp, nce, ltr_pair, ltr_list. cfg['dfl_alpha'] mixes in MSE: alpha*MSE + (1-alpha)*DFL/scale.
     cfg['dfl_eta'] chooses the surrogate battery (1.0 or 0.95); cfg['dfl_step'] grid step.
     """
     kind = cfg["loss"].split(":")[1]
@@ -137,7 +137,21 @@ def make_dfl_loss(cfg, norm, device):
         c_hat = pred_n * norm["price_std"] + shift
         c = yb[:, 0] * norm["price_std"] + shift
         s0 = sample_s0(len(c), c.device, gen)
-        if kind == "spo":
+        if kind in ("nce", "ltr_pair", "ltr_list"):
+            # 090-G2 (Tang & Khalil 2022, PyEPO): solution pool = true-optimal schedules of the batch (one shared s0 so every
+            # pool solution is feasible for every sample); cost(c_hat, w) = sum(c_hat * w) (charging at high price = high cost)
+            s0 = s0[:1].expand(len(c))
+            with torch.no_grad():
+                pool = dp.solve(c, s0)                                   # (B,T)
+            cost = c_hat @ pool.T                                        # (B,B): predicted cost of sample i under solution j
+            own = cost.diagonal()[:, None]
+            if kind == "nce":
+                d = (own - cost).mean(1)
+            elif kind == "ltr_pair":
+                d = (own - cost + float(cfg_.get("ltr_margin", 1.0))).clamp(min=0.0).mean(1)
+            else:
+                d = -(-cost / float(cfg_.get("ltr_temp", 10.0))).log_softmax(1).diagonal()
+        elif kind == "spo":
             d = spo_plus(c_hat, c, s0, dp)
         elif kind == "pfyl":
             d = pfyl(c_hat, c, s0, dp, sigma, int(cfg_.get("dfl_samples", 8)))

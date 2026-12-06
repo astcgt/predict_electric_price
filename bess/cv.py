@@ -87,6 +87,11 @@ class Runner:
             self.folds = [(sp["dev_days"], b, f"holdout_{i}") for i, b in enumerate(sp["holdout_blocks"])]
         elif mode == "full":
             self.folds = [(np.arange(self.market.n_days), np.arange(0), "full")]
+        elif mode == "forward":
+            # 090-A6 forward chaining: train only on dev blocks that come BEFORE the test block (>= 3 training blocks)
+            sp = split()
+            devb = sp["dev_blocks"]
+            self.folds = [(np.concatenate(devb[:t]), devb[t], f"fwd_{t}") for t in range(3, len(devb))]
         else:
             raise ValueError(mode)
         self.h = cfg_hash(self.cfg)

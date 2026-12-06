@@ -1,0 +1,151 @@
+{
+ "ok": true,
+ "checks": [
+  {
+   "config": "tf_03",
+   "fold": 0,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.007778167724609375,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tf_03",
+   "fold": 0,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.011749267578125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tf_03",
+   "fold": 5,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.026153564453125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tf_03",
+   "fold": 5,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.028839111328125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tf_03",
+   "fold": 9,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.0075836181640625,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tf_03",
+   "fold": 9,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.00301361083984375,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 0,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.0175323486328125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 0,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.006122589111328125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 5,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.0157470703125,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 5,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.009185791015625,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 9,
+   "seed": 0,
+   "pred_max_abs_diff_vs_stored_gpu": 0.009044647216796875,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  },
+  {
+   "config": "tl_spo_a0",
+   "fold": 9,
+   "seed": 1,
+   "pred_max_abs_diff_vs_stored_gpu": 0.0046844482421875,
+   "rev_diff": {
+    "lossless": 0.0,
+    "lossy": 0.0
+   },
+   "pred_max_abs_diff_vs_ref_code": 0.0,
+   "pass": true
+  }
+ ],
+ "time": "2026-12-07 05:51:03",
+ "ref": "/tmp/claude-1024/s/145127377424/scratchpad/ref_preds.npz"
+}
