@@ -319,5 +319,57 @@
   "lossless": -294,
   "lossy": -475
  },
- "seed_noise_2x_from_010": 508
+ "seed_noise_2x_from_010": 508,
+ "quant": {
+  "float": {
+   "lossless": 89899,
+   "lossy": 80563
+  },
+  "int8": {
+   "lossless": 89789,
+   "lossy": 80485
+  },
+  "int8_minus_float": {
+   "lossless": -111,
+   "lossy": -79
+  },
+  "int8_minus_float_per_fold": {
+   "lossless": [
+    5,
+    22,
+    -25,
+    -21,
+    -25,
+    -39,
+    -15,
+    -1,
+    -8,
+    -4
+   ],
+   "lossy": [
+    1,
+    29,
+    -37,
+    4,
+    -35,
+    -17,
+    -12,
+    3,
+    -4,
+    -10
+   ]
+  },
+  "mae": {
+   "float": 6.842,
+   "int8": 6.831,
+   "diff": -0.011
+  },
+  "forecast_latency_ms_per_day": {
+   "float": 5.1,
+   "int8": 5.9
+  },
+  "G3_pass": true,
+  "within_2x_seed_noise": true,
+  "decision": "float32 for submission (latency not improved)"
+ }
 }
