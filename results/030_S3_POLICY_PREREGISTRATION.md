@@ -45,3 +45,8 @@ results/30_s3/<name>_<hash>/、ledger exp=30_s3。
 ## 附錄 A（2026-12-07 00:51 追加）：today_linear 骨幹的策略網路
 同 010 附錄 B 的理由，追加 31_s3b（scripts/31_s3b_configs.py）：transformer d128、3 層、today_linear head（每小時 token 直接輸出該小時動作）、
 hist {1,2}、window 5、lr {1e-3, 3e-4}、epochs 150，lossless／lossy 各自訓練，2 種子。預測 P4：優於 S3 原清單中的 mlp／decoder 策略。
+
+## 附錄 B（2026-12-07 01:21）：閘門 G2 觸發，作廢重跑
+第一次執行時所有折的收益為負且幅度 ≈ −mean7（例如 fold 0：−10,329 vs mean7 10,872），即策略在做「反向套利」：
+bess/policy.py 的損失少了一個負號（最小化了收益）。G2（訓練收益必須隨 epoch 上升）正是為此而設。
+修正後（commit 於本附錄之後）加入逐 epoch 訓練收益紀錄與 G2 自動警告；30_s3／31_s3b 的第一次輸出全部刪除並重排。事先預測不變。

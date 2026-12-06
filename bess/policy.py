@@ -80,8 +80,10 @@ def train_policy(cfg, market, train_days, device="cuda", seed=0, ckpt=None, log=
     scale = norm["price_std"] * 5.0
     t0 = time.time()
     noise = float(cfg.get("input_noise", 0.0))
+    rev_log = []
     for ep in range(start, epochs):
         model.train()
+        ep_rev = []
         for _ in range(steps_per_epoch):
             starts = _windows(train_days, L, rng, B)
             s = torch.as_tensor(rng.choice([0.0, 2.5, 5.0], B, p=[0.5, 0.2, 0.3]), device=device, dtype=torch.float32)
@@ -97,13 +99,16 @@ def train_policy(cfg, market, train_days, device="cuda", seed=0, ckpt=None, log=
                 p, e = torch_project(raw, s, eta)
                 total = total - (prices[days] * p).sum(1)
                 s = e[:, -1]
-            loss = total.mean() / scale / L
+            # total = realized revenue of the window (positive is good) -> minimise its negative
+            loss = -total.mean() / scale / L
             # mild penalty keeping proposals inside the box so tanh saturation does not kill gradients
             loss = loss + float(cfg.get("sat_penalty", 1e-3)) * (raw.abs() / P_MAX).pow(8).mean()
+            ep_rev.append(float(total.mean()) / L)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), cfg.get("clip", 1.0))
             opt.step(); sched.step()
+        rev_log.append(float(np.mean(ep_rev)))
         if ckpt and ((ep + 1) % cfg.get("ckpt_every", 25) == 0 or ep + 1 == epochs):
             Path(ckpt).parent.mkdir(parents=True, exist_ok=True)
             tmp = str(ckpt) + ".tmp"
@@ -111,6 +116,12 @@ def train_policy(cfg, market, train_days, device="cuda", seed=0, ckpt=None, log=
             os.replace(tmp, ckpt)
     model.eval()
     pol = Policy(model, norm, cfg, device)
+    # gate G2 (030 prereg): training-window revenue must rise over training
+    if len(rev_log) >= 10:
+        first, last = np.mean(rev_log[:5]), np.mean(rev_log[-5:])
+        print(f"[policy] train-window daily revenue first5={first:.1f} last5={last:.1f}", flush=True)
+        if last <= first:
+            print("[policy] WARNING G2: training revenue did not increase", flush=True)
     if ckpt:
-        torch.save({"state": model.state_dict(), "norm": norm, "cfg": cfg}, str(ckpt) + ".final")
+        torch.save({"state": model.state_dict(), "norm": norm, "cfg": cfg, "train_rev_log": rev_log}, str(ckpt) + ".final")
     return pol
