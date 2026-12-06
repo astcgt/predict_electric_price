@@ -44,8 +44,8 @@
     "ratio": 1.298,
     "crit": 3.219,
     "main_sd": 73.9439,
-    "verdict": "否",
-    "raw": "n = 10｜sd = 95.0069｜最大相鄰間隔 = 96｜主群 sd = 73.9439（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.298｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 95.01，最大相鄰間隔 = 96，主群 sd = 73.94\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.3 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    "verdict": "\u5426",
+    "raw": "n = 10\uff5csd = 95.0069\uff5c\u6700\u5927\u76f8\u9130\u9593\u9694 = 96\uff5c\u4e3b\u7fa4 sd = 73.9439\uff08\u4e3b\u7fa4 n = 9\uff09\n\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.298\uff5c\u81e8\u754c\u503c\uff080.95 \u5206\u4f4d\u3001n = 10\u3001\u6a21\u64ec 20000 \u6b21\uff09= 3.219\n\n\u8cbc\u9032\u7a3d\u6838\u7d00\u9304\u7684\u300c\u4e8c\u3001\u8cc7\u6599\u300d\uff1a\n- \u9000\u5316\u6aa2\u67e5\uff1asd = 95.01\uff0c\u6700\u5927\u76f8\u9130\u9593\u9694 = 96\uff0c\u4e3b\u7fa4 sd = 73.94\n- \u591a\u5cf0\u5224\u5b9a\uff1a\u5426\uff08postflight shape\uff1a\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.3 < \u81e8\u754c\u503c 3.22\uff09\n\n\u6aa2\u5b9a\u529b\u754c\u9650\uff1a\u5169\u7fa4\u76f8\u8ddd < \u7d04 4 \u500b\u4e3b\u7fa4 sd \u6642\uff0cn \u2264 20 \u4e0b\u672c\u6aa2\u5b9a\u6c92\u6709\u6aa2\u5b9a\u529b \u2014\u2014 \u300c\u5224\u5426\u300d\u4e0d\u7b49\u65bc\u300c\u78ba\u5b9a\u55ae\u5cf0\u300d\u3002"
    }
   },
   "lossy": {
@@ -91,8 +91,8 @@
     "ratio": 1.339,
     "crit": 3.219,
     "main_sd": 53.0205,
-    "verdict": "否",
-    "raw": "n = 10｜sd = 75.0029｜最大相鄰間隔 = 71｜主群 sd = 53.0205（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.339｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 75，最大相鄰間隔 = 71，主群 sd = 53.02\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.34 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    "verdict": "\u5426",
+    "raw": "n = 10\uff5csd = 75.0029\uff5c\u6700\u5927\u76f8\u9130\u9593\u9694 = 71\uff5c\u4e3b\u7fa4 sd = 53.0205\uff08\u4e3b\u7fa4 n = 9\uff09\n\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.339\uff5c\u81e8\u754c\u503c\uff080.95 \u5206\u4f4d\u3001n = 10\u3001\u6a21\u64ec 20000 \u6b21\uff09= 3.219\n\n\u8cbc\u9032\u7a3d\u6838\u7d00\u9304\u7684\u300c\u4e8c\u3001\u8cc7\u6599\u300d\uff1a\n- \u9000\u5316\u6aa2\u67e5\uff1asd = 75\uff0c\u6700\u5927\u76f8\u9130\u9593\u9694 = 71\uff0c\u4e3b\u7fa4 sd = 53.02\n- \u591a\u5cf0\u5224\u5b9a\uff1a\u5426\uff08postflight shape\uff1a\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.34 < \u81e8\u754c\u503c 3.22\uff09\n\n\u6aa2\u5b9a\u529b\u754c\u9650\uff1a\u5169\u7fa4\u76f8\u8ddd < \u7d04 4 \u500b\u4e3b\u7fa4 sd \u6642\uff0cn \u2264 20 \u4e0b\u672c\u6aa2\u5b9a\u6c92\u6709\u6aa2\u5b9a\u529b \u2014\u2014 \u300c\u5224\u5426\u300d\u4e0d\u7b49\u65bc\u300c\u78ba\u5b9a\u55ae\u5cf0\u300d\u3002"
    }
   }
  },
@@ -141,8 +141,8 @@
      "ratio": 1.547,
      "crit": 3.219,
      "main_sd": 70.3074,
-     "verdict": "否",
-     "raw": "n = 10｜sd = 93.7794｜最大相鄰間隔 = 108.8｜主群 sd = 70.3074（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.547｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 93.78，最大相鄰間隔 = 108.8，主群 sd = 70.31\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.55 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+     "verdict": "\u5426",
+     "raw": "n = 10\uff5csd = 93.7794\uff5c\u6700\u5927\u76f8\u9130\u9593\u9694 = 108.8\uff5c\u4e3b\u7fa4 sd = 70.3074\uff08\u4e3b\u7fa4 n = 9\uff09\n\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.547\uff5c\u81e8\u754c\u503c\uff080.95 \u5206\u4f4d\u3001n = 10\u3001\u6a21\u64ec 20000 \u6b21\uff09= 3.219\n\n\u8cbc\u9032\u7a3d\u6838\u7d00\u9304\u7684\u300c\u4e8c\u3001\u8cc7\u6599\u300d\uff1a\n- \u9000\u5316\u6aa2\u67e5\uff1asd = 93.78\uff0c\u6700\u5927\u76f8\u9130\u9593\u9694 = 108.8\uff0c\u4e3b\u7fa4 sd = 70.31\n- \u591a\u5cf0\u5224\u5b9a\uff1a\u5426\uff08postflight shape\uff1a\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.55 < \u81e8\u754c\u503c 3.22\uff09\n\n\u6aa2\u5b9a\u529b\u754c\u9650\uff1a\u5169\u7fa4\u76f8\u8ddd < \u7d04 4 \u500b\u4e3b\u7fa4 sd \u6642\uff0cn \u2264 20 \u4e0b\u672c\u6aa2\u5b9a\u6c92\u6709\u6aa2\u5b9a\u529b \u2014\u2014 \u300c\u5224\u5426\u300d\u4e0d\u7b49\u65bc\u300c\u78ba\u5b9a\u55ae\u5cf0\u300d\u3002"
     }
    },
    "lossy": {
@@ -188,8 +188,8 @@
      "ratio": 1.391,
      "crit": 3.219,
      "main_sd": 60.0402,
-     "verdict": "否",
-     "raw": "n = 10｜sd = 81.0523｜最大相鄰間隔 = 83.5｜主群 sd = 60.0402（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.391｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 81.05，最大相鄰間隔 = 83.5，主群 sd = 60.04\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.39 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+     "verdict": "\u5426",
+     "raw": "n = 10\uff5csd = 81.0523\uff5c\u6700\u5927\u76f8\u9130\u9593\u9694 = 83.5\uff5c\u4e3b\u7fa4 sd = 60.0402\uff08\u4e3b\u7fa4 n = 9\uff09\n\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.391\uff5c\u81e8\u754c\u503c\uff080.95 \u5206\u4f4d\u3001n = 10\u3001\u6a21\u64ec 20000 \u6b21\uff09= 3.219\n\n\u8cbc\u9032\u7a3d\u6838\u7d00\u9304\u7684\u300c\u4e8c\u3001\u8cc7\u6599\u300d\uff1a\n- \u9000\u5316\u6aa2\u67e5\uff1asd = 81.05\uff0c\u6700\u5927\u76f8\u9130\u9593\u9694 = 83.5\uff0c\u4e3b\u7fa4 sd = 60.04\n- \u591a\u5cf0\u5224\u5b9a\uff1a\u5426\uff08postflight shape\uff1a\u6700\u5927\u9593\u9694 \u00f7 \u4e3b\u7fa4 sd = 1.39 < \u81e8\u754c\u503c 3.22\uff09\n\n\u6aa2\u5b9a\u529b\u754c\u9650\uff1a\u5169\u7fa4\u76f8\u8ddd < \u7d04 4 \u500b\u4e3b\u7fa4 sd \u6642\uff0cn \u2264 20 \u4e0b\u672c\u6aa2\u5b9a\u6c92\u6709\u6aa2\u5b9a\u529b \u2014\u2014 \u300c\u5224\u5426\u300d\u4e0d\u7b49\u65bc\u300c\u78ba\u5b9a\u55ae\u5cf0\u300d\u3002"
     }
    }
   }
@@ -204,6 +204,197 @@
    "n_configs": 16,
    "median_abs_seed_diff": 56,
    "p90_abs_seed_diff": 139
+  }
+ },
+ "derived": {
+  "note": "per-fold = seed-mean(config) - seed-mean(10_s1/tf_03) per dev fold; seeds = per-seed dev totals; computed from the configs' summary.json",
+  "tf_03": {
+   "lossless": {
+    "seeds": [
+     89847,
+     89911
+    ],
+    "abs_seed_diff": 64
+   },
+   "lossy": {
+    "seeds": [
+     80530,
+     80528
+    ],
+    "abs_seed_diff": 2
+   }
+  },
+  "tl_spo_a0_vs_tf03": {
+   "lossless": {
+    "sum": 372,
+    "pct": 0.41,
+    "folds_positive": 8,
+    "per_fold": [
+     52,
+     141,
+     15,
+     47,
+     19,
+     47,
+     16,
+     -14,
+     53,
+     -3
+    ],
+    "seeds": [
+     90244,
+     90258
+    ],
+    "abs_seed_diff": 14
+   },
+   "lossy": {
+    "sum": 105,
+    "pct": 0.13,
+    "folds_positive": 6,
+    "per_fold": [
+     38,
+     109,
+     27,
+     -23,
+     -7,
+     16,
+     -39,
+     -72,
+     14,
+     41
+    ],
+    "seeds": [
+     80636,
+     80632
+    ],
+    "abs_seed_diff": 5
+   }
+  },
+  "tl_spo_a0.5_vs_tf03": {
+   "lossless": {
+    "sum": 261,
+    "pct": 0.29,
+    "folds_positive": 5,
+    "per_fold": [
+     59,
+     131,
+     -1,
+     27,
+     -1,
+     43,
+     -7,
+     -18,
+     32,
+     -3
+    ],
+    "seeds": [
+     90124,
+     90156
+    ],
+    "abs_seed_diff": 32
+   },
+   "lossy": {
+    "sum": 323,
+    "pct": 0.4,
+    "folds_positive": 9,
+    "per_fold": [
+     56,
+     108,
+     15,
+     35,
+     31,
+     36,
+     3,
+     -30,
+     25,
+     44
+    ],
+    "seeds": [
+     80810,
+     80893
+    ],
+    "abs_seed_diff": 82
+   }
+  },
+  "ft_pfyl_lr1e-4_e100_eta95_vs_tf03": {
+   "lossless": {
+    "sum": 166,
+    "pct": 0.18,
+    "folds_positive": 7,
+    "per_fold": [
+     33,
+     106,
+     -47,
+     30,
+     1,
+     72,
+     -29,
+     -38,
+     28,
+     10
+    ]
+   },
+   "lossy": {
+    "sum": 281,
+    "pct": 0.35,
+    "folds_positive": 8,
+    "per_fold": [
+     72,
+     109,
+     26,
+     26,
+     -10,
+     52,
+     -2,
+     1,
+     7,
+     2
+    ]
+   }
+  },
+  "ft_mse_lr1e-4_e100_ctrl_vs_tf03": {
+   "lossless": {
+    "sum": -44,
+    "folds_positive": 4
+   },
+   "lossy": {
+    "sum": 54,
+    "folds_positive": 7
+   }
+  },
+  "ft_spo_lr0.0001_e100_vs_tf03": {
+   "lossless": {
+    "sum": 166,
+    "folds_positive": 6
+   },
+   "lossy": {
+    "sum": -55,
+    "folds_positive": 5
+   }
+  },
+  "tl_pfyl_a0_vs_tf03": {
+   "lossless": {
+    "sum": 249,
+    "folds_positive": 6
+   },
+   "lossy": {
+    "sum": -564,
+    "folds_positive": 3
+   }
+  },
+  "seed_scale_2x_median_21_s2b": {
+   "lossless": 68,
+   "lossy": 112
+  },
+  "seed_scale_010_S1_wide": 508,
+  "tl_spo_a0_vs_tl_spo_a0.5_lossy": 217,
+  "ft_best_minus_ft_mse_ctrl": {
+   "lossless": 210,
+   "lossy": 227
+  },
+  "paired_t_vs_tf03": {
+   "tl_spo_a0_lossless": 2.7,
+   "tl_spo_a0.5_lossy": 2.8
   }
  }
 }

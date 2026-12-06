@@ -13,7 +13,7 @@ from bess.data import load_market, split
 from bess.evaluator import run_rollout
 from bess.cv import pto_scheduler
 FIG = ROOT / "report" / "figures"; FIG.mkdir(parents=True, exist_ok=True)
-PAL = {"S1": "#257de0", "S2": "#f47230", "S3": "#00b894", "S4": "#f2a600", "S5": "#ee7fac", "control": "#666666", "mean7": "#9c9c9c"}
+PAL = {"S1": "#257de0", "S2": "#f47230", "S3": "#00b894", "S4": "#f2a600", "S5": "#ee7fac", "Combo": "#7b5ea7", "control": "#666666", "mean7": "#9c9c9c"}
 rng = np.random.default_rng(0)
 
 
@@ -67,6 +67,7 @@ def main():
         def fam_of(name):
             if name == "mean7": return "mean7"
             if "ridge" in name or "lgbm" in name: return "control"
+            if name.startswith("combo"): return "Combo"
             m = pd.Series([name]).str.extract(r"^(s\d)")[0].iloc[0]
             return m.upper() if isinstance(m, str) else "control"
         e["fam"] = e.strategy.map(fam_of)

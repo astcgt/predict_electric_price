@@ -48,7 +48,13 @@
 
 ## Exp15 – S2b：DFL × today_linear Transformer（21_s2b）
 - **測試內容**：tf_03 架構（today_linear）直接用 SPO+／PFYL／soft-DP 從零訓練（α ∈ {0, 0.5}），以及從 tf_03 檢查點微調（lr 3e-5／1e-4、30／100 epochs，含 η=0.95 版）。16 組 × 10 折 × 2 種子。
-- **主要發現**：【待補：全部 16 組完成後填入；目前 10 組中 tl_spo_a0 lossless 90,251（oracle 96.3%，比 tf_03 多 372）、tl_spo_a0.5 lossy 80,852（比 tf_03 多 323）為 dev 最佳；微調版（89.9k–90.0k）不如從零訓練。】
+- **主要發現**：
+  - 從零用 SPO+ 訓練的 today_linear Transformer 是 dev 上最好的單一方法：tl_spo_a0 lossless 90,251（oracle 的 96.3%，比 tf_03 多 372、8/10 折為正）、tl_spo_a0.5 lossy 80,851（96.1%，比 tf_03 多 323、9/10 折）。相對 mean7 為 +1,080／+1,392（9/10、10/10 折）。
+  - 幅度只有 +0.4%：超過 21_s2b 自己的種子雜訊尺（2×34＝68／2×56＝112 美元），但低於 Exp11 用的 S1 全實驗尺 508；而且是 16 組中挑最佳，所以 dev 上只敢說「方向一致、幅度小」，hold-out（Exp20）才算數。
+  - 損失函數與電池交互作用：lossless 三種損失相近（SPO+ 90,251／PFYL 90,129／soft-DP 90,048），lossy 則 SPO+ ≫ PFYL（PFYL 比 tf_03 少 564，3/10 折），soft-DP 的 MAE 飆到 121 但 lossless 收益仍正常。
+  - 混合係數要依電池選：lossy 上 α=0.5 比 α=0 多 217；lossless 相反（90,140 vs 90,251）。這和 Exp14「混合無益」矛盾，寫成「依電池選」，不外推。
+  - 微調（從 tf_03 檢查點續訓）最佳 ft_pfyl_lr1e-4_e100_eta95 比 tf_03 多 166／281，但全部不如從零訓練；「只多訓練 100 epoch MSE」的對照 ft_mse 相對 tf_03 −44／+54（雜訊內），所以微調的增益確實來自 DFL 損失。
+  - 稽核：results/020_S2_DFL_CONCLUSION_AUDIT.md 附錄 B（通過）。S2 的 hold-out 代表：tl_spo_a0（lossless）、tl_spo_a0.5（lossy）。
 
 ## Exp16 – 策略 S3：端到端直接學排程（30_s3、31_s3b）
 - **測試內容**：網路把九個輸入（含 SoC、days_remaining）直接映成 24 小時動作，經可微分投影層保證可行，損失 = 多日 rollout 的負實際收益（解析式策略梯度，window 5／7 天）；MLP 與 today_linear Transformer 骨幹，lossless／lossy 各自訓練。
