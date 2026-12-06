@@ -2,10 +2,17 @@
 
 usage: python scripts/run_cv.py --exp 10_s1 --configs path.json [--seeds 0,1,2] [--mode dev|holdout] [--device cuda]
 Writes results/<exp>/<name>_<hash>/summary.json per config and a DONE marker per config.
+
+Preregistrations: results/000_STUDY_DESIGN_PREREGISTRATION.md, results/010_S1_PTO_PREREGISTRATION.md
+(each later experiment adds its own preregistration file under results/ before its configs are scheduled).
 """
 from __future__ import annotations
-import argparse, json, sys, time, os
+import argparse, json, sys, time, os, site
 from pathlib import Path
+# python -I drops the user site-packages where torch/lightgbm live; add it back explicitly.
+_us = site.getusersitepackages()
+if _us not in sys.path:
+    sys.path.append(_us)
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import torch
 from bess.cv import Runner, RESULTS, cfg_hash
