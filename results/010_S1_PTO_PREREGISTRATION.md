@@ -51,3 +51,10 @@ S1 = 預測後最佳化（PTO，以預測準確度訓練）。問：在 dev 10 �
 
 ## 輸出
 results/10_s1/<name>_<hash>/{config.json, dev_fold_*_seed*.json, summary.json}；ledger 行 exp=10_s1。
+
+## 附錄 A（2026-12-07 00:38 追加，於第二階段運算前 commit）：S1 第二階段精修
+第一階段跑到 268/1360 時，唯一超過 mean7 的設定是 tf_20（Transformer、hist 7、d128、2 層、today_linear head、dropout 0、MSE、wd 1e-2、lr 3e-4、200 epochs）：
+lossless 89,385（ens 89,601）vs mean7 89,171；lossy 80,214（ens 80,390）vs 79,460。
+第二階段（11_s1b，scripts/11_s1b_configs.py）在 tf_20 附近做局部搜尋：hist {3,5,7}、d_model {64,128,256}、layers {1,2}、
+head {today_linear, decoder}、dropout {0, 0.1}、epochs {200, 400}、target_mode {mean, resid_mean7(+zero_init)}、wd {1e-2, 1e-1}，
+共 24 組、2 種子。事先預測：P6 精修的最佳設定優於 tf_20 的幅度 < 1%（已接近此家族的上限）；P7 resid_mean7 參數化在這個架構上「無差異」（attention 已能自行做 7 天平均）。

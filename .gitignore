@@ -10,3 +10,6 @@ __pycache__/
 .ipynb_checkpoints/
 *.zip
 !submission/*.zip
+results/**/ckpt/
+results/**/*.pt.*
+results/**/*_pred.npy
