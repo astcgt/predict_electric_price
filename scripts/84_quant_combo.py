@@ -8,7 +8,7 @@ Stage 2: Q1-Q6 variants. Stage 3: Q7 final stack built from the dev-best layers,
 candidates (fixed specs, results/84_quant_combo/selection.json). Resumable: results/84_quant_combo/combo.json.
 """
 from __future__ import annotations
-import argparse, glob, itertools, json, site, sys, time
+import argparse, glob, itertools, json, os, site, sys, tempfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.append(site.getusersitepackages())
@@ -198,7 +198,7 @@ def main():
     folds = [(tr, te) for tr, te in cv_folds()]
     if args.smoke:
         global OUT
-        OUT = Path("/tmp/claude-1024/s/145127377424/scratchpad/84_smoke"); OUT.mkdir(parents=True, exist_ok=True)
+        OUT = Path(os.environ.get("TMPDIR", tempfile.gettempdir())) / "84_smoke"; OUT.mkdir(parents=True, exist_ok=True)
         folds = [(folds[0][0], folds[0][1][:4])]
     res, oof = load()
     ctxs = {}
@@ -244,9 +244,18 @@ def main():
     if args.smoke:
         log(json.dumps({k: round(v["total"]) for k, v in res.items()}, indent=0)); return
 
-    # ---- stage 3: selection + Q7
+    # ---- stage 3: G3b direction check, selection + Q7
     all_names = list(ctrl) + list(V)
     tot = totals(res, all_names)
+    thr = lambda n, b: float(np.mean([res[f"{n}|{b}|dev_fold_{i}"]["throughput_mwh_per_day"] for i in range(len(folds))]))
+    g3b = {f"{base}|{b}": thr(f"q3:{base}_m10", b) - thr(f"q3:{base}_m0", b) for base in ("tf03", "tlspo") for b in BATTERIES}
+    g3b_pass = all(v < 0 for v in g3b.values())
+    gates.update({"G3b_throughput_m10_minus_m0": g3b, "G3b_pass": g3b_pass})
+    (OUT / "gates.json").write_text(json.dumps(gates, indent=1))
+    log("G3b margin reduces throughput:", "pass" if g3b_pass else "VOID", json.dumps({k: round(v, 3) for k, v in g3b.items()}))
+    if not g3b_pass:
+        log("gate failed: margin sign/implementation error; Q3 and Q7 must not be interpreted")
+        sys.exit(2)
     sel = {}
     for b in BATTERIES:
         fl = [n for n in all_names if n.split(":")[0] in FORECAST_GROUPS]
