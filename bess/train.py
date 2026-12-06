@@ -128,8 +128,9 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
                 loss = point_loss(model(xb), yb, mb, cfg)
             else:
                 loss = loss_fn(model, xb, yb, mb, idx, cfg, X)
-            if getattr(model, "moe_aux_loss", None) is not None:
-                loss = loss + float(cfg.get("moe_aux", 0.01)) * model.moe_aux_loss()
+            aux = model.moe_aux_loss() if hasattr(model, "moe_aux_loss") else None       # None for dense FFN models
+            if aux is not None:
+                loss = loss + float(cfg.get("moe_aux", 0.01)) * aux
             if not torch.isfinite(loss):
                 raise FloatingPointError("non-finite loss")
             loss.backward()
