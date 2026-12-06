@@ -47,8 +47,13 @@ def oracle(battery):
 
 
 def shape(vals):
-    out = subprocess.run(["postflight", "shape", "--values=" + ",".join(f"{v:.1f}" for v in vals)], capture_output=True, text=True).stdout
-    m = re.search(r"最大間隔 ÷ 主群 sd = ([\d.]+)｜臨界值.*?= ([\d.]+)", out)
+    """postflight shape via a JSON file (the --values CLI mis-parses some negative lists)."""
+    import tempfile, os
+    tmp = Path(os.environ.get("TMPDIR", "/tmp")) / f"shape_{os.getpid()}.json"
+    tmp.write_text(json.dumps({"vals": [round(float(v), 1) for v in vals]}))
+    out = subprocess.run(["postflight", "shape", "--json", str(tmp), "--key", "vals"], capture_output=True, text=True).stdout
+    tmp.unlink(missing_ok=True)
+    m = re.search(r"最大間隔 ÷ 主群 sd = ([\d.]+)｜臨界值.*?次）= ([\d.]+)", out)
     m2 = re.search(r"主群 sd = ([\d.]+)", out)
     m3 = re.search(r"多峰判定：(\S)", out)
     return {"ratio": float(m.group(1)) if m else None, "crit": float(m.group(2)) if m else None,

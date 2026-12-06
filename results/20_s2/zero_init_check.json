@@ -1,0 +1,17 @@
+{
+ "pfyl_mlp_h1_e300": {
+  "max_abs_diff_vs_mean7": 1.9018554624494755e-06,
+  "n_obs": 10,
+  "zero_init": true
+ },
+ "pfyl_mlp_h1_eta95": {
+  "max_abs_diff_vs_mean7": 1.9018554624494755e-06,
+  "n_obs": 10,
+  "zero_init": true
+ },
+ "spo_tf_h1": {
+  "max_abs_diff_vs_mean7": 1.9018554624494755e-06,
+  "n_obs": 10,
+  "zero_init": true
+ }
+}

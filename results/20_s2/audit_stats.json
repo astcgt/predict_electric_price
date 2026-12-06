@@ -1,0 +1,1410 @@
+{
+ "exp": "20_s2",
+ "best": {
+  "lossless": {
+   "config": "20_s2/pfyl_mlp_h1_e300",
+   "summary": "results/20_s2/pfyl_mlp_h1_e300_56cf1955/summary.json",
+   "per_fold_gain_vs_mean7": [
+    -152.2,
+    -15.6,
+    72.8,
+    72.1,
+    126.9,
+    160.0,
+    -166.9,
+    69.7,
+    7.6,
+    -27.7
+   ],
+   "per_fold_seed_mean": [
+    10719.7,
+    8264.3,
+    11191.9,
+    9470.8,
+    8153.0,
+    10956.8,
+    10531.8,
+    7318.9,
+    6910.2,
+    5800.8
+   ],
+   "sum": 147,
+   "sd": 109.0,
+   "max_gap": 124.5,
+   "folds_positive": 6,
+   "total_seed_mean": 89318,
+   "total_ens": 89312,
+   "mean7": 89171,
+   "oracle": 93717,
+   "gain_pct": 0.16,
+   "pct_oracle": 95.3,
+   "mean7_oracle_gap": 4546,
+   "ratio_gain_to_gap": 0.03,
+   "shape": {
+    "ratio": 1.871,
+    "crit": 3.219,
+    "main_sd": 66.5552,
+    "verdict": "否",
+    "raw": "n = 10｜sd = 109.035｜最大相鄰間隔 = 124.5｜主群 sd = 66.5552（主群 n = 8）\n最大間隔 ÷ 主群 sd = 1.871｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 109，最大相鄰間隔 = 124.5，主群 sd = 66.56\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.87 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+   }
+  },
+  "lossy": {
+   "config": "20_s2/pfyl_mlp_h1_eta95",
+   "summary": "results/20_s2/pfyl_mlp_h1_eta95_49c0339a/summary.json",
+   "per_fold_gain_vs_mean7": [
+    89.0,
+    86.9,
+    93.3,
+    80.5,
+    28.1,
+    78.6,
+    122.8,
+    124.6,
+    58.7,
+    38.2
+   ],
+   "per_fold_seed_mean": [
+    8865.5,
+    7311.2,
+    10576.0,
+    9137.7,
+    7774.7,
+    9985.8,
+    9637.1,
+    6406.3,
+    5960.8,
+    4605.3
+   ],
+   "sum": 801,
+   "sd": 31.7,
+   "max_gap": 29.5,
+   "folds_positive": 10,
+   "total_seed_mean": 80260,
+   "total_ens": 80283,
+   "mean7": 79460,
+   "oracle": 84146,
+   "gain_pct": 1.01,
+   "pct_oracle": 95.4,
+   "mean7_oracle_gap": 4686,
+   "ratio_gain_to_gap": 0.17,
+   "shape": {
+    "ratio": 1.195,
+    "crit": 3.219,
+    "main_sd": 24.6769,
+    "verdict": "否",
+    "raw": "n = 10｜sd = 31.6635｜最大相鄰間隔 = 29.5｜主群 sd = 24.6769（主群 n = 8）\n最大間隔 ÷ 主群 sd = 1.195｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 31.66，最大相鄰間隔 = 29.5，主群 sd = 24.68\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.2 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+   }
+  }
+ },
+ "refs": {
+  "20_s2/mse_mlp_h1": {
+   "lossless": {
+    "config": "20_s2/mse_mlp_h1",
+    "summary": "results/20_s2/mse_mlp_h1_9733bc34/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -1181.1,
+     -146.4,
+     -23.9,
+     38.4,
+     -72.7,
+     -680.3,
+     -86.2,
+     -324.3,
+     -41.4,
+     -79.6
+    ],
+    "per_fold_seed_mean": [
+     9690.9,
+     8133.4,
+     11095.1,
+     9437.0,
+     7953.3,
+     10116.5,
+     10612.5,
+     6924.9,
+     6861.1,
+     5748.8
+    ],
+    "sum": -2598,
+    "sd": 384.8,
+    "max_gap": 500.8,
+    "folds_positive": 1,
+    "total_seed_mean": 86574,
+    "total_ens": 86730,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -2.91,
+    "pct_oracle": 92.4,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.57,
+    "shape": {
+     "ratio": 2.27,
+     "crit": 3.219,
+     "main_sd": 220.6,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 384.783｜最大相鄰間隔 = 500.8｜主群 sd = 220.6（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.27｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 384.8，最大相鄰間隔 = 500.8，主群 sd = 220.6\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.27 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/mse_mlp_h1",
+    "summary": "results/20_s2/mse_mlp_h1_9733bc34/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -1648.5,
+     -127.5,
+     44.8,
+     16.0,
+     34.8,
+     -614.9,
+     78.0,
+     -361.1,
+     -33.9,
+     -93.9
+    ],
+    "per_fold_seed_mean": [
+     7128.0,
+     7096.9,
+     10527.6,
+     9073.1,
+     7781.4,
+     9292.4,
+     9592.4,
+     5920.6,
+     5868.2,
+     4473.2
+    ],
+    "sum": -2706,
+    "sd": 530.1,
+    "max_gap": 1033.6,
+    "folds_positive": 4,
+    "total_seed_mean": 76754,
+    "total_ens": 76850,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -3.41,
+    "pct_oracle": 91.2,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.58,
+    "shape": {
+     "ratio": 4.511,
+     "crit": 3.219,
+     "main_sd": 229.121,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 530.144｜最大相鄰間隔 = 1033.6｜主群 sd = 229.121（主群 n = 9）\n最大間隔 ÷ 主群 sd = 4.511｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 530.1，最大相鄰間隔 = 1034，主群 sd = 229.1\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 4.51 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/mse_tf_h1": {
+   "lossless": {
+    "config": "20_s2/mse_tf_h1",
+    "summary": "results/20_s2/mse_tf_h1_8c3a7214/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -232.4,
+     -40.3,
+     -41.6,
+     -181.4,
+     -104.3,
+     -589.4,
+     -156.9,
+     -256.4,
+     -8.5,
+     -82.6
+    ],
+    "per_fold_seed_mean": [
+     10639.6,
+     8239.6,
+     11077.4,
+     9217.3,
+     7921.7,
+     10207.4,
+     10541.8,
+     6992.8,
+     6894.0,
+     5745.9
+    ],
+    "sum": -1694,
+    "sd": 169.6,
+    "max_gap": 333.1,
+    "folds_positive": 0,
+    "total_seed_mean": 87477,
+    "total_ens": 87631,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -1.9,
+    "pct_oracle": 93.3,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.37,
+    "shape": {
+     "ratio": 3.756,
+     "crit": 3.219,
+     "main_sd": 88.6568,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 169.607｜最大相鄰間隔 = 333｜主群 sd = 88.6568（主群 n = 9）\n最大間隔 ÷ 主群 sd = 3.756｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 169.6，最大相鄰間隔 = 333，主群 sd = 88.66\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 3.76 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/mse_tf_h1",
+    "summary": "results/20_s2/mse_tf_h1_8c3a7214/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -169.1,
+     -49.9,
+     -18.7,
+     -166.4,
+     -23.6,
+     -645.5,
+     -149.6,
+     -301.0,
+     6.2,
+     -65.3
+    ],
+    "per_fold_seed_mean": [
+     8607.4,
+     7174.4,
+     10464.0,
+     8890.7,
+     7723.0,
+     9261.8,
+     9364.8,
+     5980.7,
+     5908.3,
+     4501.8
+    ],
+    "sum": -1583,
+    "sd": 195.2,
+    "max_gap": 344.5,
+    "folds_positive": 1,
+    "total_seed_mean": 77877,
+    "total_ens": 78023,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -1.99,
+    "pct_oracle": 92.6,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.34,
+    "shape": {
+     "ratio": 3.46,
+     "crit": 3.219,
+     "main_sd": 99.5796,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 195.243｜最大相鄰間隔 = 344.5｜主群 sd = 99.5796（主群 n = 9）\n最大間隔 ÷ 主群 sd = 3.46｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 195.2，最大相鄰間隔 = 344.5，主群 sd = 99.58\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 3.46 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/pfyl_mlp_h1_a0.5": {
+   "lossless": {
+    "config": "20_s2/pfyl_mlp_h1_a0.5",
+    "summary": "results/20_s2/pfyl_mlp_h1_a0.5_dfe5d1c0/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -312.3,
+     -22.8,
+     116.8,
+     35.9,
+     22.2,
+     -392.0,
+     -219.9,
+     49.2,
+     -49.4,
+     -51.0
+    ],
+    "per_fold_seed_mean": [
+     10559.7,
+     8257.1,
+     11235.8,
+     9434.5,
+     8048.2,
+     10404.8,
+     10478.8,
+     7298.4,
+     6853.1,
+     5777.5
+    ],
+    "sum": -823,
+    "sd": 168.4,
+    "max_gap": 168.9,
+    "folds_positive": 4,
+    "total_seed_mean": 88348,
+    "total_ens": 88344,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.92,
+    "pct_oracle": 94.3,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.18,
+    "shape": {
+     "ratio": 2.792,
+     "crit": 3.219,
+     "main_sd": 60.486,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 168.383｜最大相鄰間隔 = 168.9｜主群 sd = 60.486（主群 n = 7）\n最大間隔 ÷ 主群 sd = 2.792｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 168.4，最大相鄰間隔 = 168.9，主群 sd = 60.49\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.79 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/pfyl_mlp_h1_a0.5",
+    "summary": "results/20_s2/pfyl_mlp_h1_a0.5_dfe5d1c0/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -445.4,
+     -25.9,
+     113.6,
+     -43.3,
+     -89.0,
+     -588.4,
+     -100.8,
+     -30.1,
+     -74.0,
+     -21.4
+    ],
+    "per_fold_seed_mean": [
+     8331.1,
+     7198.5,
+     10596.3,
+     9013.8,
+     7657.6,
+     9318.9,
+     9413.6,
+     6251.5,
+     5828.1,
+     4545.7
+    ],
+    "sum": -1305,
+    "sd": 214.7,
+    "max_gap": 344.6,
+    "folds_positive": 1,
+    "total_seed_mean": 78155,
+    "total_ens": 78093,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -1.64,
+    "pct_oracle": 92.9,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.28,
+    "shape": {
+     "ratio": 5.162,
+     "crit": 3.219,
+     "main_sd": 66.7607,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 214.669｜最大相鄰間隔 = 344.6｜主群 sd = 66.7607（主群 n = 8）\n最大間隔 ÷ 主群 sd = 5.162｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 214.7，最大相鄰間隔 = 344.6，主群 sd = 66.76\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 5.16 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/pfyl_mlp_h1_lr0.0003": {
+   "lossless": {
+    "config": "20_s2/pfyl_mlp_h1_lr0.0003",
+    "summary": "results/20_s2/pfyl_mlp_h1_lr0.0003_38e1ea5f/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -151.6,
+     -38.1,
+     82.9,
+     18.3,
+     83.2,
+     171.6,
+     -236.5,
+     41.6,
+     -12.1,
+     -94.7
+    ],
+    "per_fold_seed_mean": [
+     10720.3,
+     8241.8,
+     11202.0,
+     9417.0,
+     8109.2,
+     10968.4,
+     10462.1,
+     7290.7,
+     6890.4,
+     5733.7
+    ],
+    "sum": -135,
+    "sd": 121.6,
+    "max_gap": 88.5,
+    "folds_positive": 5,
+    "total_seed_mean": 89036,
+    "total_ens": 89056,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.15,
+    "pct_oracle": 95.0,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.03,
+    "shape": {
+     "ratio": 0.8118,
+     "crit": 3.219,
+     "main_sd": 108.897,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 121.543｜最大相鄰間隔 = 88.4｜主群 sd = 108.897（主群 n = 9）\n最大間隔 ÷ 主群 sd = 0.8118｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 121.5，最大相鄰間隔 = 88.4，主群 sd = 108.9\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 0.812 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/pfyl_mlp_h1_lr0.0003",
+    "summary": "results/20_s2/pfyl_mlp_h1_lr0.0003_38e1ea5f/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -57.2,
+     -26.7,
+     76.3,
+     -83.0,
+     -36.9,
+     -134.4,
+     -311.0,
+     8.7,
+     -28.5,
+     -65.0
+    ],
+    "per_fold_seed_mean": [
+     8719.3,
+     7197.7,
+     10559.1,
+     8974.1,
+     7709.7,
+     9772.9,
+     9203.4,
+     6290.4,
+     5873.6,
+     4502.1
+    ],
+    "sum": -658,
+    "sd": 102.6,
+    "max_gap": 176.6,
+    "folds_positive": 2,
+    "total_seed_mean": 78802,
+    "total_ens": 78865,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -0.83,
+    "pct_oracle": 93.6,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.14,
+    "shape": {
+     "ratio": 2.992,
+     "crit": 3.219,
+     "main_sd": 59.0314,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 102.576｜最大相鄰間隔 = 176.6｜主群 sd = 59.0314（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.992｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 102.6，最大相鄰間隔 = 176.6，主群 sd = 59.03\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.99 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/pfyl_mlp_h1_lr0.0001": {
+   "lossless": {
+    "config": "20_s2/pfyl_mlp_h1_lr0.0001",
+    "summary": "results/20_s2/pfyl_mlp_h1_lr0.0001_76e4a762/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -106.3,
+     -24.6,
+     41.0,
+     89.0,
+     112.5,
+     159.4,
+     -188.8,
+     46.3,
+     1.5,
+     -15.7
+    ],
+    "per_fold_seed_mean": [
+     10765.7,
+     8255.3,
+     11160.1,
+     9487.7,
+     8138.5,
+     10956.2,
+     10509.9,
+     7295.5,
+     6904.0,
+     5812.7
+    ],
+    "sum": 114,
+    "sd": 103.4,
+    "max_gap": 82.6,
+    "folds_positive": 6,
+    "total_seed_mean": 89286,
+    "total_ens": 89257,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": 0.13,
+    "pct_oracle": 95.3,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": 0.03,
+    "shape": {
+     "ratio": 1.026,
+     "crit": 3.219,
+     "main_sd": 80.4333,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 103.442｜最大相鄰間隔 = 82.5｜主群 sd = 80.4333（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.026｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 103.4，最大相鄰間隔 = 82.5，主群 sd = 80.43\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.03 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/pfyl_mlp_h1_lr0.0001",
+    "summary": "results/20_s2/pfyl_mlp_h1_lr0.0001_76e4a762/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -17.1,
+     -33.1,
+     32.4,
+     -2.7,
+     5.5,
+     -139.7,
+     -227.3,
+     -6.1,
+     -40.3,
+     -16.5
+    ],
+    "per_fold_seed_mean": [
+     8759.4,
+     7191.2,
+     10515.1,
+     9054.5,
+     7752.1,
+     9767.6,
+     9287.0,
+     6275.6,
+     5861.7,
+     4550.6
+    ],
+    "sum": -445,
+    "sd": 78.7,
+    "max_gap": 99.4,
+    "folds_positive": 2,
+    "total_seed_mean": 79015,
+    "total_ens": 78979,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -0.56,
+    "pct_oracle": 93.9,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.09,
+    "shape": {
+     "ratio": 4.353,
+     "crit": 3.219,
+     "main_sd": 22.8358,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 78.7377｜最大相鄰間隔 = 99.4｜主群 sd = 22.8358（主群 n = 8）\n最大間隔 ÷ 主群 sd = 4.353｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 78.74，最大相鄰間隔 = 99.4，主群 sd = 22.84\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 4.35 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/softdp_mlp_h1_tau2": {
+   "lossless": {
+    "config": "20_s2/softdp_mlp_h1_tau2",
+    "summary": "results/20_s2/softdp_mlp_h1_tau2_a33ede93/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -83.7,
+     30.2,
+     -258.4,
+     -1.9,
+     -58.2,
+     69.6,
+     -302.7,
+     19.6,
+     -5.0,
+     -76.0
+    ],
+    "per_fold_seed_mean": [
+     10788.2,
+     8310.0,
+     10860.7,
+     9396.7,
+     7967.9,
+     10866.4,
+     10396.0,
+     7268.8,
+     6897.6,
+     5752.4
+    ],
+    "sum": -666,
+    "sd": 123.1,
+    "max_gap": 174.6,
+    "folds_positive": 3,
+    "total_seed_mean": 88505,
+    "total_ens": 88384,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.75,
+    "pct_oracle": 94.4,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.15,
+    "shape": {
+     "ratio": 3.193,
+     "crit": 3.219,
+     "main_sd": 54.706,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 123.069｜最大相鄰間隔 = 174.7｜主群 sd = 54.706（主群 n = 8）\n最大間隔 ÷ 主群 sd = 3.193｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 123.1，最大相鄰間隔 = 174.7，主群 sd = 54.71\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 3.19 < 臨界值 3.22）\n\n⚠ **貼近臨界值**（相差 0.8%）：模擬的蒙地卡羅誤差就有這個量級，所以這個個案不該由亂數決定 —— 加大 --iters 或直接看分布，不要只採信這一行。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/softdp_mlp_h1_tau2",
+    "summary": "results/20_s2/softdp_mlp_h1_tau2_a33ede93/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -4.8,
+     20.2,
+     -266.3,
+     -164.8,
+     -217.7,
+     -337.0,
+     -429.0,
+     -65.7,
+     -48.1,
+     -74.3
+    ],
+    "per_fold_seed_mean": [
+     8771.7,
+     7244.6,
+     10216.4,
+     8892.3,
+     7528.9,
+     9570.3,
+     9085.3,
+     6215.9,
+     5853.9,
+     4492.9
+    ],
+    "sum": -1587,
+    "sd": 150.4,
+    "max_gap": 92.0,
+    "folds_positive": 1,
+    "total_seed_mean": 77872,
+    "total_ens": 77794,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -2.0,
+    "pct_oracle": 92.5,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.34,
+    "shape": {
+     "ratio": 0.7435,
+     "crit": 3.219,
+     "main_sd": 123.741,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 150.423｜最大相鄰間隔 = 92｜主群 sd = 123.741（主群 n = 9）\n最大間隔 ÷ 主群 sd = 0.7435｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 150.4，最大相鄰間隔 = 92，主群 sd = 123.7\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 0.743 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/spo_mlp_h1_eta95": {
+   "lossless": {
+    "config": "20_s2/spo_mlp_h1_eta95",
+    "summary": "results/20_s2/spo_mlp_h1_eta95_ecc48f90/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -501.1,
+     -22.9,
+     111.2,
+     55.0,
+     29.0,
+     -393.3,
+     -12.4,
+     31.3,
+     44.4,
+     -23.9
+    ],
+    "per_fold_seed_mean": [
+     10370.9,
+     8257.0,
+     11230.2,
+     9453.6,
+     8055.0,
+     10403.5,
+     10686.3,
+     7280.5,
+     6946.9,
+     5804.5
+    ],
+    "sum": -683,
+    "sd": 205.4,
+    "max_gap": 369.4,
+    "folds_positive": 5,
+    "total_seed_mean": 88488,
+    "total_ens": 88592,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.77,
+    "pct_oracle": 94.4,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.15,
+    "shape": {
+     "ratio": 8.026,
+     "crit": 3.219,
+     "main_sd": 46.0276,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 205.375｜最大相鄰間隔 = 369.4｜主群 sd = 46.0276（主群 n = 8）\n最大間隔 ÷ 主群 sd = 8.026｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 205.4，最大相鄰間隔 = 369.4，主群 sd = 46.03\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 8.03 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/spo_mlp_h1_eta95",
+    "summary": "results/20_s2/spo_mlp_h1_eta95_ecc48f90/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -81.4,
+     52.2,
+     171.9,
+     93.2,
+     135.7,
+     -461.4,
+     121.1,
+     75.9,
+     129.6,
+     41.1
+    ],
+    "per_fold_seed_mean": [
+     8695.1,
+     7276.6,
+     10654.6,
+     9150.3,
+     7882.3,
+     9445.9,
+     9635.5,
+     6357.5,
+     6031.7,
+     4608.2
+    ],
+    "sum": 278,
+    "sd": 185.6,
+    "max_gap": 380.0,
+    "folds_positive": 8,
+    "total_seed_mean": 79738,
+    "total_ens": 79793,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": 0.35,
+    "pct_oracle": 94.8,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": 0.06,
+    "shape": {
+     "ratio": 5.113,
+     "crit": 3.219,
+     "main_sd": 74.3162,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 185.616｜最大相鄰間隔 = 380｜主群 sd = 74.3162（主群 n = 9）\n最大間隔 ÷ 主群 sd = 5.113｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 185.6，最大相鄰間隔 = 380，主群 sd = 74.32\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 5.11 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/spo_tf_h1": {
+   "lossless": {
+    "config": "20_s2/spo_tf_h1",
+    "summary": "results/20_s2/spo_tf_h1_4d3688ca/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -15.5,
+     -26.2,
+     13.1,
+     11.7,
+     0.6,
+     59.1,
+     -125.0,
+     -9.7,
+     12.8,
+     -46.6
+    ],
+    "per_fold_seed_mean": [
+     10856.5,
+     8253.7,
+     11132.2,
+     9410.3,
+     8026.6,
+     10855.9,
+     10573.6,
+     7239.5,
+     6915.3,
+     5781.8
+    ],
+    "sum": -126,
+    "sd": 48.5,
+    "max_gap": 78.4,
+    "folds_positive": 5,
+    "total_seed_mean": 89045,
+    "total_ens": 89095,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.14,
+    "pct_oracle": 95.0,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.03,
+    "shape": {
+     "ratio": 2.621,
+     "crit": 3.219,
+     "main_sd": 29.9119,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 48.5373｜最大相鄰間隔 = 78.4｜主群 sd = 29.9119（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.621｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 48.54，最大相鄰間隔 = 78.4，主群 sd = 29.91\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.62 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/spo_tf_h1",
+    "summary": "results/20_s2/spo_tf_h1_4d3688ca/summary.json",
+    "per_fold_gain_vs_mean7": [
+     81.2,
+     -35.0,
+     9.7,
+     -34.2,
+     -1.6,
+     -71.0,
+     -39.7,
+     -22.1,
+     16.8,
+     -24.1
+    ],
+    "per_fold_seed_mean": [
+     8857.7,
+     7189.4,
+     10492.5,
+     9022.9,
+     7745.0,
+     9836.2,
+     9474.7,
+     6259.5,
+     5918.8,
+     4543.0
+    ],
+    "sum": -120,
+    "sd": 41.7,
+    "max_gap": 64.4,
+    "folds_positive": 3,
+    "total_seed_mean": 79340,
+    "total_ens": 79403,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -0.15,
+    "pct_oracle": 94.3,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.03,
+    "shape": {
+     "ratio": 2.359,
+     "crit": 3.219,
+     "main_sd": 27.299,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 41.651｜最大相鄰間隔 = 64.4｜主群 sd = 27.299（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.359｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 41.65，最大相鄰間隔 = 64.4，主群 sd = 27.3\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.36 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/pfyl_tf_h1": {
+   "lossless": {
+    "config": "20_s2/pfyl_tf_h1",
+    "summary": "results/20_s2/pfyl_tf_h1_0d55a5d9/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -50.8,
+     -40.0,
+     -13.1,
+     67.6,
+     105.5,
+     110.8,
+     -94.8,
+     -55.9,
+     -3.2,
+     -97.4
+    ],
+    "per_fold_seed_mean": [
+     10821.1,
+     8239.9,
+     11105.9,
+     9466.3,
+     8131.5,
+     10907.5,
+     10603.9,
+     7193.3,
+     6899.3,
+     5731.0
+    ],
+    "sum": -71,
+    "sd": 77.0,
+    "max_gap": 70.9,
+    "folds_positive": 3,
+    "total_seed_mean": 89100,
+    "total_ens": 89290,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.08,
+    "pct_oracle": 95.1,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.02,
+    "shape": {
+     "ratio": 1.947,
+     "crit": 3.219,
+     "main_sd": 36.3713,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 77.0493｜最大相鄰間隔 = 70.8｜主群 sd = 36.3713（主群 n = 7）\n最大間隔 ÷ 主群 sd = 1.947｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 77.05，最大相鄰間隔 = 70.8，主群 sd = 36.37\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.95 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/pfyl_tf_h1",
+    "summary": "results/20_s2/pfyl_tf_h1_0d55a5d9/summary.json",
+    "per_fold_gain_vs_mean7": [
+     38.0,
+     -51.1,
+     -17.4,
+     -110.2,
+     -39.9,
+     -220.8,
+     -76.5,
+     -81.5,
+     -41.1,
+     -87.6
+    ],
+    "per_fold_seed_mean": [
+     8814.5,
+     7173.2,
+     10465.4,
+     8946.9,
+     7706.7,
+     9686.5,
+     9437.9,
+     6200.1,
+     5860.9,
+     4479.5
+    ],
+    "sum": -688,
+    "sd": 67.8,
+    "max_gap": 110.6,
+    "folds_positive": 1,
+    "total_seed_mean": 78772,
+    "total_ens": 78912,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -0.87,
+    "pct_oracle": 93.6,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.15,
+    "shape": {
+     "ratio": 2.498,
+     "crit": 3.219,
+     "main_sd": 44.2835,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 67.7872｜最大相鄰間隔 = 110.6｜主群 sd = 44.2835（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.498｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 67.79，最大相鄰間隔 = 110.6，主群 sd = 44.28\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.5 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "20_s2/spo_mlp_h1_e100": {
+   "lossless": {
+    "config": "20_s2/spo_mlp_h1_e100",
+    "summary": "results/20_s2/spo_mlp_h1_e100_c58b6040/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -272.1,
+     -37.9,
+     86.9,
+     80.5,
+     -7.4,
+     48.3,
+     -137.6,
+     20.7,
+     53.6,
+     -13.3
+    ],
+    "per_fold_seed_mean": [
+     10599.8,
+     8242.0,
+     11206.0,
+     9479.2,
+     8018.6,
+     10845.0,
+     10561.1,
+     7269.9,
+     6956.2,
+     5815.1
+    ],
+    "sum": -178,
+    "sd": 111.1,
+    "max_gap": 134.5,
+    "folds_positive": 5,
+    "total_seed_mean": 88993,
+    "total_ens": 89038,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -0.2,
+    "pct_oracle": 95.0,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.04,
+    "shape": {
+     "ratio": 1.919,
+     "crit": 3.219,
+     "main_sd": 70.0807,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 111.119｜最大相鄰間隔 = 134.5｜主群 sd = 70.0807（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.919｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 111.1，最大相鄰間隔 = 134.5，主群 sd = 70.08\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.92 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "20_s2/spo_mlp_h1_e100",
+    "summary": "results/20_s2/spo_mlp_h1_e100_c58b6040/summary.json",
+    "per_fold_gain_vs_mean7": [
+     36.8,
+     -40.3,
+     33.1,
+     82.3,
+     6.5,
+     -103.4,
+     43.1,
+     -32.3,
+     66.8,
+     4.7
+    ],
+    "per_fold_seed_mean": [
+     8813.3,
+     7184.0,
+     10515.8,
+     9139.4,
+     7753.1,
+     9803.8,
+     9557.4,
+     6249.4,
+     5968.8,
+     4571.8
+    ],
+    "sum": 97,
+    "sd": 55.8,
+    "max_gap": 63.1,
+    "folds_positive": 7,
+    "total_seed_mean": 79557,
+    "total_ens": 79532,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": 0.12,
+    "pct_oracle": 94.5,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": 0.02,
+    "shape": {
+     "ratio": 1.519,
+     "crit": 3.219,
+     "main_sd": 41.5318,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 55.7968｜最大相鄰間隔 = 63.1｜主群 sd = 41.5318（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.519｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 55.8，最大相鄰間隔 = 63.1，主群 sd = 41.53\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.52 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "10_s1/tf_03": {
+   "lossless": {
+    "config": "10_s1/tf_03",
+    "summary": "results/10_s1/tf_03_6a838dfd/summary.json",
+    "per_fold_gain_vs_mean7": [
+     5.4,
+     -67.6,
+     276.5,
+     75.4,
+     177.0,
+     147.5,
+     -4.9,
+     82.2,
+     34.4,
+     -18.0
+    ],
+    "per_fold_seed_mean": [
+     10877.3,
+     8212.3,
+     11395.5,
+     9474.1,
+     8203.0,
+     10944.3,
+     10693.8,
+     7331.4,
+     6937.0,
+     5810.4
+    ],
+    "sum": 708,
+    "sd": 104.3,
+    "max_gap": 99.5,
+    "folds_positive": 7,
+    "total_seed_mean": 89879,
+    "total_ens": 89899,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": 0.79,
+    "pct_oracle": 95.9,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": 0.16,
+    "shape": {
+     "ratio": 1.246,
+     "crit": 3.219,
+     "main_sd": 79.8272,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 104.349｜最大相鄰間隔 = 99.5｜主群 sd = 79.8272（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.246｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 104.3，最大相鄰間隔 = 99.5，主群 sd = 79.83\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.25 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "10_s1/tf_03",
+    "summary": "results/10_s1/tf_03_6a838dfd/summary.json",
+    "per_fold_gain_vs_mean7": [
+     170.9,
+     8.9,
+     283.4,
+     47.2,
+     129.3,
+     73.2,
+     114.5,
+     134.5,
+     115.2,
+     -7.9
+    ],
+    "per_fold_seed_mean": [
+     8947.4,
+     7233.2,
+     10766.1,
+     9104.3,
+     7875.9,
+     9980.5,
+     9628.9,
+     6416.1,
+     6017.3,
+     4559.2
+    ],
+    "sum": 1069,
+    "sd": 84.4,
+    "max_gap": 112.5,
+    "folds_positive": 9,
+    "total_seed_mean": 80529,
+    "total_ens": 80563,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": 1.35,
+    "pct_oracle": 95.7,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": 0.23,
+    "shape": {
+     "ratio": 1.852,
+     "crit": 3.219,
+     "main_sd": 60.7407,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 84.4072｜最大相鄰間隔 = 112.5｜主群 sd = 60.7407（主群 n = 9）\n最大間隔 ÷ 主群 sd = 1.852｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 84.41，最大相鄰間隔 = 112.5，主群 sd = 60.74\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 1.85 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  },
+  "10_s1/mlp_08": {
+   "lossless": {
+    "config": "10_s1/mlp_08",
+    "summary": "results/10_s1/mlp_08_81cd6da5/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -505.9,
+     -32.6,
+     -81.6,
+     75.6,
+     -15.5,
+     -837.5,
+     -149.9,
+     -81.3,
+     -12.0,
+     -156.3
+    ],
+    "per_fold_seed_mean": [
+     10366.1,
+     8247.3,
+     11037.4,
+     9474.3,
+     8010.5,
+     9959.3,
+     10548.8,
+     7167.9,
+     6890.5,
+     5672.2
+    ],
+    "sum": -1797,
+    "sd": 279.2,
+    "max_gap": 349.6,
+    "folds_positive": 1,
+    "total_seed_mean": 87374,
+    "total_ens": 87511,
+    "mean7": 89171,
+    "oracle": 93717,
+    "gain_pct": -2.02,
+    "pct_oracle": 93.2,
+    "mean7_oracle_gap": 4546,
+    "ratio_gain_to_gap": -0.4,
+    "shape": {
+     "ratio": 4.534,
+     "crit": 3.219,
+     "main_sd": 77.1003,
+     "verdict": "是",
+     "raw": "n = 10｜sd = 279.235｜最大相鄰間隔 = 349.6｜主群 sd = 77.1003（主群 n = 8）\n最大間隔 ÷ 主群 sd = 4.534｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 279.2，最大相鄰間隔 = 349.6，主群 sd = 77.1\n- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 4.53 > 臨界值 3.22）\n\n判多峰 → 稽核的 A5 會要求你交代尺度怎麼處理（多峰時 sd 不是有意義的尺度）。\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   },
+   "lossy": {
+    "config": "10_s1/mlp_08",
+    "summary": "results/10_s1/mlp_08_81cd6da5/summary.json",
+    "per_fold_gain_vs_mean7": [
+     -486.6,
+     28.4,
+     -96.7,
+     -43.9,
+     -19.9,
+     -925.7,
+     -105.9,
+     -8.7,
+     55.2,
+     -91.0
+    ],
+    "per_fold_seed_mean": [
+     8289.9,
+     7252.7,
+     10386.1,
+     9013.2,
+     7726.8,
+     8981.6,
+     9408.5,
+     6273.0,
+     5957.2,
+     4476.1
+    ],
+    "sum": -1695,
+    "sd": 305.8,
+    "max_gap": 439.1,
+    "folds_positive": 2,
+    "total_seed_mean": 77765,
+    "total_ens": 77797,
+    "mean7": 79460,
+    "oracle": 84146,
+    "gain_pct": -2.13,
+    "pct_oracle": 92.4,
+    "mean7_oracle_gap": 4686,
+    "ratio_gain_to_gap": -0.36,
+    "shape": {
+     "ratio": 2.735,
+     "crit": 3.219,
+     "main_sd": 160.528,
+     "verdict": "否",
+     "raw": "n = 10｜sd = 305.789｜最大相鄰間隔 = 439.1｜主群 sd = 160.528（主群 n = 9）\n最大間隔 ÷ 主群 sd = 2.735｜臨界值（0.95 分位、n = 10、模擬 20000 次）= 3.219\n\n貼進稽核紀錄的「二、資料」：\n- 退化檢查：sd = 305.8，最大相鄰間隔 = 439.1，主群 sd = 160.5\n- 多峰判定：否（postflight shape：最大間隔 ÷ 主群 sd = 2.74 < 臨界值 3.22）\n\n檢定力界限：兩群相距 < 約 4 個主群 sd 時，n ≤ 20 下本檢定沒有檢定力 —— 「判否」不等於「確定單峰」。"
+    }
+   }
+  }
+ },
+ "seed_noise": {
+  "lossless": {
+   "n_configs": 26,
+   "median_abs_seed_diff": 79,
+   "p90_abs_seed_diff": 184
+  },
+  "lossy": {
+   "n_configs": 26,
+   "median_abs_seed_diff": 77,
+   "p90_abs_seed_diff": 168
+  }
+ },
+ "derived": {
+  "best_minus_mse_mlp_h1": {
+   "lossless": 2744,
+   "lossy": 3506
+  },
+  "best_minus_mse_mlp_h1_pct": {
+   "lossless": 3.2,
+   "lossy": 4.6
+  },
+  "mse_mlp_h1_vs_mean7_pct": {
+   "lossless": -2.91,
+   "lossy": -3.41
+  },
+  "mse_tf_h1_vs_mean7_pct": {
+   "lossless": -1.9,
+   "lossy": -1.99
+  },
+  "s1_mlp_08_vs_mean7_pct": {
+   "lossless": -2.02,
+   "lossy": -2.13
+  },
+  "best_gain_over_seed_noise": {
+   "lossless": 1.9,
+   "lossy": 10.4
+  },
+  "two_x_seed_noise": {
+   "lossless": 158,
+   "lossy": 154
+  },
+  "mae": {
+   "pfyl_mlp_h1_e300": 16.5,
+   "pfyl_mlp_h1_eta95": 43.7,
+   "pfyl_mlp_h1_lr0.0003": 18.7,
+   "pfyl_mlp_h1_a0.5": 10.6,
+   "mse_mlp_h1": 8.5,
+   "mse_tf_h1": 8.4,
+   "spo_mlp_h1_eta95": 13.6,
+   "softdp_mlp_h1_tau2": 27.6,
+   "spo_tf_h1": 14.8,
+   "pfyl_tf_h1": 14.8,
+   "softdp_tf_h1": 72.6
+  },
+  "mae_ratio_best_over_mse_mlp": {
+   "lossless_best": 1.9,
+   "lossy_best": 5.1
+  },
+  "seed_sd_alpha_vs_pure": {
+   "pfyl_mlp_h1_lr0.0003": {
+    "lossless": 121.9,
+    "lossy": 77.0
+   },
+   "pfyl_mlp_h1_a0.5": {
+    "lossless": 18.0,
+    "lossy": 46.7
+   },
+   "spo_mlp_h1_lr0.0003": {
+    "lossless": 44.4,
+    "lossy": 18.2
+   },
+   "spo_mlp_h1_a0.5": {
+    "lossless": 151.6,
+    "lossy": 52.1
+   },
+   "softdp_mlp_h1_tau2": {
+    "lossless": 19.2,
+    "lossy": 36.1
+   },
+   "softdp_mlp_h1_a0.5": {
+    "lossless": 80.5,
+    "lossy": 59.7
+   }
+  },
+  "alpha0.5_minus_pure_pfyl_lr0.0003": {
+   "lossless": -688,
+   "lossy": -647
+  },
+  "best_softdp": {
+   "lossless": [
+    "softdp_mlp_h1_tau2",
+    88504.7817344646
+   ],
+   "lossy": [
+    "softdp_mlp_h1_tau2",
+    77872.37798938382
+   ]
+  },
+  "best_pfyl": {
+   "lossless": [
+    "pfyl_mlp_h1_e300",
+    89318.03663202602
+   ],
+   "lossy": [
+    "pfyl_mlp_h1_eta95",
+    80260.44189594631
+   ]
+  },
+  "best_spo": {
+   "lossless": [
+    "spo_tf_h1",
+    89045.40810101313
+   ],
+   "lossy": [
+    "spo_mlp_h1_eta95",
+    79737.79270309221
+   ]
+  },
+  "n_configs_above_mean7": {
+   "lossless": 4,
+   "lossy": 3
+  },
+  "n_configs": 26,
+  "tf03_minus_best": {
+   "lossless": 561,
+   "lossy": 269
+  },
+  "eta95_minus_eta1_pfyl": {
+   "lossy": 1245,
+   "lossless": -100
+  },
+  "eta95_minus_eta1_spo": {
+   "lossy": 595,
+   "lossless": -56
+  },
+  "s1_mlp_20_mean_param": {
+   "lossless": 86184,
+   "lossy": 77069,
+   "vs_mean7_pct": {
+    "lossless": -3.35,
+    "lossy": -3.01
+   }
+  },
+  "zero_init_max_abs_diff": 1.9018554624494755e-06,
+  "main_sd": {
+   "lossless": 66.5552,
+   "lossy": 24.6769
+  },
+  "dfl_vs_mse_over_gap": {
+   "lossless": 0.6,
+   "lossy": 0.75
+  },
+  "dfl_vs_mse_over_seed_noise": {
+   "lossless": 35,
+   "lossy": 46
+  }
+ }
+}
