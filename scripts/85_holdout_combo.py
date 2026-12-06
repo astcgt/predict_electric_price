@@ -83,6 +83,22 @@ def main():
     seeds = tuple(int(s) for s in a.seeds.split(","))
     sel = json.load(open(SEL))
     market = load_market(); sp = split()
+    # identity control (not a selection): a single-member spec must reproduce the member run's own holdout_{i}_ens.json
+    # for both tf03 and tlspo on every block, else the member loading is wrong and nothing below may be interpreted
+    worst = 0.0
+    for b in BATTERIES:
+        for key, name in (("tf03", "tf03"), (f"tlspo_{b}", "tlspo")):
+            for i, block in enumerate(sp["holdout_blocks"]):
+                fname = f"holdout_{i}"
+                ref = json.loads((Path(run_dir(key)) / f"{fname}_ens.json").read_text())[b]
+                ctx = make_context(fname, seeds, sel["vol_thr_all_dev"], {})
+                kind, obj = C.build({"type": "member", "name": name}, ctx, b)
+                r, _ = C.evaluate(kind, obj, market, block, b)
+                worst = max(worst, abs(r["total"] - ref))
+                print(f"identity control {name} {b} {fname}: ours {r['total']:.1f} ref {ref:.1f}", flush=True)
+    print(f"identity control: max |diff| = {worst:.2f} ->", "pass" if worst < 1.0 else "FAIL (abort)", flush=True)
+    if worst >= 1.0:
+        sys.exit(2)
     for b in BATTERIES:
         for role, ent in sel["holdout_candidates"][b].items():
             if role not in a.roles.split(","):

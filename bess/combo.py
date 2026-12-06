@@ -215,7 +215,7 @@ class TrailingSelect:
             preds = f([po for po, _ in past])[:, 0, :, 0]
             tot = 0.0
             for p, (_, truth) in zip(preds, past):
-                r = solve_exact(p, 0.0, self.b)
+                r = solve_exact(p, 0.0, self.b, time_limit=5.0)
                 if r.get("actions") is not None:
                     tot += float(-(np.asarray(truth) * r["actions"][:24]).sum())
             R[name] = tot
