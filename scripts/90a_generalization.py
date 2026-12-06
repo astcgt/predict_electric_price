@@ -71,13 +71,18 @@ def dev_block_runs(days):
 
 def eval_blocks(fn, market, days, batteries=B, runs=None):
     """evaluate_forecaster over each run of days (SoC restarts full at each run); returns per-battery totals and n."""
-    tot = {b: 0.0 for b in batteries}; n = 0
+    per = eval_per_block(fn, market, days, batteries, runs)
+    tot = {b: sum(v[b] for v in per.values()) for b in batteries}
+    return tot, sum(v["n"] for v in per.values())
+
+
+def eval_per_block(fn, market, days, batteries=B, runs=None):
+    """{block_start: {battery: total, "n": days}} for each dev block inside `days` (SoC full at every block start)."""
+    out = {}
     for run in (dev_block_runs(days) if runs is None else runs):
         ev = evaluate_forecaster(fn, market, run, batteries, 1, 0.0)
-        for b in batteries:
-            tot[b] += ev[b]["total_revenue"]
-        n += len(run)
-    return tot, n
+        out[str(int(run[0]))] = {**{b: ev[b]["total_revenue"] for b in batteries}, "n": int(len(run))}
+    return out
 
 
 def main():
@@ -116,37 +121,47 @@ def main():
         a2[f"in_minus_oos_pct_{b}"] = round(100 * (cache[key] - oos) / oos, 2)
     print("A2i", a2, flush=True)
     # ---------------- A2 (ii): dev-fold checkpoints on own training blocks vs test block
-    # Protocol: training days are rolled out block by block (28-day dev blocks, SoC full at each block start), exactly like a
-    # test fold. mean7 (no training) is the measurement control: its train/test gap must be ~0; a non-zero mean7 gap would
-    # mean the comparison itself is biased. (A first version merged adjacent training blocks into long runs; the free initial
-    # battery was then amortised over more days, which produced a spurious -1.2% 'gap' for every model; kept as *_consecutive.)
+    # Protocol (per-block pairing): for every dev block, 'as test' = daily mean revenue of the model trained WITHOUT it (its
+    # own fold, stored ens json); 'as train' = mean over the 9 folds in which the block is a training block of that fold's
+    # model's daily mean revenue on it (same block, same rollout, SoC full at the block start). gap = train - test, averaged
+    # over the 10 blocks. mean7 (no training) is the measurement control: both numbers are the same computation, so its gap
+    # must be exactly 0; an earlier version compared a 9-block pooled mean with a 1-block mean (block weights differ) and,
+    # before that, merged adjacent training blocks into one long run (free initial battery amortised differently): both gave
+    # spurious non-zero 'gaps' for every model (-1.2%, -0.3%). Those numbers are kept under *_pooled for the record.
     cfgs = {"tf_03": "results/10_s1/tf_03_*", "tl_spo_a0": "results/21_s2b/tl_spo_a0_*", "s1c_09": "results/12_s1c/s1c_09_*"}
     a2ii = {}
     for cname, pat in list(cfgs.items()) + [("mean7", None)]:
-        d = rdir(pat) if pat else None; per = {b: {"train_daily": [], "test_daily": []} for b in B}
+        d = rdir(pat) if pat else None
+        as_train = {b: {} for b in B}; as_test = {b: {} for b in B}
         for i, (tr, te) in enumerate(folds):
-            key = f"A2iib|{cname}|{i}"
+            key = f"A2iic|{cname}|{i}"
             if key not in cache:
                 fn = mean7_fn if d is None else ForecastEnsemble(members([str(d / "ckpt" / f"dev_fold_{i}_seed{s}.pt.final") for s in (0, 1)]))
-                tot, n = eval_blocks(fn, market, tr)
-                assert n == len(tr), (n, len(tr))
-                cache[key] = {b: tot[b] / n for b in B}; save()
-                print(f"A2iib {cname} fold {i}: train daily " + " ".join(f"{b} {cache[key][b]:.1f}" for b in B), flush=True)
-            te_daily = ({b: HEAD[f"{b}|dev_fold_{i}"]["mean7"] / len(te) for b in B} if d is None
-                        else {b: json.load(open(d / f"dev_fold_{i}_ens.json"))[b] / len(te) for b in B})
+                cache[key] = eval_per_block(fn, market, tr); save()
+                print(f"A2iic {cname} fold {i}: " + " ".join(f"{k}:{v['lossless']:.0f}" for k, v in cache[key].items()), flush=True)
+            for blk, v in cache[key].items():
+                for b in B:
+                    as_train[b].setdefault(blk, []).append(v[b] / v["n"])
+            blk = str(int(te[0]))
             for b in B:
-                per[b]["train_daily"].append(cache[key][b]); per[b]["test_daily"].append(te_daily[b])
-        a2ii[cname] = {b: {"train_daily_mean": round(float(np.mean(per[b]["train_daily"])), 1), "test_daily_mean": round(float(np.mean(per[b]["test_daily"])), 1),
-                           "gap_pct": round(100 * (np.mean(per[b]["train_daily"]) - np.mean(per[b]["test_daily"])) / np.mean(per[b]["test_daily"]), 2)} for b in B}
-    a2ii_old = {c: {} for c in cfgs}
-    for cname in cfgs:
+                as_test[b][blk] = (HEAD[f"{b}|dev_fold_{i}"]["mean7"] if d is None else json.load(open(d / f"dev_fold_{i}_ens.json"))[b]) / len(te)
+        a2ii[cname] = {}
         for b in B:
-            v = [cache[f"A2ii|{cname}|{i}"][b] for i in range(10) if f"A2ii|{cname}|{i}" in cache]
-            if len(v) == 10:
-                a2ii_old[cname][b] = {"train_daily_mean_consecutive_runs": round(float(np.mean(v)), 1)}
-    a2["fold_train_vs_test"] = a2ii; a2["fold_train_vs_test_consecutive"] = a2ii_old
-    a2["control_ok"] = all(abs(a2ii["mean7"][b]["gap_pct"]) < 0.3 for b in B)
-    res["A2"] = a2; print("A2ii", a2ii, "control_ok", a2["control_ok"], flush=True)
+            gaps = [np.mean(as_train[b][blk]) - as_test[b][blk] for blk in as_test[b]]
+            a2ii[cname][b] = {"train_daily_mean": round(float(np.mean([np.mean(v) for v in as_train[b].values()])), 2),
+                              "test_daily_mean": round(float(np.mean(list(as_test[b].values()))), 2),
+                              "gap_daily": round(float(np.mean(gaps)), 2), "gap_pct": round(100 * float(np.mean(gaps)) / float(np.mean(list(as_test[b].values()))), 3),
+                              "n_blocks": len(gaps), "gap_sd_over_blocks": round(float(np.std(gaps)), 2)}
+    a2["fold_train_vs_test"] = a2ii
+    a2["control_ok"] = all(abs(a2ii["mean7"][b]["gap_daily"]) < 1e-6 for b in B)
+    pooled = {}
+    for cname in list(cfgs) + ["mean7"]:
+        for tag, kpre in (("pooled_blockwise", "A2iib"), ("pooled_consecutive_runs", "A2ii")):
+            v = {b: [cache[f"{kpre}|{cname}|{i}"][b] for i in range(10) if f"{kpre}|{cname}|{i}" in cache] for b in B}
+            if all(len(v[b]) == 10 for b in B):
+                pooled.setdefault(cname, {})[tag] = {b: round(float(np.mean(v[b])), 1) for b in B}
+    a2["fold_train_vs_test_pooled_variants"] = pooled
+    res["A2"] = a2; print("A2ii", json.dumps(a2ii), "control_ok", a2["control_ok"], flush=True)
     # ---------------- A3 nested selection over stored dev configs
     table = {}      # (exp/name) -> {b: per-fold seed-mean list}
     for e in DEV_EXPS:

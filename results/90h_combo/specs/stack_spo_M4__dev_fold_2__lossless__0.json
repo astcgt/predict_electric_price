@@ -1,0 +1,1 @@
+{"type": "weighted", "parts": [{"type": "member", "name": "tf03"}, {"type": "member", "name": "tlspo"}, {"type": "anchor", "kind": "mean7"}, {"type": "anchor", "kind": "daytype"}], "weights": [0.187956303358078, 0.45054444670677185, 0.1194630116224289, 0.24203620851039886], "fit_loss": [0.4694625437259674, 0.4614878296852112]}
