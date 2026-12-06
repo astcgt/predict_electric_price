@@ -1,0 +1,68 @@
+{
+ "exp": "80_holdout",
+ "name": "combo_eq4_lossy",
+ "hash": "combo",
+ "folds": {
+  "holdout_0/ens": {
+   "mae": 5.742545293104968,
+   "lossy": 11970.706419557366
+  },
+  "holdout_1/ens": {
+   "mae": 7.277302399941765,
+   "lossy": 10488.581033937526
+  },
+  "holdout_2/ens": {
+   "mae": 4.462630240417873,
+   "lossy": 6243.8787287935065
+  }
+ },
+ "cfg": {
+  "kind": "combo",
+  "name": "combo_eq4_lossy",
+  "role": "eq4",
+  "battery": "lossy",
+  "dev_name": "q1a:eq4",
+  "dev_total": 80808.30362759494,
+  "spec": {
+   "type": "weighted",
+   "parts": [
+    {
+     "type": "anchor",
+     "kind": "mean7"
+    },
+    {
+     "type": "member",
+     "name": "tf03"
+    },
+    {
+     "type": "member",
+     "name": "tlspo"
+    },
+    {
+     "type": "bias",
+     "base": {
+      "type": "member",
+      "name": "tf03"
+     },
+     "shrink": 0.25
+    }
+   ],
+   "weights": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ]
+  },
+  "seeds": [
+   0,
+   1,
+   2
+  ]
+ },
+ "totals": {
+  "lossy": {
+   "ens": 28703.166182288398
+  }
+ }
+}

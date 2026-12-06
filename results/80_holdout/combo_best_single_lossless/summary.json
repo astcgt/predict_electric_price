@@ -1,0 +1,68 @@
+{
+ "exp": "80_holdout",
+ "name": "combo_best_single_lossless",
+ "hash": "combo",
+ "folds": {
+  "holdout_0/ens": {
+   "mae": 7.9534751050049275,
+   "lossless": 12346.8276153065
+  },
+  "holdout_1/ens": {
+   "mae": 16.349131864127262,
+   "lossless": 11717.800418764939
+  },
+  "holdout_2/ens": {
+   "mae": 9.475725925556613,
+   "lossless": 7209.05574664828
+  }
+ },
+ "cfg": {
+  "kind": "combo",
+  "name": "combo_best_single_lossless",
+  "role": "best_single",
+  "battery": "lossless",
+  "dev_name": "q1b:w0.00_0.25_0.75_0.00",
+  "dev_total": 90299.39352878834,
+  "spec": {
+   "type": "weighted",
+   "parts": [
+    {
+     "type": "anchor",
+     "kind": "mean7"
+    },
+    {
+     "type": "member",
+     "name": "tf03"
+    },
+    {
+     "type": "member",
+     "name": "tlspo"
+    },
+    {
+     "type": "bias",
+     "base": {
+      "type": "member",
+      "name": "tf03"
+     },
+     "shrink": 0.25
+    }
+   ],
+   "weights": [
+    0.0,
+    0.25,
+    0.75,
+    0.0
+   ]
+  },
+  "seeds": [
+   0,
+   1,
+   2
+  ]
+ },
+ "totals": {
+  "lossless": {
+   "ens": 31273.683780719715
+  }
+ }
+}

@@ -84,6 +84,10 @@
   - **tf_03 對仿射水準移動是穩健的**（所有變換下仍高於同變換的 mean7 434–1,631 美元；事先預測「×1.5／+50 會跌破 mean7」錯）。
   - **blend 在每個變換下都比 tf_03 更穩**：最差情況的優勢從 434／629 升到 600／789（w=0.5）；未變換時 blend 也比 tf_03 多 125／30。依規則 **w* = 0.5**（兩種電池），以固定包裝進 hold-out。
   - **量化**：int8 收益 −111／−79（雜訊內、MAE 差 0.011），但延遲 5.1 → 5.9 ms/天**沒有變快**（模型極小，每日時間由 LP/MILP 主導）→ 提交用 float32。
+- **主要發現（hold-out，Exp20 之後補）**：
+  - **O2 偏差修正在 hold-out 沒有重現 dev 的增益**：tf_03 + bias0.25 相對未包裝的 tf_03 為 −41（95% CI [−193, +60]，lossless）／+49（CI [−80, +162]，lossy）→ 無差異；事先預測 P6（小幅正向）在 lossless 方向相反。
+  - **O3 mean7 混合（w=0.5）在 hold-out 相對 tf_03 +19（CI [−151, +200]）／+62（CI [−96, +238]）**→ 無差異；但同一個包裝套在別的基底上一致地往上推（tl_spo_a0+blend 31,754／29,116，s1c_09+blend 31,722／29,089，都是各電池前五名），與 O3 的「更穩」結論方向一致。這些不是事先指定的設定，只當佐證，不用來挑提交。
+  - 稽核：results/070_FURTHER_OPTIMIZATION_CONCLUSION_AUDIT.md（通過，判定無差異）。
 
 ## Exp22 – 參考量化交易：策略之間各取長處的組合優化（84_quant_combo）
 - **測試內容**：成員固定為各折已存的檢查點（tf_03、tl_spo、S5 的 h2、S4 的 median 擴散、S3 的 MLP 策略，各 2 種子 ensemble），不重訓，試七類「量化式」組合：Q1 預測層組合（等權／單純形格點步長 0.25／逐小時 ridge 堆疊，成員 {mean7, tf_03, tl_spo, tf_03+bias0.25}）、Q2 決策層組合（把各策略的 24 小時排程平均再投影；S1+S2b、再加 S3／S4／S5、五家族全上）、Q3 價差門檻（充電以 p+m、放電以 p−m 計價，m ∈ {1,2,5,10} 與 m = k·近 5 天 MAE）、Q4 依近期表現配置（用揭露的實際電價重建前 5 天、算各候選的 s0=0 反事實收益，取最高或 softmax 加權）、Q5 波動度制度切換（近 7 天價格波動高 → mean7 權重 0.75，否則 0.25）、Q6 錨點改良（EWMA 半衰期 1／2／3／5 天、同日型平均）、Q7 各層最佳疊加。77 個變體 × 10 折 × 2 種電池，CPU 9 分鐘。閘門：對照重現已稽核數字（差 < 0.21 美元）、門檻 m=0 與 LP/MILP 完全相同、門檻越大 throughput 越低，三個都過。
@@ -98,14 +102,113 @@
 
 ## Exp20 – Hold-out 一次性比較（80_holdout、81、82）
 - **測試內容**：各家族 dev 贏家 + 參考設定（組員預設、tf_03、mean7）+ O2／O3 包裝，在 dev 全部 282 天上重新訓練（3 種子），於 84 天 hold-out 做連續 rollout；報告相對 mean7 的配對逐日差與 moving-block bootstrap（L=7、2,000 次）95% CI。**hold-out 之後不再改任何設定。**
-- **主要發現**：【待補】
+- **主要發現**：
+  - **整個場面都在 mean7 的 ±1.5% 內**：hold-out 上 mean7 本身是 oracle 的 97.0%／96.8%（dev 只有 95.1%／94.4%），「昨天電價餵 LP」31,411／28,571 也只比 mean7 少 0.8%／1.5%，而 dev 上組員參考模型比「昨天電價」多 2.3%／2.6%，hold-out 上卻是 −201／+65。這三段（3 月底、7 月中、11 月）持續性基準特別強，84 天的 bootstrap 區間寬到 ±1,000 美元以上，所以 **000 事先寫的「< 2% 或 CI 含 0 → 無差異」規則把幾乎所有比較都判成無差異**。
+  - **顯著的只有負面結果**：S4 擴散情境在兩種電池都顯著低於 mean7（−1,081，CI [−1,958, −536]／−554，CI [−1,216, −139]）→ 不採用；S3 直接策略 lossy −683（CI [−1,530, −186]）→ 不採用（lossless −253，CI 含 0）。
+  - **S2b（DFL × today_linear）相對 tf_03 方向在 hold-out 成立**：+409（CI [+10, +1,152]，+1.3%）lossless／+89（CI [+35, +160]，+0.3%）lossy，CI 不含 0 但幅度 < 2% → 依規則仍判無差異（dev 上 +372／+323，8/10、9/10 折）。這是全部實驗裡唯一「dev 與 hold-out 方向一致、且 CI 不含 0」的正向效應。
+  - **S5 多日 MPC（horizon 2）相對 tf_03 +4／−12**，而「全區段 oracle − 24h 短視 oracle」在 hold-out 只有 226／126（0.7%／0.4%）→ 多日規劃在這個電池尺寸上根本沒有空間可拿（P3 符合）。
+  - **種子 ensemble 高於自己最佳單一種子的只有 3/10（lossless）／4/10（lossy）個模型**→ 3 種子 ensemble 的增益在 hold-out 上也在雜訊內（P7 不成立；組員 Exp09 的「飽和」在這裡表現為「看不出差別」）。
+  - **分區塊看，輸給 mean7 的是 7 月 15 日–8 月 11 日那一段**：最終提交相對 mean7 在三個區塊為 +47／−385／−64（lossless）、+45／−369／+53（lossy）；夏季尖峰日的預測失誤一天就能抵掉幾週的小增益，這也是 CI 右偏、下界拉到 −1,450 的來源（fig5 累積差）。
+  - **最終挑選（000 附錄 C，規則在 hold-out 數字出現前 commit）**：lossless D = dev 最佳 0.25·tf_03 + 0.75·tl_spo_a0（dev 90,299）→ hold-out 31,274（95.8%），相對 mean7 −401（CI [−1,450, +132]）、相對 tf_03 +37（CI [−3, +57]）；沒有候選的「vs D」區間整個 > 0（最接近的是 tl_spo_a0 單獨 +373，CI [−2, +1,120]；換 500 個 bootstrap 種子重算，0% 會翻），方向檢查過 → D 照提交。lossy D = 0.5·同日型平均 + 0.5·tf_03（dev 80,937）→ 28,735（95.9%），相對 mean7 −272（CI [−1,187, +211]）、相對 tf_03 +123（CI [−18, +258]）、相對最強成分 tf_03 +123（CI [−7, +261]）→ D 照提交。兩個組合在 hold-out 上都沒有可測地勝過自己最強的單一成分（080 附錄 A：無差異）。
+  - 事先預測記分：P1 符合（S1 相對昨天 LP +1.0%／+1.7%，ridge 相對 S1 −0.4%／−0.5%）；P2 符合（+1.3%／+0.3%，但「lossy ≥ lossless」錯）；P3 符合；P4 符合（lossless 無差異的部分錯：是顯著更差）；P5 符合（S3 相當或略低）；P6 lossless 錯；P7 錯。
+  - 稽核：results/000_STUDY_DESIGN_CONCLUSION_AUDIT.md（通過，判定無差異）；全專案 `postflight --pairing` 9 份預先註冊都有通過的稽核。圖：fig4_holdout_{lossless,lossy}.png（各候選相對 mean7 的 CI）、fig5_cumulative_{lossless,lossy}.png。
 
 ## Exp21 – 最終提交與驗證
 - **測試內容**：贏家在全部 366 天重新訓練（3 種子 ensemble）→ `build_submission.py` 打包 → `verify_submission.py` 乾淨環境匯入、hold-out 重播、任意起始 SoC 可行性、每日 CPU 時間。
-- **主要發現**：【待補】
+- **主要發現**：
+  - 提交的方法照 Exp20 的規則：**lossless = 0.25·tf_03 + 0.75·tl_spo_a0 的預測 → LP**；**lossy = 0.5·同日型 7 天平均 + 0.5·tf_03 → MILP**。tf_03、tl_spo_a0 各為全部 366 天重訓的 3 種子 ensemble（results/90_full），float32（Exp19 的量化沒有變快）。`scripts/87_final_build.py` 從 hold-out 的挑選結果直接產生 manifest（`"combo"` 區段存凍結的組合規格與成員檔），不手改任何權重。
+  - **乾淨環境驗證通過**：zip 9.2 MB、64 個檔案；兩個進入點匯入成功、hold-out 84 天與任意起始 SoC（0／1.3／2.5／4.9 MWh）全部可行；每日 CPU 時間最大 0.13 s（lossless，LP）／0.02 s（lossy，MILP），上限 30 s。注意 `verify_submission.py` 印出的「hold-out 收益」用的是全資料模型，是**樣本內**數字，不是表現估計。
+  - **套件與實驗數字是同一個程式**：把 hold-out 訓練的成員打包、經官方進入點重放三個 hold-out 區塊，兩種電池六個區塊總收益與 Exp20 的紀錄相差 0.0000 美元（`scripts/88_e2e_check.py`，results/88_e2e_check.json）。
+  - 推論只讀 `saved_models/`，不碰網路與其他檔案；任何例外退回全零排程（永遠可行）。
 
-## 總結比較（dev 10 折，seed-mean；% 為 oracle 的比例）
-【待補：完整表格與 fig3_strategy_dev、fig6_seasonal；hold-out 表與 fig4／fig5】
+## 總結比較（% 為 oracle 的比例）
+### dev 10 折（seed-mean）
+
+| 家族 | 電池 | dev 最佳設定 | 總收益（seed-mean） | 相對 mean7 | oracle 比例 | 2 種子 ensemble | MAE |
+|---|---|---|---|---|---|---|---|
+| S1 預測後最適化（PTO） | lossless | 12_s1c/s1c_09 | 89,934 | +763（+0.9%） | 96.0% | 89,906 | 7.3 |
+| S2 決策導向學習（DFL） | lossless | 21_s2b/tl_spo_a0 | 90,251 | +1,080（+1.2%） | 96.3% | 90,265 | 13.8 |
+| S3 直接策略 | lossless | 31_s3b/pol_lossless_tf_tl_h1_lr0.001 | 87,499 | -1,672（-1.9%） | 93.4% | 87,617 | nan |
+| S4 擴散情境 | lossless | 40_s4/diff_resid_mean7_h2_cvar | 87,100 | -2,071（-2.3%） | 92.9% | 86,720 | 8.1 |
+| S5 多日規劃 | lossless | 50_s5/h2_mse_tf_tl | 89,433 | +262（+0.3%） | 95.4% | 89,915 | 7.0 |
+| 對照：ridge/LightGBM | lossless | 10_s1/ridge_resid_h2_a10000 | 88,799 | -372（-0.4%） | 94.8% | – | 10.3 |
+| 參考：組員預設（hist 7/1、d64、2 層、Huber、80 ep） | lossless | 10_s1/teammate_ref | 89,475 | +304（+0.3%） | 95.5% | 89,423 | 7.7 |
+| 地板：mean7 | lossless | – | 89,171 | 0 | 95.1% | – | 10.6 |
+| 天花板：完美預知 oracle | lossless | – | 93,717 | +4,546 | 100% | – | 0 |
+| S1 預測後最適化（PTO） | lossy | 12_s1c/s1c_09 | 80,608 | +1,148（+1.4%） | 95.8% | 80,594 | 7.3 |
+| S2 決策導向學習（DFL） | lossy | 21_s2b/tl_spo_a0.5 | 80,851 | +1,391（+1.8%） | 96.1% | 80,877 | 7.2 |
+| S3 直接策略 | lossy | 30_s3/pol_lossy_mlp256_h1_w7 | 78,053 | -1,407（-1.8%） | 92.8% | 78,075 | nan |
+| S4 擴散情境 | lossy | 40_s4/diff_resid_mean7_h2_median | 77,921 | -1,539（-1.9%） | 92.6% | 77,764 | 8.1 |
+| S5 多日規劃 | lossy | 50_s5/h2_mse_tf_tl | 80,057 | +597（+0.8%） | 95.1% | 80,473 | 7.0 |
+| 對照：ridge/LightGBM | lossy | 10_s1/ridge_resid_h2_a10000 | 79,209 | -251（-0.3%） | 94.1% | – | 10.3 |
+| 參考：組員預設（hist 7/1、d64、2 層、Huber、80 ep） | lossy | 10_s1/teammate_ref | 80,232 | +772（+1.0%） | 95.3% | 80,222 | 7.7 |
+| 地板：mean7 | lossy | – | 79,460 | 0 | 94.4% | – | 10.6 |
+| 天花板：完美預知 oracle | lossy | – | 84,146 | +4,686 | 100% | – | 0 |
+
+圖：fig3_strategy_dev.png（各家族 dev 最佳相對 mean7）、fig6_seasonal_{lossless,lossy}.png（逐折）、fig2_mae_vs_revenue.png（MAE 與收益脫鉤）、fig8_dfl_vs_mse.png（DFL 對 MSE）、fig7_robustness.png（價格水準壓力測試）、fig9_online.png（線上調整）。
+
+### hold-out（84 天，一次性；3 種子 ensemble）
+
+| 電池 | 策略（3 種子 ensemble） | hold-out 84 天總收益 | 相對 mean7 | 95% CI（moving-block bootstrap） | oracle 比例 |
+|---|---|---|---|---|---|
+| lossless | s2b_tl_spo_a0_bias025_online | 31,774 | +99 | [-11, +199] | 97.3% |
+| lossless | s2b_tl_spo_a0_blend05 | 31,754 | +79 | [+9, +153] | 97.3% |
+| lossless | s1c_s1c_09_blend05 | 31,722 | +46 | [-22, +103] | 97.2% |
+| lossless | s1c_s1c_09 | 31,719 | +43 | [-171, +203] | 97.2% |
+| lossless | s1c_s1c_09_bias025_online | 31,701 | +26 | [-127, +137] | 97.1% |
+| lossless | mean7 | 31,675 | +0 | [+0, +0] | 97.0% |
+| lossless | s2b_tl_spo_a0 | 31,646 | -29 | [-265, +144] | 96.9% |
+| lossless | s1_ridge_resid_h2_a10000 | 31,603 | -72 | [-154, +14] | 96.8% |
+| lossless | s3b_pol_lossless_tf_tl_h1_lr0.001 | 31,422 | -253 | [-963, +156] | 96.3% |
+| lossless | s2b_tl_spo_a0.5_blend05 | 31,392 | -284 | [-1,048, +122] | 96.2% |
+| lossless | s1_teammate_ref_blend05 | 31,285 | -390 | [-1,412, +113] | 95.8% |
+| lossless | s2b_tl_spo_a0.5 | 31,278 | -397 | [-1,360, +127] | 95.8% |
+| lossless | s2b_tl_spo_a0.5_bias025_online | 31,277 | -398 | [-1,393, +134] | 95.8% |
+| lossless | combo_best_single_lossless | 31,274 | -401 | [-1,450, +132] | 95.8% |
+| lossless | combo_eq4_lossless | 31,272 | -403 | [-1,433, +104] | 95.8% |
+| lossless | s1_tf_03_blend05 | 31,256 | -419 | [-1,404, +81] | 95.7% |
+| lossless | s5_h2_mse_tf_tl | 31,241 | -434 | [-1,387, +103] | 95.7% |
+| lossless | s1_tf_03 | 31,237 | -438 | [-1,424, +103] | 95.7% |
+| lossless | s1_teammate_ref_bias025_online | 31,214 | -462 | [-1,445, +64] | 95.6% |
+| lossless | s1_teammate_ref | 31,210 | -465 | [-1,437, +87] | 95.6% |
+| lossless | s1_tf_03_bias025_online | 31,196 | -479 | [-1,467, +59] | 95.6% |
+| lossless | s5_h2_mse_tf_tl_blend05 | 31,118 | -557 | [-1,578, +169] | 95.3% |
+| lossless | s5_h2_mse_tf_tl_bias025_online | 31,043 | -633 | [-1,731, +112] | 95.1% |
+| lossless | s4_diff_resid_mean7_h2_cvar | 30,594 | -1,081 | [-1,958, -536] | 93.7% |
+| lossless | s4_diff_resid_mean7_h2_median | 30,594 | -1,081 | [-1,934, -538] | 93.7% |
+| lossless | 完美預知 oracle | 32,645 | – | – | 100% |
+| lossy | s2b_tl_spo_a0_bias025_online | 29,133 | +126 | [-30, +294] | 97.2% |
+| lossy | s2b_tl_spo_a0_blend05 | 29,116 | +110 | [+9, +236] | 97.1% |
+| lossy | s1c_s1c_09_bias025_online | 29,113 | +106 | [-58, +219] | 97.1% |
+| lossy | s1c_s1c_09_blend05 | 29,089 | +83 | [+18, +143] | 97.1% |
+| lossy | s1c_s1c_09 | 29,052 | +46 | [-172, +223] | 96.9% |
+| lossy | mean7 | 29,007 | +0 | [+0, +0] | 96.8% |
+| lossy | s2b_tl_spo_a0 | 28,951 | -55 | [-297, +175] | 96.6% |
+| lossy | s1_ridge_resid_h2_a10000 | 28,907 | -100 | [-174, -6] | 96.4% |
+| lossy | s2b_tl_spo_a0.5_blend05 | 28,830 | -176 | [-887, +219] | 96.2% |
+| lossy | s2b_tl_spo_a0.5_bias025_online | 28,746 | -261 | [-1,209, +246] | 95.9% |
+| lossy | combo_best_single_lossy | 28,735 | -272 | [-1,187, +211] | 95.9% |
+| lossy | s1_teammate_ref_blend05 | 28,726 | -281 | [-1,167, +178] | 95.8% |
+| lossy | s1_teammate_ref_bias025_online | 28,703 | -303 | [-1,216, +168] | 95.8% |
+| lossy | combo_eq4_lossy | 28,703 | -303 | [-1,204, +179] | 95.8% |
+| lossy | s2b_tl_spo_a0.5 | 28,701 | -305 | [-1,233, +201] | 95.8% |
+| lossy | s1_tf_03_blend05 | 28,674 | -333 | [-1,204, +121] | 95.7% |
+| lossy | s1_tf_03_bias025_online | 28,660 | -346 | [-1,255, +107] | 95.6% |
+| lossy | s1_teammate_ref | 28,636 | -370 | [-1,263, +128] | 95.5% |
+| lossy | s1_tf_03 | 28,612 | -395 | [-1,279, +97] | 95.5% |
+| lossy | s5_h2_mse_tf_tl | 28,600 | -407 | [-1,317, +66] | 95.4% |
+| lossy | s5_h2_mse_tf_tl_blend05 | 28,540 | -467 | [-1,392, +142] | 95.2% |
+| lossy | s5_h2_mse_tf_tl_bias025_online | 28,538 | -468 | [-1,406, +133] | 95.2% |
+| lossy | s4_diff_resid_mean7_h2_cvar | 28,453 | -554 | [-1,275, -138] | 94.9% |
+| lossy | s4_diff_resid_mean7_h2_median | 28,453 | -554 | [-1,216, -139] | 94.9% |
+| lossy | s3_pol_lossy_mlp256_h1_w7 | 28,324 | -683 | [-1,530, -186] | 94.5% |
+| lossy | 完美預知 oracle | 29,971 | – | – | 100% |
+
+圖：fig4_holdout_{lossless,lossy}.png、fig5_cumulative_{lossless,lossy}.png。
+
+### 一句話總結
+- 在這份資料上，**從 mean7（95% oracle）到 oracle 的 4.5k／4.7k 美元空間，所有學習型方法只拿到不到 1/4，而且 hold-out 84 天分不出 1% 以內的差距**。預測後最適化（S1）在 dev 上已飽和在 oracle 的 96%；決策導向訓練（S2b）是唯一 dev 與 hold-out 方向一致、CI 不含 0 的正向效應（+1.3%／+0.3%）；直接策略（S3）與擴散情境（S4）在 hold-out 顯著更差；多日規劃（S5）沒有空間；線上調整（O2）、mean7 混合（O3）與量化式組合（Exp22）都在雜訊內。
+- 最終提交依事先寫死的規則選 dev 最佳的組合（tl_spo 為主的預測混合／日型錨點混合），hold-out 相對 tf_03 +37／+123、相對 mean7 −401／−272，三個比較的 CI 都含 0 → **對課程評分最實際的解讀：提交的方法與一個好的 PTO 基準等價，優勢（若有）在 1% 量級，年度間飄移可能大於這個量級**。
 
 ## 根據文獻／GitHub 還可以再優化的方向
 

@@ -1,0 +1,19 @@
+{
+ "name": "pol_lossy_mlp256_h1_w5_nonoise",
+ "kind": "policy",
+ "model": "mlp",
+ "hidden": 256,
+ "layers": 2,
+ "hist_days": 1,
+ "battery": "lossy",
+ "batteries": [
+  "lossy"
+ ],
+ "window": 5,
+ "epochs": 150,
+ "batch": 64,
+ "lr": 0.001,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "input_noise": 0.0
+}

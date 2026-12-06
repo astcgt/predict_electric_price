@@ -59,3 +59,13 @@
 - 不能把 Q4 的反事實收益（s0=0、短視、重建日只有 7−j 天歷史）當實際收益；重建日的「mean7」是 7−j 欄的平均。
 - 與預先註冊的偏差要照實記：(i) 門檻用充放分離的 LP/MILP 實作（精確），不是註冊的格點 DP；(ii) G0（預測器與狀態無關）與 G3b（門檻降 throughput）兩個實作檢查在註冊 commit 之後加入，兩者都不涉及挑選；(iii) 變體的 counts 診斷因批次 MAE 計算會重複一次，audit_stats 已除以 2；(iv) 85 的 hold-out 身分對照在註冊後加入。
 - 不能在 hold-out 之後再改任何權重、門檻、成員。
+
+## 附錄 A（2026-12-07 04:46 追加）：hold-out 結果與最終判定
+
+預先註冊寫「判準以 hold-out 的 CI 為準；dev 只決定入選」。hold-out 84 天（3 個 28 天區塊）、成員為在全部 dev 282 天重訓的 3 種子 ensemble、組合以 dev 選定的固定包裝重建（scripts/85_holdout_combo.py，身分對照全過）：
+  - lossless／combo_best_single_lossless/ens：hold-out 31,274（oracle 的 95.8%；dev 90299）；相對最強成分 s2b_tl_spo_a0/ens −373（95% CI [-1114, 2]）→ 無差異；相對 tf_03 +37（CI [-3, 57]）；相對 mean7 −401（CI [-1450, 132]）（本身即 D）
+  - lossless／combo_eq4_lossless/ens：hold-out 31,272（oracle 的 95.8%；dev 90173）；相對最強成分 mean7 −403（95% CI [-1415, 105]）→ 無差異；相對 tf_03 +35（CI [-109, 174]）；相對 mean7 −403（CI [-1433, 104]）；相對 D −2（CI [-127, 148]）
+  - lossy／combo_best_single_lossy/ens：hold-out 28,735（oracle 的 95.9%；dev 80937）；相對最強成分 s1_tf_03/ens +123（95% CI [-7, 261]）→ 無差異；相對 tf_03 +123（CI [-18, 258]）；相對 mean7 −272（CI [-1187, 211]）（本身即 D）
+  - lossy／combo_eq4_lossy/ens：hold-out 28,703（oracle 的 95.8%；dev 80808）；相對最強成分 mean7 −303（95% CI [-1209, 177]）→ 無差異；相對 tf_03 +92（CI [-28, 234]）；相對 mean7 −303（CI [-1204, 179]）；相對 D −32（CI [-131, 119]）
+- 000 附錄 C 的最終挑選：lossless D = combo_best_single_lossless/ens → 提交 combo_best_single_lossless/ens（step 5: D stands (no candidate significantly better; direction vs tf_03 ok)）；lossy D = combo_best_single_lossy/ens → 提交 combo_best_single_lossy/ens（step 5: D stands (no candidate significantly better; direction vs tf_03 ok)）。
+- **hold-out 判定（組合 vs 自己最強的單一成分）：無差異**。數字來源：results/holdout_summary.json、results/84_quant_combo/holdout_combos.json。

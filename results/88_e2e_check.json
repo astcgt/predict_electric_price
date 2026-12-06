@@ -1,0 +1,53 @@
+{
+ "blocks": {
+  "0": {
+   "lossless": {
+    "packaged": 12346.83,
+    "holdout_85": 12346.83,
+    "diff": 0.0,
+    "max_day_s": 0.127,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 11944.07,
+    "holdout_85": 11944.07,
+    "diff": 0.0,
+    "max_day_s": 0.022,
+    "match": true
+   }
+  },
+  "1": {
+   "lossless": {
+    "packaged": 11717.8,
+    "holdout_85": 11717.8,
+    "diff": 0.0,
+    "max_day_s": 0.124,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 10510.98,
+    "holdout_85": 10510.98,
+    "diff": 0.0,
+    "max_day_s": 0.015,
+    "match": true
+   }
+  },
+  "2": {
+   "lossless": {
+    "packaged": 7209.06,
+    "holdout_85": 7209.06,
+    "diff": 0.0,
+    "max_day_s": 0.128,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 6279.71,
+    "holdout_85": 6279.71,
+    "diff": 0.0,
+    "max_day_s": 0.018,
+    "match": true
+   }
+  }
+ },
+ "ok": true
+}

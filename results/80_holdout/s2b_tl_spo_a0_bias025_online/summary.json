@@ -1,0 +1,52 @@
+{
+ "exp": "80_holdout",
+ "name": "s2b_tl_spo_a0_bias025_online",
+ "hash": "bias",
+ "cfg": {
+  "name": "s2b_tl_spo_a0_bias025_online",
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:spo",
+  "dfl_alpha": 0.0,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0,
+  "src": "21_s2b/tl_spo_a0",
+  "role": "winner",
+  "online_bias_shrink": 0.25,
+  "wraps": "s2b_tl_spo_a0"
+ },
+ "folds": {
+  "holdout_0/ens": {
+   "mae": 7.858450208400409,
+   "lossless": 12345.85865904896,
+   "lossy": 11951.303256047993
+  },
+  "holdout_1/ens": {
+   "mae": 16.1181956031864,
+   "lossless": 12140.144351970759,
+   "lossy": 10908.699453363151
+  },
+  "holdout_2/ens": {
+   "mae": 9.490709911545892,
+   "lossless": 7288.448610028619,
+   "lossy": 6272.576695822626
+  }
+ },
+ "totals": {
+  "lossless": {
+   "ens": 31774.451621048338
+  },
+  "lossy": {
+   "ens": 29132.57940523377
+  }
+ }
+}

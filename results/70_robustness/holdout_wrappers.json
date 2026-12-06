@@ -1,0 +1,36 @@
+{
+ "lossless": {
+  "tf03": 31237,
+  "bias": 31196,
+  "blend": 31256,
+  "bias_vs_tf03": -41,
+  "bias_ci": [
+   -193,
+   60
+  ],
+  "blend_vs_tf03": 19,
+  "blend_ci": [
+   -151,
+   200
+  ],
+  "bias_ci_contains_0": true,
+  "blend_ci_contains_0": true
+ },
+ "lossy": {
+  "tf03": 28612,
+  "bias": 28660,
+  "blend": 28674,
+  "bias_vs_tf03": 49,
+  "bias_ci": [
+   -80,
+   162
+  ],
+  "blend_vs_tf03": 62,
+  "blend_ci": [
+   -96,
+   238
+  ],
+  "bias_ci_contains_0": true,
+  "blend_ci_contains_0": true
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "name": "softdp_mlp_h1_tau5",
+ "target_mode": "resid_mean7",
+ "zero_init": true,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "batch": 32,
+ "model": "mlp",
+ "hidden": 256,
+ "layers": 2,
+ "hist_days": 1,
+ "loss": "dfl:softdp",
+ "dfl_tau": 5.0,
+ "lr": 0.0001,
+ "epochs": 200
+}

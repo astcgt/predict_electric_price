@@ -1,0 +1,20 @@
+{
+ "name": "diff_mean_h1_mean",
+ "kind": "diffusion",
+ "hist_days": 1,
+ "hidden": 256,
+ "cond_dim": 128,
+ "layers": 3,
+ "dropout": 0.1,
+ "T": 200,
+ "sample_steps": 50,
+ "K": 64,
+ "epochs": 1500,
+ "lr": 0.001,
+ "wd": 0.0001,
+ "batch": 64,
+ "target_mode": "mean",
+ "rule": "mean",
+ "alpha": 0.2,
+ "beta": 0.5
+}

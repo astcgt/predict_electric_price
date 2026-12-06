@@ -1,0 +1,19 @@
+{
+ "name": "h2_mse_tf",
+ "target_mode": "resid_mean7",
+ "zero_init": true,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "batch": 32,
+ "horizon": 2,
+ "horizon_used": 2,
+ "model": "transformer",
+ "d_model": 64,
+ "nhead": 4,
+ "layers": 2,
+ "head": "decoder",
+ "hist_days": 1,
+ "loss": "mse",
+ "lr": 0.0003,
+ "epochs": 200
+}

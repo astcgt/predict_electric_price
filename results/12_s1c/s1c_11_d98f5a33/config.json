@@ -1,0 +1,16 @@
+{
+ "name": "s1c_11",
+ "model": "transformer",
+ "nhead": 4,
+ "head": "today_linear",
+ "lr": 0.0003,
+ "wd": 0.01,
+ "batch": 32,
+ "dec_layers": 1,
+ "hist_days": 1,
+ "d_model": 64,
+ "layers": 3,
+ "dropout": 0.1,
+ "loss": "huber1",
+ "epochs": 150
+}

@@ -1,0 +1,54 @@
+{
+ "exp": "80_holdout",
+ "name": "combo_best_single_lossy",
+ "hash": "combo",
+ "folds": {
+  "holdout_0/ens": {
+   "mae": 6.000766274146702,
+   "lossy": 11944.070805370833
+  },
+  "holdout_1/ens": {
+   "mae": 9.42737324756956,
+   "lossy": 10510.977820607286
+  },
+  "holdout_2/ens": {
+   "mae": 4.976793326791567,
+   "lossy": 6279.712055651429
+  }
+ },
+ "cfg": {
+  "kind": "combo",
+  "name": "combo_best_single_lossy",
+  "role": "best_single",
+  "battery": "lossy",
+  "dev_name": "q6:blend_daytype_tf03",
+  "dev_total": 80937.2395660087,
+  "spec": {
+   "type": "weighted",
+   "parts": [
+    {
+     "type": "anchor",
+     "kind": "daytype"
+    },
+    {
+     "type": "member",
+     "name": "tf03"
+    }
+   ],
+   "weights": [
+    0.5,
+    0.5
+   ]
+  },
+  "seeds": [
+   0,
+   1,
+   2
+  ]
+ },
+ "totals": {
+  "lossy": {
+   "ens": 28734.760681629545
+  }
+ }
+}

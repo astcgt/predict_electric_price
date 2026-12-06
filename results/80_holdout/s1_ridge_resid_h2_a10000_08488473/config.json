@@ -1,0 +1,9 @@
+{
+ "name": "s1_ridge_resid_h2_a10000",
+ "model": "ridge",
+ "hist_days": 2,
+ "alpha": 10000.0,
+ "target_mode": "resid_mean7",
+ "src": "10_s1/ridge_resid_h2_a10000",
+ "role": "winner"
+}

@@ -1,0 +1,41 @@
+{
+ "lossless": {
+  "pick": "combo_best_single_lossless/ens",
+  "reason": "step 5: D stands (no candidate significantly better; direction vs tf_03 ok)",
+  "D": "combo_best_single_lossless/ens",
+  "members": {
+   "tf03": [
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
+   ],
+   "tlspo": [
+    "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed0.pt.final",
+    "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed1.pt.final",
+    "results/90_full/tl_spo_a0_d396d84d/ckpt/full_seed2.pt.final"
+   ]
+  }
+ },
+ "lossy": {
+  "pick": "combo_best_single_lossy/ens",
+  "reason": "step 5: D stands (no candidate significantly better; direction vs tf_03 ok)",
+  "D": "combo_best_single_lossy/ens",
+  "members": {
+   "tf03": [
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed0.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed1.pt.final",
+    "results/90_full/tf_03_db5d9683/ckpt/full_seed2.pt.final"
+   ]
+  }
+ },
+ "command": [
+  "/opt/tljh/user/bin/python3",
+  "/raid/jupyter-alz.ee09/predict_electric_price/scripts/build_submission.py",
+  "--out",
+  "submission",
+  "--zip",
+  "submission_ready.zip",
+  "--combo-json",
+  "/raid/jupyter-alz.ee09/predict_electric_price/results/final_combo.json"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "name": "h1_mse_mlp_ctrl",
+ "target_mode": "resid_mean7",
+ "zero_init": true,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "batch": 32,
+ "horizon": 1,
+ "horizon_used": 1,
+ "model": "mlp",
+ "hidden": 256,
+ "layers": 2,
+ "hist_days": 1,
+ "loss": "mse",
+ "lr": 0.0003,
+ "epochs": 200
+}

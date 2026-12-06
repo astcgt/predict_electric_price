@@ -1,0 +1,116 @@
+{
+ "lossless": {
+  "combo_best_single_lossless/ens": {
+   "total": 31274,
+   "pct_oracle": 95.8,
+   "dev_total": 90299.39352878834,
+   "vs_mean7": -401,
+   "ci_mean7": [
+    -1450,
+    132
+   ],
+   "vs_tf03": 37,
+   "ci_tf03": [
+    -3,
+    57
+   ],
+   "best_component": "s2b_tl_spo_a0/ens",
+   "vs_component": -373,
+   "ci_component": [
+    -1114,
+    2
+   ],
+   "verdict_vs_component": "無差異"
+  },
+  "combo_eq4_lossless/ens": {
+   "total": 31272,
+   "pct_oracle": 95.8,
+   "dev_total": 90172.60803652553,
+   "vs_mean7": -403,
+   "ci_mean7": [
+    -1433,
+    104
+   ],
+   "vs_tf03": 35,
+   "ci_tf03": [
+    -109,
+    174
+   ],
+   "best_component": "mean7",
+   "vs_component": -403,
+   "ci_component": [
+    -1415,
+    105
+   ],
+   "vs_D": -2,
+   "ci_D": [
+    -127,
+    148
+   ],
+   "verdict_vs_component": "無差異"
+  },
+  "pick": {
+   "D": "combo_best_single_lossless/ens",
+   "D_dev_total": 90299.39352878834,
+   "final": "combo_best_single_lossless/ens",
+   "reason": "step 5: D stands (no candidate significantly better; direction vs tf_03 ok)"
+  }
+ },
+ "lossy": {
+  "combo_best_single_lossy/ens": {
+   "total": 28735,
+   "pct_oracle": 95.9,
+   "dev_total": 80937.2395660087,
+   "vs_mean7": -272,
+   "ci_mean7": [
+    -1187,
+    211
+   ],
+   "vs_tf03": 123,
+   "ci_tf03": [
+    -18,
+    258
+   ],
+   "best_component": "s1_tf_03/ens",
+   "vs_component": 123,
+   "ci_component": [
+    -7,
+    261
+   ],
+   "verdict_vs_component": "無差異"
+  },
+  "combo_eq4_lossy/ens": {
+   "total": 28703,
+   "pct_oracle": 95.8,
+   "dev_total": 80808.30362759494,
+   "vs_mean7": -303,
+   "ci_mean7": [
+    -1204,
+    179
+   ],
+   "vs_tf03": 92,
+   "ci_tf03": [
+    -28,
+    234
+   ],
+   "best_component": "mean7",
+   "vs_component": -303,
+   "ci_component": [
+    -1209,
+    177
+   ],
+   "vs_D": -32,
+   "ci_D": [
+    -131,
+    119
+   ],
+   "verdict_vs_component": "無差異"
+  },
+  "pick": {
+   "D": "combo_best_single_lossy/ens",
+   "D_dev_total": 80937.2395660087,
+   "final": "combo_best_single_lossy/ens",
+   "reason": "step 5: D stands (no candidate significantly better; direction vs tf_03 ok)"
+  }
+ }
+}

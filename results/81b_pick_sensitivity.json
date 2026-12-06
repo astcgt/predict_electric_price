@@ -1,0 +1,24 @@
+{
+ "seeds": 500,
+ "B": 2000,
+ "L": 7,
+ "note": "official pick = 81 (seed 0); this is a sensitivity check only",
+ "lossless": {
+  "D": "combo_best_single_lossless/ens",
+  "official_final": "combo_best_single_lossless/ens",
+  "frac_seeds_any_candidate_beats_D": 0.0,
+  "pick_distribution": {
+   "combo_best_single_lossless/ens": 1.0
+  },
+  "candidates_ever_significant": {}
+ },
+ "lossy": {
+  "D": "combo_best_single_lossy/ens",
+  "official_final": "combo_best_single_lossy/ens",
+  "frac_seeds_any_candidate_beats_D": 0.0,
+  "pick_distribution": {
+   "combo_best_single_lossy/ens": 1.0
+  },
+  "candidates_ever_significant": {}
+ }
+}

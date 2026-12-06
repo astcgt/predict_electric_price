@@ -65,6 +65,14 @@ def combo_components(cfg, b):
                 names.add({"tf03": "s1_tf_03", "tlspo": "s2b_tl_spo_a0" if b == "lossless" else "s2b_tl_spo_a0.5", "h2": "s5_h2_mse_tf_tl"}.get(x["name"], x["name"]))
             if x.get("type") == "anchor" and x.get("kind") == "mean7":
                 names.add("mean7")
+            if x.get("type") == "weighted" and "weights" in x:
+                for part, w in zip(x["parts"], x["weights"]):      # zero-weight parts are not components
+                    if abs(w) > 0:
+                        walk(part)
+                for k, v in x.items():
+                    if k != "parts":
+                        walk(v)
+                return
             for v in x.values():
                 walk(v)
         elif isinstance(x, list):

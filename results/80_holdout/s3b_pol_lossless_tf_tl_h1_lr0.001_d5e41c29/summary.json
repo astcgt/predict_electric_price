@@ -1,0 +1,99 @@
+{
+ "exp": "80_holdout",
+ "name": "s3b_pol_lossless_tf_tl_h1_lr0.001",
+ "hash": "d5e41c29",
+ "cfg": {
+  "name": "s3b_pol_lossless_tf_tl_h1_lr0.001",
+  "kind": "policy",
+  "model": "transformer",
+  "d_model": 128,
+  "nhead": 4,
+  "layers": 3,
+  "head": "today_linear",
+  "hist_days": 1,
+  "battery": "lossless",
+  "batteries": [
+   "lossless"
+  ],
+  "window": 5,
+  "epochs": 150,
+  "batch": 64,
+  "lr": 0.001,
+  "wd": 0.01,
+  "dropout": 0.1,
+  "input_noise": 0.05,
+  "src": "31_s3b/pol_lossless_tf_tl_h1_lr0.001",
+  "role": "winner"
+ },
+ "folds": {
+  "holdout_0/0": {
+   "mae": NaN,
+   "lossless": 12332.364995989874,
+   "train_time_s": 99.47512936592102
+  },
+  "holdout_0/1": {
+   "mae": NaN,
+   "lossless": 12317.986596579163,
+   "train_time_s": 94.71503186225891
+  },
+  "holdout_0/2": {
+   "mae": NaN,
+   "lossless": 12286.848803532104,
+   "train_time_s": 95.09660744667053
+  },
+  "holdout_0/ens": {
+   "mae": NaN,
+   "lossless": 12303.079823397977
+  },
+  "holdout_1/0": {
+   "mae": NaN,
+   "lossless": 11673.753160805878,
+   "train_time_s": 94.94854164123535
+  },
+  "holdout_1/1": {
+   "mae": NaN,
+   "lossless": 12028.164758778428,
+   "train_time_s": 96.02651047706604
+  },
+  "holdout_1/2": {
+   "mae": NaN,
+   "lossless": 12037.954519687157,
+   "train_time_s": 97.75329065322876
+  },
+  "holdout_1/ens": {
+   "mae": NaN,
+   "lossless": 11801.905500454883
+  },
+  "holdout_2/0": {
+   "mae": NaN,
+   "lossless": 7316.127347564295,
+   "train_time_s": 97.69727611541748
+  },
+  "holdout_2/1": {
+   "mae": NaN,
+   "lossless": 7329.812368680524,
+   "train_time_s": 96.45907664299011
+  },
+  "holdout_2/2": {
+   "mae": NaN,
+   "lossless": 7280.977285191924,
+   "train_time_s": 94.76771831512451
+  },
+  "holdout_2/ens": {
+   "mae": NaN,
+   "lossless": 7316.966306110492
+  }
+ },
+ "totals": {
+  "lossless": {
+   "seed_mean": 31534.66327893645,
+   "seed_sd": 152.91043270875693,
+   "ens": 31421.95162996335
+  },
+  "mae": {
+   "seed_mean": NaN,
+   "seed_sd": NaN,
+   "ens": NaN
+  }
+ }
+}
