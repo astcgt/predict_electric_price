@@ -71,3 +71,8 @@ Chenreddy & Delage 2024、Yeh et al. 2025（robust／conformal DFL）：待定�
 - results/100_terminal/（T，含 t0_control.json）、results/100_robust/（R1 包裝層、R2 設定 results/100_robust/configs）、results/100_retrain/（D1、D2）、results/100_prep/（P）、results/100_head/（H）；
 - 計分 results/100_rounds.json（scripts/90_nested_score.py 加 ROUNDS P3R1／P3R2，現任改為 090 提交組合）；前向鏈折 results/100_forward/；
 - 稽核 results/100_TERMINAL_ROBUST_RETRAIN_CONCLUSION_AUDIT.md；報告 report/REPORT.md 第三階段（Exp31–）。
+
+## 修訂 1（2026-12-07 11:3x，D2 開跑之前）
+- **D2 重訓週期加入 1 天**（原本只有 7 天）：使用者原話是「每日完整重訓」，而成員單折訓練只要 10–13 秒，每日重訓 3 成員 × 10 折 × 2 種子 × 27 次 ≈ 1,600 次訓練可在預算內。D2 回報 period ∈ {7, 1} 與不重訓控制；判準不變。
+- **D2 的不重訓控制**：直接用成員已存的 dev 折預測走同一套混合＋排程程式（不在 GPU 上重訓第 0 個模型，避免 GPU 非決定性把 ≤ $0.01 的對照弄花）；period 7／1 的第 0 段（區塊前 7／1 天）也用已存預測，之後各段用重訓模型。
+- **T／R1 的 lossy 排程器改用精確 MILP**（加入凹分段線性終端價值／分開的買賣價），因為 GridDP(0.0125) 對有損電池只是近似，T0／R0 控制差現任表約 $5／折，不符 G0。lossless 維持 GridDP（對無損問題精確，控制差 0）。T2／T3 的價值函數在 5 個節點取樣並凹化（PAVA）後使用，T 全部變體共用同一種 5 節點表示。這是在看到 T／R1 第一次（有缺陷的控制）輸出之後做的修正；第一次輸出已刪除、不採用。

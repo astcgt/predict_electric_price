@@ -18,7 +18,7 @@ import numpy as np
 import torch
 
 from .battery import P_MAX, S_MAX, eta_of, project, validate
-from .features import obs_to_inputs, stack_inputs
+from .features import obs_to_inputs, stack_inputs, target_to_price
 from .models import build_model
 from .solvers import GridDP, solve_exact
 from .train import to_torch
@@ -86,12 +86,13 @@ def _forecast(members, o, kind="forecast"):
     """Mean over members of the day-0 (and day-1 if available) price forecast, in $ (H,24)."""
     preds = []
     for model, norm, cfg in members:
-        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"))])   # 090 E1: per-hour baseline channels
+        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip"))])   # 090 E1 channels; 100 P5 clip
         out = model(to_torch(X, "cpu")).numpy()[0, :, :, 0]            # (H,24)
-        if cfg.get("target_mode", "mean") == "resid_mean7":
+        tm = cfg.get("target_mode", "mean")
+        if tm == "resid_mean7":
             out = out * norm["price_std"] + X["base"][0][None]
         else:
-            out = out * norm["price_std"] + norm["price_mean"]
+            out = target_to_price(out, norm, norm["price_mean"], tm)      # 100-P1 asinh inverse when needed
         preds.append(out[:1] if out.shape[0] == 1 else out)
     H = min(p.shape[0] for p in preds)
     return np.mean([p[:H] for p in preds], 0)

@@ -1,0 +1,19 @@
+[
+ {
+  "model": "transformer",
+  "hist_days": 2,
+  "d_model": 128,
+  "nhead": 4,
+  "layers": 3,
+  "head": "today_linear",
+  "dec_layers": 1,
+  "dropout": 0.1,
+  "loss": "mse+shape",
+  "wd": 0.01,
+  "lr": 0.0003,
+  "epochs": 100,
+  "batch": 32,
+  "name": "tf_03__h1_shape_l0.3",
+  "level_lambda": 0.3
+ }
+]

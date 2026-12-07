@@ -1,54 +1,6 @@
 {
- "ok": true,
+ "ok": false,
  "checks": [
-  {
-   "config": "tf_03",
-   "fold": 0,
-   "seed": 0,
-   "pred_max_abs_diff_vs_stored_gpu": 0.007778167724609375,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tf_03",
-   "fold": 0,
-   "seed": 1,
-   "pred_max_abs_diff_vs_stored_gpu": 0.011749267578125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tf_03",
-   "fold": 5,
-   "seed": 0,
-   "pred_max_abs_diff_vs_stored_gpu": 0.026153564453125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tf_03",
-   "fold": 5,
-   "seed": 1,
-   "pred_max_abs_diff_vs_stored_gpu": 0.028839111328125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
   {
    "config": "tf_03",
    "fold": 9,
@@ -58,8 +10,8 @@
     "lossless": 0.0,
     "lossy": 0.0
    },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
+   "pred_max_abs_diff_vs_ref_code": 7.62939453125e-06,
+   "pass": false
   },
   {
    "config": "tf_03",
@@ -70,56 +22,8 @@
     "lossless": 0.0,
     "lossy": 0.0
    },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tl_spo_a0",
-   "fold": 0,
-   "seed": 0,
-   "pred_max_abs_diff_vs_stored_gpu": 0.0175323486328125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tl_spo_a0",
-   "fold": 0,
-   "seed": 1,
-   "pred_max_abs_diff_vs_stored_gpu": 0.006122589111328125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tl_spo_a0",
-   "fold": 5,
-   "seed": 0,
-   "pred_max_abs_diff_vs_stored_gpu": 0.0157470703125,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
-  },
-  {
-   "config": "tl_spo_a0",
-   "fold": 5,
-   "seed": 1,
-   "pred_max_abs_diff_vs_stored_gpu": 0.009185791015625,
-   "rev_diff": {
-    "lossless": 0.0,
-    "lossy": 0.0
-   },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
+   "pred_max_abs_diff_vs_ref_code": 5.7220458984375e-06,
+   "pass": false
   },
   {
    "config": "tl_spo_a0",
@@ -130,8 +34,8 @@
     "lossless": 0.0,
     "lossy": 0.0
    },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
+   "pred_max_abs_diff_vs_ref_code": 7.62939453125e-06,
+   "pass": false
   },
   {
    "config": "tl_spo_a0",
@@ -142,10 +46,28 @@
     "lossless": 0.0,
     "lossy": 0.0
    },
-   "pred_max_abs_diff_vs_ref_code": 0.0,
-   "pass": true
+   "pred_max_abs_diff_vs_ref_code": 7.62939453125e-06,
+   "pass": false
   }
  ],
- "time": "2026-12-07 07:43:26",
- "ref": "/tmp/claude-1024/s/145127377424/scratchpad/ref_preds_all.npz"
+ "time": "2026-12-07 10:29:03",
+ "ref": "/tmp/claude-1024/s/145127377424/scratchpad/ref_preds_all.npz",
+ "phase3_recheck_2026-12-07": {
+  "code_state": "bess/ patched for 100 (GridDP terminal/asymmetric prices, features robust/asinh/winsor/hist_clip, models out_affine/peak_head, train price_aug/recency/mse+shape/peak_lambda, dfl sample weights, deploy hist_clip); all options off by default",
+  "folds_checked": [
+   0,
+   5,
+   9
+  ],
+  "members": [
+   "tf_03",
+   "tl_spo_a0"
+  ],
+  "seeds": [
+   0,
+   1
+  ],
+  "result": "folds 0 and 5: pred diff vs reference-code predictions 0.0 for all 4 runs. Fold 9 with default BLAS threads: 5.7e-6/7.6e-6 (> 1e-6 tolerance) with revenue diff exactly 0.0; rerun with OMP_NUM_THREADS=1: 0.0 for all 4 runs, G0 PASS. The difference is thread-order rounding in BLAS, not a code effect; the stored-GPU diffs (3e-3..9e-3) are unchanged.",
+  "verdict": "G0 PASS (single-thread reproduction exact; revenue identical under both thread settings)"
+ }
 }

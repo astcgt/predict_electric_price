@@ -10,7 +10,7 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 
-from .features import build_dataset, fit_norm, obs_to_inputs, stack_inputs
+from .features import build_dataset, fit_norm, obs_to_inputs, stack_inputs, target_to_price
 from .models import build_model
 
 INPUT_KEYS = ("today", "hist", "cal", "cal_idx", "extra", "soc", "days_remaining", "base")
@@ -47,6 +47,12 @@ def point_loss(pred, y, mask, cfg):
     elif loss_name.startswith("huber"):
         delta = float(loss_name[5:] or 1.0)
         l = F.huber_loss(pred[..., 0], y, reduction="none", delta=delta)
+    elif loss_name == "mse+shape":
+        # 100-H1: shape (zero-mean within the day) and level (daily mean) fitted separately; level weight cfg['level_lambda']
+        pz, tz = pred[..., 0], y
+        ls = ((pz - pz.mean(-1, keepdim=True)) - (tz - tz.mean(-1, keepdim=True))) ** 2
+        ll = (pz.mean(-1) - tz.mean(-1)) ** 2                                              # (B,H)
+        return (ls * w).sum() / w.expand_as(ls).sum().clamp(min=1.0) + float(cfg.get("level_lambda", 0.1)) * (ll * mask).sum() / mask.sum().clamp(min=1.0)
     elif loss_name == "mse+rank":
         # 090-G1: MSE + lambda * pairwise hour-ranking hinge weighted by the true price gap (learning-to-rank the hours)
         l = (pred[..., 0] - y) ** 2
@@ -83,13 +89,24 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     """
     set_seed(seed)
     device = torch.device(device if torch.cuda.is_available() or device == "cpu" else "cpu")
-    norm = fit_norm(market, train_days)
+    norm = fit_norm(market, train_days, robust=cfg.get("norm") == "robust", winsor=cfg.get("winsor"))
     H = cfg.get("horizon", 1)
     X = build_dataset(market, train_days, cfg["hist_days"], norm, horizon=H, target_mode=cfg.get("target_mode", "mean"),
-                      today_channels=cfg.get("today_channels"))
+                      today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip"), winsor=bool(cfg.get("winsor")))
     xt = to_torch(X, device)
     yt = torch.as_tensor(X["y"], device=device)
     mt = torch.as_tensor(X["mask"], device=device)
+    # 100-P3 recency weighting of training days: w = 0.5 ** ((latest - d) / half_life), mean-normalised; stored in X["sw"]
+    hl = cfg.get("recency_half_life")
+    td = np.asarray(train_days, dtype=float)
+    sw = (0.5 ** ((td.max() - td) / float(hl))) if hl else np.ones(len(td))
+    X["sw"] = (sw / sw.mean()).astype(np.float32)
+    swt = torch.as_tensor(X["sw"], device=device)
+    aug = cfg.get("price_aug")                 # 100-R2: {"a": [lo, hi], "c": [lo, hi]} random affine price-level augmentation per batch
+    if aug:
+        assert cfg.get("target_mode", "mean") in ("mean", "resid_mean7") and not cfg.get("revin"), "price_aug: normalised-unit affine map assumes mean/std targets"
+        rk = torch.as_tensor([0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])], device=device)
+        ag = torch.Generator(device="cpu"); ag.manual_seed(seed * 7919 + 5)
     n_out = len(cfg["quantiles"]) if cfg.get("quantiles") else cfg.get("n_out", 1)
     cfg = {**cfg, "n_out": n_out}
     model = build_model(cfg, include_state=cfg.get("include_state", False)).to(device)
@@ -123,11 +140,16 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
             if cfg.get("input_noise", 0) > 0:
                 xb = {k: (v + cfg["input_noise"] * torch.randn_like(v) if k in ("today", "hist") else v)
                       for k, v in xb.items()}
+            if aug:
+                xb, yb = augment_prices(xb, yb, norm, rk, aug, ag, device)
             opt.zero_grad(set_to_none=True)
+            mbw = mb * swt[idx][:, None]                                                   # sample weights ride on the mask
             if loss_fn is None:
-                loss = point_loss(model(xb), yb, mb, cfg)
+                loss = point_loss(model(xb), yb, mbw, cfg)
             else:
-                loss = loss_fn(model, xb, yb, mb, idx, cfg, X)
+                loss = loss_fn(model, xb, yb, mbw, idx, cfg, X)
+            if cfg.get("peak_lambda") and getattr(model, "peak_logits", None) is not None:
+                loss = loss + float(cfg["peak_lambda"]) * peak_aux_loss(model.peak_logits, yb)
             aux = model.moe_aux_loss() if hasattr(model, "moe_aux_loss") else None       # None for dense FFN models
             if aux is not None:
                 loss = loss + float(cfg.get("moe_aux", 0.01)) * aux
@@ -148,15 +170,37 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     return model, norm, {"train_loss": hist, "train_time_s": time.time() - t0, "epochs_run": epochs - start_epoch}
 
 
+def augment_prices(xb, yb, norm, rk, aug, gen, device):
+    """100-R2 robust training: one random affine price map p -> a*p + c per batch, applied consistently to the normalised
+    price history (hist[...,2]), the price-like today channels (rk 1 = shift+scale, 2 = scale only), the mean7 base and the target."""
+    a = float(torch.empty(1).uniform_(aug["a"][0], aug["a"][1], generator=gen)); c = float(torch.empty(1).uniform_(aug["c"][0], aug["c"][1], generator=gen))
+    mu, sd = norm["price_mean"], norm["price_std"]
+    shift = (a * mu + c - mu) / sd                       # z -> a*z + shift  for shift+scale quantities
+    hist = xb["hist"].clone(); hist[..., 2] = a * hist[..., 2] + shift
+    today = xb["today"]
+    if today.shape[-1] > 1:
+        today = torch.where(rk == 1, a * today + shift, torch.where(rk == 2, a * today, today))
+    out = {**xb, "hist": hist, "today": today, "base": a * xb["base"] + c}
+    return out, a * yb + shift
+
+
+def peak_aux_loss(logits, y):
+    """100-H4: BCE on 'hour is among today's top-2' / 'bottom-2' from the day-0 target; logits (B,24,2), y (B,H,24)."""
+    t = y[:, 0]
+    top = (t >= t.topk(2, dim=1).values[:, -1:]).float(); bot = (t <= (-t).topk(2, dim=1).values[:, -1:].neg()).float()
+    return F.binary_cross_entropy_with_logits(logits, torch.stack([top, bot], -1))
+
+
 @torch.no_grad()
 def predict_obs(model, norm, cfg, obs_list, device=None):
     """Return de-normalised predictions (B,H,24,n_out) for a list of observation dicts."""
     device = device or next(model.parameters()).device
-    X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels")) for o in obs_list])
+    X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip")) for o in obs_list])
     out = model(to_torch(X, device)).cpu().numpy()                        # (B,H,24,n_out)
-    if cfg.get("target_mode", "mean") == "resid_mean7":
+    tm = cfg.get("target_mode", "mean")
+    if tm == "resid_mean7":
         return out * norm["price_std"] + X["base"][:, None, :, None]
-    return out * norm["price_std"] + norm["price_mean"]
+    return target_to_price(out, norm, norm["price_mean"], tm)
 
 
 class ForecastEnsemble:

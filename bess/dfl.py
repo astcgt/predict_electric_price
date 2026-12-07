@@ -130,9 +130,12 @@ def make_dfl_loss(cfg, norm, device):
     scale = norm["price_std"] * 5.0            # ~ $ of one 5 MWh trade at one sd of price
     gen = torch.Generator(device=device); gen.manual_seed(int(cfg.get("seed", 0)) + 99)
 
+    assert cfg.get("target_mode", "mean") != "asinh", "DFL losses de-normalise linearly; use MSE backbones for asinh targets"
+
     def loss_fn(model, xb, yb, mb, idx, cfg_, X):
         out = model(xb)                                          # (B,H,24,n_out)
         pred_n = out[:, 0, :, 0]
+        sw = mb[:, 0]                                            # per-sample weight (mask x recency weight; 1 for day-0 by default)
         shift = xb["base"] if cfg_.get("target_mode", "mean") == "resid_mean7" else norm["price_mean"]
         c_hat = pred_n * norm["price_std"] + shift
         c = yb[:, 0] * norm["price_std"] + shift
@@ -160,9 +163,9 @@ def make_dfl_loss(cfg, norm, device):
             d = (c * a_soft).sum(1)                              # realized cost (= -revenue)
         else:
             raise ValueError(kind)
-        dfl = d.mean() / scale
+        dfl = (d * sw).sum() / sw.sum().clamp(min=1e-6) / scale
         if alpha > 0:
-            mse = F.mse_loss(pred_n, yb[:, 0])
+            mse = ((pred_n - yb[:, 0]) ** 2).mean(1).mul(sw).sum() / sw.sum().clamp(min=1e-6)
             return alpha * mse + (1 - alpha) * dfl
         return dfl
     return loss_fn

@@ -205,8 +205,16 @@ class TokenTransformer(nn.Module):
     """
     def __init__(self, hist_days, d_model=64, nhead=4, layers=2, dec_layers=1, dropout=0.1,
                  head="decoder", horizon=1, n_out=1, include_state=False, ff_mult=2, n_today=1, cal_emb=False,
-                 revin=False, patch=1, fourier_hour=False, ff="dense", n_experts=4, top_k=2, revin_kind=None):
+                 revin=False, patch=1, fourier_hour=False, ff="dense", n_experts=4, top_k=2, revin_kind=None,
+                 out_affine=False, peak_head=False):
         super().__init__()
+        # 100-H3 per-hour affine output calibration (a_h, b_h in normalised units); 100-H4 peak/trough auxiliary head
+        self.out_affine, self.peak_head_on = out_affine, peak_head
+        if out_affine:
+            self.out_a = nn.Parameter(torch.ones(24)); self.out_b = nn.Parameter(torch.zeros(24))
+        if peak_head:
+            self.peak = nn.Linear(d_model, 2)
+        self.peak_logits = None
         self.register_buffer("revin_kind", torch.as_tensor(revin_kind if revin_kind is not None else [0] * n_today, dtype=torch.long), persistent=False)
         self.k, self.d, self.head_type = hist_days, d_model, head
         self.horizon, self.n_out, self.include_state = horizon, n_out, include_state
@@ -279,6 +287,9 @@ class TokenTransformer(nn.Module):
             ci = x["cal_idx"]
             tokens = tokens + (self.month_emb(ci[:, 0]) + self.dow_emb(ci[:, 1]) + self.hol_emb(ci[:, 2]))[:, None, :]
         h = self.encoder(tokens)
+        if self.peak_head_on:
+            assert self.T == 24, "peak head needs hour tokens (patch=1)"
+            self.peak_logits = self.peak(h[:, 1:1 + self.T])                                   # (B,24,2): top-2 / bottom-2 hour logits
         if self.head_type == "today_linear":
             out = self.out(h[:, 1:1 + self.T]).reshape(B, 24, self.horizon, self.n_out)      # patch outputs unfold to hours
             out = out.permute(0, 2, 1, 3)
@@ -288,6 +299,8 @@ class TokenTransformer(nn.Module):
             out = self.out(z).view(B, self.horizon, 24, self.n_out)
         else:
             out = self.out(h.flatten(1)).view(B, self.horizon, 24, self.n_out)
+        if self.out_affine:
+            out = out * self.out_a.view(1, 1, 24, 1) + self.out_b.view(1, 1, 24, 1)
         if self.revin:
             out = out * sd.reshape(B, 1, 1, 1) + mu.reshape(B, 1, 1, 1)
         return out
@@ -339,5 +352,6 @@ def _build(cfg, include_state=False):
                                 n_today=1 + len(cfg.get("today_channels") or []), cal_emb=bool(cfg.get("cal_emb", False)),
                                 revin=bool(cfg.get("revin", False)), patch=int(cfg.get("patch", 1)), fourier_hour=bool(cfg.get("fourier_hour", False)),
                                 ff=cfg.get("ff", "dense"), n_experts=int(cfg.get("n_experts", 4)), top_k=int(cfg.get("top_k", 2)),
-                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])])
+                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])],
+                                out_affine=bool(cfg.get("out_affine", False)), peak_head=bool(cfg.get("peak_head", False)))
     raise ValueError(kind)
