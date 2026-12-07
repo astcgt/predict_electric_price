@@ -1,0 +1,20 @@
+{
+ "lossless": {
+  "n_days": 282,
+  "share_hours_at_power_limit": 0.336,
+  "share_hours_idle": 0.664,
+  "share_hours_partial": 0.0,
+  "mean_charge_mwh_per_day": 9.98,
+  "share_days_charge_ge_one_full_cycle": 1.0,
+  "note": "partial hours are mostly the hour that tops up / empties the 5 MWh store; more size is impossible inside P_MAX and S_MAX"
+ },
+ "lossy": {
+  "n_days": 282,
+  "share_hours_at_power_limit": 0.221,
+  "share_hours_idle": 0.638,
+  "share_hours_partial": 0.141,
+  "mean_charge_mwh_per_day": 9.22,
+  "share_days_charge_ge_one_full_cycle": 1.0,
+  "note": "partial hours are mostly the hour that tops up / empties the 5 MWh store; more size is impossible inside P_MAX and S_MAX"
+ }
+}

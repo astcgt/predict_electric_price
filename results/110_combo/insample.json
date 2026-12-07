@@ -1,0 +1,63 @@
+{
+ "caruana": {
+  "lossless": {
+   "insample_total": 90437.5,
+   "insample_gain_vs_incumbent": -26.6,
+   "nested_total": 90158.1,
+   "nested_gain_vs_incumbent": -306.0,
+   "optimism": 279.4,
+   "weights": {
+    "ebest": 0.5,
+    "mean7": 0.125,
+    "sc_iso": 0.125,
+    "110_sc/e1full_mse__sc": 0.125,
+    "100_robust/e5fourier_dfl__r2_aug": 0.125
+   }
+  },
+  "lossy": {
+   "insample_total": 81261.1,
+   "insample_gain_vs_incumbent": 17.0,
+   "nested_total": 81093.8,
+   "nested_gain_vs_incumbent": -150.3,
+   "optimism": 167.3,
+   "weights": {
+    "cbest": 0.125,
+    "ebest": 0.125,
+    "daytype": 0.25,
+    "110_sc/dfl_44__sc": 0.125,
+    "110_sc/e1full_mse__sc": 0.125,
+    "100_robust/dfl_44__r2_aug": 0.25
+   }
+  }
+ },
+ "caruana_noR2": {
+  "lossless": {
+   "insample_total": 90451.1,
+   "insample_gain_vs_incumbent": -13.0,
+   "nested_total": 89819.2,
+   "nested_gain_vs_incumbent": -645.0,
+   "optimism": 631.9,
+   "weights": {
+    "cbest": 0.25,
+    "ebest": 0.375,
+    "daytype": 0.125,
+    "110_sc/dfl_44__sc": 0.125,
+    "110_sc/e1full_mse__sc": 0.125
+   }
+  },
+  "lossy": {
+   "insample_total": 81308.7,
+   "insample_gain_vs_incumbent": 64.6,
+   "nested_total": 81142.7,
+   "nested_gain_vs_incumbent": -101.4,
+   "optimism": 166.0,
+   "weights": {
+    "cbest": 0.25,
+    "ebest": 0.25,
+    "daytype": 0.125,
+    "110_sc/dfl_44__sc": 0.25,
+    "110_sc/e5fourier_dfl__sc": 0.125
+   }
+  }
+ }
+}

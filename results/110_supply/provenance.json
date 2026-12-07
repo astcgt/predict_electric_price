@@ -1,0 +1,30 @@
+{
+ "purpose": "identify the public source of the course data (prereg 110, description only); the downloaded public files were kept outside the repository and were not used in any training, tuning, selection or evaluation",
+ "checked_on": "2026-12-08",
+ "price": {
+  "source": "CAISO OASIS, query PRC_LMP, market DAM (day-ahead), node TH_SP15_GEN-APND (SP15 trading hub), LMP column",
+  "training_data_2024": {
+   "hours": 8784,
+   "exact_match_within_5e-6": 8782,
+   "max_abs_diff_usd": 0.004875
+  },
+  "initial_history_2023_12_25_to_31": {
+   "hours": 168,
+   "exact_match": 168
+  },
+  "dst_handling": {
+   "2024-03-10 (23 hours)": "course hour 3 = mean of OASIS hours 2 and 4 (43.833 = (45.826 + 41.839) / 2); other hours identical",
+   "2024-11-03 (25 hours)": "course hour 2 = mean of the two repeated 01:00 hours (31.937 = (31.932 + 31.942) / 2); other hours identical"
+  }
+ },
+ "net_load": {
+  "source": "CAISO Today's Outlook net-demand history (demand minus wind and solar), 5-minute file per day",
+  "forecast_column": "'Net demand forecast' (day-ahead), value of each hour ending",
+  "realized_column": "mean of the twelve 5-minute 'Net demand' values in each hour ending (:05 .. :00)",
+  "sample_days_checked": 13,
+  "sample_days_exact": 10,
+  "mismatches": "2024-02-14 HE24 (+38.3 MW) and 2024-07-04 HE24 (+99.9 MW): one 5-minute value missing in today's public file; 2024-03-10 HE2-3: daylight-saving gap (12 missing 5-minute rows, forecast HE3 differs by 414.5 MW)"
+ },
+ "calendar": "day_of_week code 1 = Sunday ... 7 = Saturday matches 2024 for all 366 days",
+ "implication": "the course data are CAISO 2024 public data with light cleaning; the hidden validation/test sets are disjoint from training (course PDF) and plausibly another CAISO period. Only the released period was requested; the 15-day query windows also returned 2023-12-30 and 2025-01-01 rows at their edges, which were dropped unread. All downloaded files were deleted after this check."
+}
