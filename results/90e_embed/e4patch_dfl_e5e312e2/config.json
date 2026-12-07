@@ -1,0 +1,19 @@
+{
+ "name": "e4patch_dfl",
+ "model": "transformer",
+ "nhead": 4,
+ "head": "today_linear",
+ "hist_days": 2,
+ "d_model": 128,
+ "layers": 3,
+ "dropout": 0.1,
+ "wd": 0.01,
+ "batch": 32,
+ "dec_layers": 1,
+ "loss": "dfl:spo",
+ "dfl_alpha": 0.0,
+ "lr": 0.0003,
+ "epochs": 100,
+ "dfl_tau": 5.0,
+ "patch": 4
+}

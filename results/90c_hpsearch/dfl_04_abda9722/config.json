@@ -1,0 +1,23 @@
+{
+ "d_model": 64,
+ "layers": 3,
+ "nhead": 4,
+ "ff_mult": 4,
+ "dropout": 0.3,
+ "wd": 0.0001,
+ "lr": 0.0001,
+ "epochs": 200,
+ "batch": 16,
+ "hist_days": 3,
+ "input_noise": 0.0,
+ "target_mode": "mean",
+ "zero_init": 1,
+ "name": "dfl_04",
+ "model": "transformer",
+ "head": "today_linear",
+ "dec_layers": 1,
+ "dfl_tau": 5.0,
+ "loss": "dfl:spo",
+ "dfl_alpha": 0.5,
+ "dfl_eta": 1.0
+}

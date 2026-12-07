@@ -1,0 +1,21 @@
+{
+ "d_model": 64,
+ "layers": 1,
+ "nhead": 4,
+ "ff_mult": 4,
+ "dropout": 0.2,
+ "wd": 0.0001,
+ "lr": 0.0003,
+ "epochs": 100,
+ "batch": 16,
+ "hist_days": 2,
+ "input_noise": 0.0,
+ "target_mode": "resid_mean7",
+ "zero_init": 1,
+ "name": "mse_10",
+ "model": "transformer",
+ "head": "today_linear",
+ "dec_layers": 1,
+ "dfl_tau": 5.0,
+ "loss": "mse"
+}

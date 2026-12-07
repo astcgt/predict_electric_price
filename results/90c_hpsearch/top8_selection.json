@@ -1,0 +1,37 @@
+{
+ "n_complete": 96,
+ "top8_union": [
+  "dfl_01",
+  "dfl_09",
+  "dfl_19",
+  "dfl_22",
+  "dfl_25",
+  "dfl_44",
+  "dfl_47",
+  "dfl_50",
+  "dfl_57",
+  "dfl_58",
+  "dfl_63",
+  "mse_22"
+ ],
+ "ranking_lossless": [
+  "dfl_44",
+  "dfl_22",
+  "dfl_50",
+  "dfl_58",
+  "dfl_57",
+  "dfl_01",
+  "dfl_25",
+  "dfl_47"
+ ],
+ "ranking_lossy": [
+  "dfl_44",
+  "dfl_57",
+  "dfl_01",
+  "dfl_19",
+  "dfl_63",
+  "dfl_50",
+  "mse_22",
+  "dfl_09"
+ ]
+}

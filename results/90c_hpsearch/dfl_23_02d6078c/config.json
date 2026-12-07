@@ -1,0 +1,23 @@
+{
+ "d_model": 128,
+ "layers": 2,
+ "nhead": 4,
+ "ff_mult": 4,
+ "dropout": 0.1,
+ "wd": 0.01,
+ "lr": 0.0003,
+ "epochs": 200,
+ "batch": 16,
+ "hist_days": 2,
+ "input_noise": 0.0,
+ "target_mode": "resid_mean7",
+ "name": "dfl_23",
+ "model": "transformer",
+ "head": "today_linear",
+ "dec_layers": 1,
+ "dfl_tau": 5.0,
+ "loss": "dfl:pfyl",
+ "dfl_alpha": 0.0,
+ "dfl_eta": 1.0,
+ "dfl_sigma": 5.0
+}

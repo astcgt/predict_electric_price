@@ -39,7 +39,8 @@ ANCHORS = {"mean7": M7, "daytype": DT}
 
 
 def members_table():
-    extra = json.load(open(OUT / "members.json")) if (OUT / "members.json").exists() else {}
+    mp = ROOT / "results/90h_combo/members.json"
+    extra = json.load(open(mp)) if mp.exists() else {}
     return {**BASE, **extra}
 
 
@@ -194,6 +195,21 @@ def static_specs(mem, groups):
     if "g4" in groups:
         for base in ("tf03", "tlspo"):
             S[f"g4:saa_{base}_K16"] = {"type": "saa", "base": MEM(base), "K": 16, "seed": 0}
+    if "r3" in groups:
+        # R3 (prereg 090): refine ONLY the member sets of the R2-effective candidates: simplex step 0.125, excluding the
+        # step-0.25 points already scored in R2 (both batteries get the same grid; scoring is per battery).
+        R = json.load(open(ROOT / "results/90_rounds.json"))["rounds"]["R2"]["batteries"]
+        sets = set()
+        for b in B:
+            for n in R[b]["effective"]:
+                cname = n.split("/", 1)[1]
+                if cname.startswith("h") and ":" in cname:
+                    sets.add(tuple(cname.split(":")[1].split("+")))
+        for combo in sorted(sets):
+            for w in simplex_grid(len(combo), 0.125):
+                if all(abs(x * 4 - round(x * 4)) < 1e-9 for x in w):
+                    continue
+                S[f"r3h{len(combo)}:" + "+".join(combo) + ":" + "_".join(f"{x:g}" for x in w)] = {"type": "weighted", "parts": [part(n) for n in combo], "weights": list(w)}
     if "h" in groups:
         for k in (2, 3, 4):
             for combo in itertools.combinations(names, k):
@@ -306,7 +322,11 @@ def aggregate():
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--folds", default="0,1,2,3,4,5,6,7,8,9"); ap.add_argument("--procs", type=int, default=10)
     ap.add_argument("--groups", default="ctrl,g3,g4,d2,stack,f3,h"); ap.add_argument("--quick", action="store_true"); ap.add_argument("--aggregate-only", action="store_true")
+    ap.add_argument("--out", default=None, help="output directory (default results/90h_combo); e.g. results/90r3_refine for R3")
     a = ap.parse_args()
+    global OUT
+    if a.out:
+        OUT = ROOT / a.out; (OUT / "parts").mkdir(parents=True, exist_ok=True); (OUT / "specs").mkdir(exist_ok=True)
     groups = set(a.groups.split(","))
     if not a.aggregate_only:
         fl = [int(x) for x in a.folds.split(",")]
@@ -318,7 +338,7 @@ def main():
             for i in fl:
                 run_fold(i, groups, a.quick)
     done, gates = aggregate()
-    if done and gates["oracle_ge"] and gates["ctrl_repro_ok"] and not a.quick:
+    if done and gates["oracle_ge"] and gates["ctrl_repro_ok"] is not False and not a.quick:     # R3 runs have no ctrl rows (None)
         (OUT / "DONE").write_text(time.strftime("%Y-%m-%d %H:%M:%S"))
 
 

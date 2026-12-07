@@ -1,0 +1,14 @@
+{
+ "name": "gaf_h7_dfl",
+ "model": "gaf",
+ "hist_days": 7,
+ "epochs": 100,
+ "batch": 32,
+ "lr": 0.0003,
+ "wd": 0.01,
+ "dropout": 0.1,
+ "ch": 16,
+ "loss": "dfl:spo",
+ "dfl_alpha": 0.0,
+ "dfl_tau": 5.0
+}

@@ -1,0 +1,20 @@
+{
+ "d_model": 256,
+ "layers": 3,
+ "nhead": 4,
+ "ff_mult": 4,
+ "dropout": 0.3,
+ "wd": 0.1,
+ "lr": 0.0001,
+ "epochs": 50,
+ "batch": 16,
+ "hist_days": 2,
+ "input_noise": 0.05,
+ "target_mode": "mean",
+ "name": "mse_30",
+ "model": "transformer",
+ "head": "today_linear",
+ "dec_layers": 1,
+ "dfl_tau": 5.0,
+ "loss": "mse"
+}
