@@ -1,0 +1,94 @@
+{
+ "definition": "regret = same-SoC daily perfect-foresight revenue - realized revenue of the incumbent /ens rollout; loss day = realized < 0",
+ "informative_rule": "both batteries rho >= 0.2 and AUC >= 0.6",
+ "batteries": {
+  "lossless": {
+   "n_days": 282,
+   "n_loss_days": 0,
+   "loss_total": 0.0,
+   "regret_total": 2102.0314983020758,
+   "regret_min": 0.00010087137991376949,
+   "signals": {
+    "s1": {
+     "spearman_regret": -0.03,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 9.7,
+     "rest_mean_regret": 6.4,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    },
+    "s2": {
+     "spearman_regret": 0.033,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 6.8,
+     "rest_mean_regret": 7.8,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    },
+    "s4": {
+     "spearman_regret": 0.074,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 7.5,
+     "rest_mean_regret": NaN,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": NaN
+    },
+    "s5": {
+     "spearman_regret": -0.002,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 8.1,
+     "rest_mean_regret": 7.1,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    }
+   }
+  },
+  "lossy": {
+   "n_days": 282,
+   "n_loss_days": 0,
+   "loss_total": 0.0,
+   "regret_total": 2077.0708004203743,
+   "regret_min": 7.899596650418061e-05,
+   "signals": {
+    "s1": {
+     "spearman_regret": 0.041,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 10.3,
+     "rest_mean_regret": 5.9,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    },
+    "s2": {
+     "spearman_regret": 0.015,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 8.6,
+     "rest_mean_regret": 6.8,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    },
+    "s4": {
+     "spearman_regret": -0.011,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 7.4,
+     "rest_mean_regret": NaN,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": NaN
+    },
+    "s5": {
+     "spearman_regret": 0.118,
+     "auc_loss_day": null,
+     "top_third_mean_regret": 11.0,
+     "rest_mean_regret": 5.6,
+     "top_third_loss_rate": 0.0,
+     "rest_loss_rate": 0.0
+    }
+   }
+  }
+ },
+ "informative": {
+  "s1": false,
+  "s2": false,
+  "s4": false,
+  "s5": false
+ }
+}

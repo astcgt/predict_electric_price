@@ -1,0 +1,105 @@
+{
+ "mean7": {
+  "mae": 10.6,
+  "within_day_spearman": 0.932,
+  "peak_hour_hit": 0.621,
+  "trough_hour_hit": 0.387,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 58.3,
+  "mean_spread_truth": 61.5
+ },
+ "daytype": {
+  "mae": 10.64,
+  "within_day_spearman": 0.935,
+  "peak_hour_hit": 0.571,
+  "trough_hour_hit": 0.387,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 57.9,
+  "mean_spread_truth": 61.5
+ },
+ "incumbent_lossless": {
+  "mae": 8.93,
+  "within_day_spearman": 0.96,
+  "peak_hour_hit": 0.66,
+  "trough_hour_hit": 0.411,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 59.6,
+  "mean_spread_truth": 61.5
+ },
+ "sc_iso": {
+  "mae": 8.09,
+  "within_day_spearman": 0.947,
+  "peak_hour_hit": 0.603,
+  "trough_hour_hit": 0.245,
+  "share_tied_hours": 0.375,
+  "mean_spread_forecast": 57.1,
+  "mean_spread_truth": 61.5
+ },
+ "sc_iso_r2": {
+  "mae": 7.22,
+  "within_day_spearman": 0.947,
+  "peak_hour_hit": 0.613,
+  "trough_hour_hit": 0.259,
+  "share_tied_hours": 0.39,
+  "mean_spread_forecast": 57.3,
+  "mean_spread_truth": 61.5
+ },
+ "sc_iso_h": {
+  "mae": 7.84,
+  "within_day_spearman": 0.939,
+  "peak_hour_hit": 0.546,
+  "trough_hour_hit": 0.351,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 58.7,
+  "mean_spread_truth": 61.5
+ },
+ "sc_iso_h_r2": {
+  "mae": 6.93,
+  "within_day_spearman": 0.94,
+  "peak_hour_hit": 0.56,
+  "trough_hour_hit": 0.397,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 58.9,
+  "mean_spread_truth": 61.5
+ },
+ "sc_pwl": {
+  "mae": 8.26,
+  "within_day_spearman": 0.947,
+  "peak_hour_hit": 0.553,
+  "trough_hour_hit": 0.326,
+  "share_tied_hours": 0.037,
+  "mean_spread_forecast": 56.1,
+  "mean_spread_truth": 61.5
+ },
+ "sc_pwl_r2": {
+  "mae": 7.28,
+  "within_day_spearman": 0.947,
+  "peak_hour_hit": 0.557,
+  "trough_hour_hit": 0.326,
+  "share_tied_hours": 0.034,
+  "mean_spread_forecast": 56.4,
+  "mean_spread_truth": 61.5
+ },
+ "sc_pwl_h": {
+  "mae": 7.92,
+  "within_day_spearman": 0.941,
+  "peak_hour_hit": 0.645,
+  "trough_hour_hit": 0.383,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 58.8,
+  "mean_spread_truth": 61.5
+ },
+ "sc_pwl_h_r2": {
+  "mae": 6.78,
+  "within_day_spearman": 0.945,
+  "peak_hour_hit": 0.645,
+  "trough_hour_hit": 0.401,
+  "share_tied_hours": 0.0,
+  "mean_spread_forecast": 59.4,
+  "mean_spread_truth": 61.5
+ },
+ "_s4": {
+  "share_days_s4_pos": 0.266,
+  "p67": 0.0
+ }
+}
