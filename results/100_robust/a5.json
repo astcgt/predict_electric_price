@@ -1,0 +1,590 @@
+{
+ "picks": {
+  "lossless": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "lossy": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25"
+ },
+ "r2_swap": {
+  "90c_hpsearch/dfl_44": "100_robust/dfl_44__r2_aug",
+  "90e_embed/e5fourier_dfl": "100_robust/e5fourier_dfl__r2_aug",
+  "90e_embed/e1full_mse": "100_robust/e1full_mse__r2_aug"
+ },
+ "transforms": {
+  "identity": {
+   "incumbent": {
+    "lossless": 90464.12,
+    "lossy": 81244.12
+   },
+   "incumbent_r2": {
+    "lossless": 90362.08,
+    "lossy": 81180.86
+   },
+   "mean7": {
+    "lossless": 89171.17,
+    "lossy": 79459.79
+   },
+   "member:21_s2b/tl_spo_a0.5": {
+    "lossless": 90156.37,
+    "lossy": 80877.13
+   },
+   "member:90c_hpsearch/dfl_44": {
+    "lossless": 90252.43,
+    "lossy": 81070.91
+   },
+   "member:100_robust/dfl_44__r2_aug": {
+    "lossless": 90187.99,
+    "lossy": 81087.9
+   },
+   "member:90e_embed/e1full_mse": {
+    "lossless": 90123.94,
+    "lossy": 80862.3
+   },
+   "member:100_robust/e1full_mse__r2_aug": {
+    "lossless": 90132.1,
+    "lossy": 80829.96
+   },
+   "member:90e_embed/e5fourier_dfl": {
+    "lossless": 90318.55,
+    "lossy": 80679.28
+   },
+   "member:100_robust/e5fourier_dfl__r2_aug": {
+    "lossless": 90261.36,
+    "lossy": 80684.46
+   },
+   "R1s:a0.5_k0.25": {
+    "lossless": 90111.41,
+    "lossy": 80696.96
+   },
+   "R1q:a0.5_k0.25": {
+    "lossless": 90157.05,
+    "lossy": 80714.0
+   },
+   "minus_mean7": {
+    "incumbent": {
+     "lossless": 1293,
+     "lossy": 1784
+    },
+    "incumbent_r2": {
+     "lossless": 1191,
+     "lossy": 1721
+    },
+    "member:21_s2b/tl_spo_a0.5": {
+     "lossless": 985,
+     "lossy": 1417
+    },
+    "member:90c_hpsearch/dfl_44": {
+     "lossless": 1081,
+     "lossy": 1611
+    },
+    "member:100_robust/dfl_44__r2_aug": {
+     "lossless": 1017,
+     "lossy": 1628
+    },
+    "member:90e_embed/e1full_mse": {
+     "lossless": 953,
+     "lossy": 1403
+    },
+    "member:100_robust/e1full_mse__r2_aug": {
+     "lossless": 961,
+     "lossy": 1370
+    },
+    "member:90e_embed/e5fourier_dfl": {
+     "lossless": 1147,
+     "lossy": 1219
+    },
+    "member:100_robust/e5fourier_dfl__r2_aug": {
+     "lossless": 1090,
+     "lossy": 1225
+    },
+    "R1s:a0.5_k0.25": {
+     "lossless": 940,
+     "lossy": 1237
+    },
+    "R1q:a0.5_k0.25": {
+     "lossless": 986,
+     "lossy": 1254
+    }
+   }
+  },
+  "x0.7": {
+   "incumbent": {
+    "lossless": 63269.63,
+    "lossy": 56866.44
+   },
+   "incumbent_r2": {
+    "lossless": 63260.06,
+    "lossy": 56765.72
+   },
+   "mean7": {
+    "lossless": 62419.82,
+    "lossy": 55621.86
+   },
+   "member:21_s2b/tl_spo_a0.5": {
+    "lossless": 63070.92,
+    "lossy": 56590.45
+   },
+   "member:90c_hpsearch/dfl_44": {
+    "lossless": 63162.59,
+    "lossy": 56656.53
+   },
+   "member:100_robust/dfl_44__r2_aug": {
+    "lossless": 63044.92,
+    "lossy": 56644.07
+   },
+   "member:90e_embed/e1full_mse": {
+    "lossless": 63143.46,
+    "lossy": 56668.21
+   },
+   "member:100_robust/e1full_mse__r2_aug": {
+    "lossless": 62971.05,
+    "lossy": 56516.28
+   },
+   "member:90e_embed/e5fourier_dfl": {
+    "lossless": 63178.88,
+    "lossy": 56423.42
+   },
+   "member:100_robust/e5fourier_dfl__r2_aug": {
+    "lossless": 63155.57,
+    "lossy": 56472.55
+   },
+   "R1s:a0.5_k0.25": {
+    "lossless": 63125.88,
+    "lossy": 56511.79
+   },
+   "R1q:a0.5_k0.25": {
+    "lossless": 63122.45,
+    "lossy": 56530.58
+   },
+   "minus_mean7": {
+    "incumbent": {
+     "lossless": 850,
+     "lossy": 1245
+    },
+    "incumbent_r2": {
+     "lossless": 840,
+     "lossy": 1144
+    },
+    "member:21_s2b/tl_spo_a0.5": {
+     "lossless": 651,
+     "lossy": 969
+    },
+    "member:90c_hpsearch/dfl_44": {
+     "lossless": 743,
+     "lossy": 1035
+    },
+    "member:100_robust/dfl_44__r2_aug": {
+     "lossless": 625,
+     "lossy": 1022
+    },
+    "member:90e_embed/e1full_mse": {
+     "lossless": 724,
+     "lossy": 1046
+    },
+    "member:100_robust/e1full_mse__r2_aug": {
+     "lossless": 551,
+     "lossy": 894
+    },
+    "member:90e_embed/e5fourier_dfl": {
+     "lossless": 759,
+     "lossy": 802
+    },
+    "member:100_robust/e5fourier_dfl__r2_aug": {
+     "lossless": 736,
+     "lossy": 851
+    },
+    "R1s:a0.5_k0.25": {
+     "lossless": 706,
+     "lossy": 890
+    },
+    "R1q:a0.5_k0.25": {
+     "lossless": 703,
+     "lossy": 909
+    }
+   }
+  },
+  "x1.5": {
+   "incumbent": {
+    "lossless": 135449.61,
+    "lossy": 121708.78
+   },
+   "incumbent_r2": {
+    "lossless": 135547.14,
+    "lossy": 121704.69
+   },
+   "mean7": {
+    "lossless": 133756.76,
+    "lossy": 119189.69
+   },
+   "member:21_s2b/tl_spo_a0.5": {
+    "lossless": 135122.1,
+    "lossy": 121107.93
+   },
+   "member:90c_hpsearch/dfl_44": {
+    "lossless": 135297.66,
+    "lossy": 121604.28
+   },
+   "member:100_robust/dfl_44__r2_aug": {
+    "lossless": 135352.67,
+    "lossy": 121550.62
+   },
+   "member:90e_embed/e1full_mse": {
+    "lossless": 133289.33,
+    "lossy": 119629.76
+   },
+   "member:100_robust/e1full_mse__r2_aug": {
+    "lossless": 133897.37,
+    "lossy": 119797.5
+   },
+   "member:90e_embed/e5fourier_dfl": {
+    "lossless": 133754.0,
+    "lossy": 119414.14
+   },
+   "member:100_robust/e5fourier_dfl__r2_aug": {
+    "lossless": 134590.18,
+    "lossy": 120172.11
+   },
+   "R1s:a0.5_k0.25": {
+    "lossless": 134724.93,
+    "lossy": 120667.37
+   },
+   "R1q:a0.5_k0.25": {
+    "lossless": 135122.75,
+    "lossy": 120686.3
+   },
+   "minus_mean7": {
+    "incumbent": {
+     "lossless": 1693,
+     "lossy": 2519
+    },
+    "incumbent_r2": {
+     "lossless": 1790,
+     "lossy": 2515
+    },
+    "member:21_s2b/tl_spo_a0.5": {
+     "lossless": 1365,
+     "lossy": 1918
+    },
+    "member:90c_hpsearch/dfl_44": {
+     "lossless": 1541,
+     "lossy": 2415
+    },
+    "member:100_robust/dfl_44__r2_aug": {
+     "lossless": 1596,
+     "lossy": 2361
+    },
+    "member:90e_embed/e1full_mse": {
+     "lossless": -467,
+     "lossy": 440
+    },
+    "member:100_robust/e1full_mse__r2_aug": {
+     "lossless": 141,
+     "lossy": 608
+    },
+    "member:90e_embed/e5fourier_dfl": {
+     "lossless": -3,
+     "lossy": 224
+    },
+    "member:100_robust/e5fourier_dfl__r2_aug": {
+     "lossless": 833,
+     "lossy": 982
+    },
+    "R1s:a0.5_k0.25": {
+     "lossless": 968,
+     "lossy": 1478
+    },
+    "R1q:a0.5_k0.25": {
+     "lossless": 1366,
+     "lossy": 1497
+    }
+   }
+  },
+  "+20": {
+   "incumbent": {
+    "lossless": 91288.62,
+    "lossy": 77312.26
+   },
+   "incumbent_r2": {
+    "lossless": 91401.93,
+    "lossy": 77303.35
+   },
+   "mean7": {
+    "lossless": 90171.17,
+    "lossy": 75662.91
+   },
+   "member:21_s2b/tl_spo_a0.5": {
+    "lossless": 91054.71,
+    "lossy": 76811.19
+   },
+   "member:90c_hpsearch/dfl_44": {
+    "lossless": 91073.02,
+    "lossy": 76997.51
+   },
+   "member:100_robust/dfl_44__r2_aug": {
+    "lossless": 91179.83,
+    "lossy": 77246.78
+   },
+   "member:90e_embed/e1full_mse": {
+    "lossless": 90917.76,
+    "lossy": 76913.6
+   },
+   "member:100_robust/e1full_mse__r2_aug": {
+    "lossless": 91029.34,
+    "lossy": 76903.59
+   },
+   "member:90e_embed/e5fourier_dfl": {
+    "lossless": 90739.29,
+    "lossy": 76048.27
+   },
+   "member:100_robust/e5fourier_dfl__r2_aug": {
+    "lossless": 91251.44,
+    "lossy": 77080.25
+   },
+   "R1s:a0.5_k0.25": {
+    "lossless": 90655.23,
+    "lossy": 77211.91
+   },
+   "R1q:a0.5_k0.25": {
+    "lossless": 91114.65,
+    "lossy": 77294.86
+   },
+   "minus_mean7": {
+    "incumbent": {
+     "lossless": 1117,
+     "lossy": 1649
+    },
+    "incumbent_r2": {
+     "lossless": 1231,
+     "lossy": 1640
+    },
+    "member:21_s2b/tl_spo_a0.5": {
+     "lossless": 884,
+     "lossy": 1148
+    },
+    "member:90c_hpsearch/dfl_44": {
+     "lossless": 902,
+     "lossy": 1335
+    },
+    "member:100_robust/dfl_44__r2_aug": {
+     "lossless": 1009,
+     "lossy": 1584
+    },
+    "member:90e_embed/e1full_mse": {
+     "lossless": 747,
+     "lossy": 1251
+    },
+    "member:100_robust/e1full_mse__r2_aug": {
+     "lossless": 858,
+     "lossy": 1241
+    },
+    "member:90e_embed/e5fourier_dfl": {
+     "lossless": 568,
+     "lossy": 385
+    },
+    "member:100_robust/e5fourier_dfl__r2_aug": {
+     "lossless": 1080,
+     "lossy": 1417
+    },
+    "R1s:a0.5_k0.25": {
+     "lossless": 484,
+     "lossy": 1549
+    },
+    "R1q:a0.5_k0.25": {
+     "lossless": 943,
+     "lossy": 1632
+    }
+   }
+  },
+  "+50": {
+   "incumbent": {
+    "lossless": 92655.16,
+    "lossy": 72135.19
+   },
+   "incumbent_r2": {
+    "lossless": 92888.98,
+    "lossy": 72728.88
+   },
+   "mean7": {
+    "lossless": 91671.17,
+    "lossy": 71752.26
+   },
+   "member:21_s2b/tl_spo_a0.5": {
+    "lossless": 92383.72,
+    "lossy": 70680.54
+   },
+   "member:90c_hpsearch/dfl_44": {
+    "lossless": 92643.52,
+    "lossy": 70564.94
+   },
+   "member:100_robust/dfl_44__r2_aug": {
+    "lossless": 92607.3,
+    "lossy": 72597.37
+   },
+   "member:90e_embed/e1full_mse": {
+    "lossless": 92044.74,
+    "lossy": 71598.37
+   },
+   "member:100_robust/e1full_mse__r2_aug": {
+    "lossless": 92374.93,
+    "lossy": 72411.95
+   },
+   "member:90e_embed/e5fourier_dfl": {
+    "lossless": 91520.71,
+    "lossy": 69002.29
+   },
+   "member:100_robust/e5fourier_dfl__r2_aug": {
+    "lossless": 92263.12,
+    "lossy": 71228.72
+   },
+   "R1s:a0.5_k0.25": {
+    "lossless": 92340.71,
+    "lossy": 72783.17
+   },
+   "R1q:a0.5_k0.25": {
+    "lossless": 92386.43,
+    "lossy": 72818.1
+   },
+   "minus_mean7": {
+    "incumbent": {
+     "lossless": 984,
+     "lossy": 383
+    },
+    "incumbent_r2": {
+     "lossless": 1218,
+     "lossy": 977
+    },
+    "member:21_s2b/tl_spo_a0.5": {
+     "lossless": 713,
+     "lossy": -1072
+    },
+    "member:90c_hpsearch/dfl_44": {
+     "lossless": 972,
+     "lossy": -1187
+    },
+    "member:100_robust/dfl_44__r2_aug": {
+     "lossless": 936,
+     "lossy": 845
+    },
+    "member:90e_embed/e1full_mse": {
+     "lossless": 374,
+     "lossy": -154
+    },
+    "member:100_robust/e1full_mse__r2_aug": {
+     "lossless": 704,
+     "lossy": 660
+    },
+    "member:90e_embed/e5fourier_dfl": {
+     "lossless": -150,
+     "lossy": -2750
+    },
+    "member:100_robust/e5fourier_dfl__r2_aug": {
+     "lossless": 592,
+     "lossy": -524
+    },
+    "R1s:a0.5_k0.25": {
+     "lossless": 670,
+     "lossy": 1031
+    },
+    "R1q:a0.5_k0.25": {
+     "lossless": 715,
+     "lossy": 1066
+    }
+   }
+  }
+ },
+ "controls": {
+  "incumbent_vs_a5_shipped_max_abs_diff": 0.0,
+  "r1_identity_vs_table_max_abs_diff_reported_only": 0.0048,
+  "pass": true
+ },
+ "min_over_transforms_minus_mean7": {
+  "incumbent": {
+   "lossless": 850,
+   "lossy": 383
+  },
+  "incumbent_r2": {
+   "lossless": 840,
+   "lossy": 977
+  },
+  "member:21_s2b/tl_spo_a0.5": {
+   "lossless": 651,
+   "lossy": -1072
+  },
+  "member:90c_hpsearch/dfl_44": {
+   "lossless": 743,
+   "lossy": -1187
+  },
+  "member:100_robust/dfl_44__r2_aug": {
+   "lossless": 625,
+   "lossy": 845
+  },
+  "member:90e_embed/e1full_mse": {
+   "lossless": -467,
+   "lossy": -154
+  },
+  "member:100_robust/e1full_mse__r2_aug": {
+   "lossless": 141,
+   "lossy": 608
+  },
+  "member:90e_embed/e5fourier_dfl": {
+   "lossless": -150,
+   "lossy": -2750
+  },
+  "member:100_robust/e5fourier_dfl__r2_aug": {
+   "lossless": 592,
+   "lossy": -524
+  },
+  "R1s:a0.5_k0.25": {
+   "lossless": 484,
+   "lossy": 890
+  },
+  "R1q:a0.5_k0.25": {
+   "lossless": 703,
+   "lossy": 909
+  }
+ },
+ "plus50_minus_mean7": {
+  "incumbent": {
+   "lossless": 984,
+   "lossy": 383
+  },
+  "incumbent_r2": {
+   "lossless": 1218,
+   "lossy": 977
+  },
+  "member:21_s2b/tl_spo_a0.5": {
+   "lossless": 713,
+   "lossy": -1072
+  },
+  "member:90c_hpsearch/dfl_44": {
+   "lossless": 972,
+   "lossy": -1187
+  },
+  "member:100_robust/dfl_44__r2_aug": {
+   "lossless": 936,
+   "lossy": 845
+  },
+  "member:90e_embed/e1full_mse": {
+   "lossless": 374,
+   "lossy": -154
+  },
+  "member:100_robust/e1full_mse__r2_aug": {
+   "lossless": 704,
+   "lossy": 660
+  },
+  "member:90e_embed/e5fourier_dfl": {
+   "lossless": -150,
+   "lossy": -2750
+  },
+  "member:100_robust/e5fourier_dfl__r2_aug": {
+   "lossless": 592,
+   "lossy": -524
+  },
+  "R1s:a0.5_k0.25": {
+   "lossless": 670,
+   "lossy": 1031
+  },
+  "R1q:a0.5_k0.25": {
+   "lossless": 715,
+   "lossy": 1066
+  }
+ }
+}

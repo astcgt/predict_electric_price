@@ -1,0 +1,195 @@
+{
+ "time": "2026-12-07 11:07:47",
+ "a_wrapper_validity": {
+  "lossless": {
+   "true_today_no_terminal": 92566.11,
+   "true_today_true_tomorrow_l1": 93717.32,
+   "true_today_true_tomorrow_l0.5": 92833.3,
+   "oracle_lookahead_1": 92566.14,
+   "oracle_lookahead_2": 93717.35,
+   "no_terminal_minus_la1": -0.0357,
+   "l1_share_of_coupling": 1.0,
+   "l0.5_share_of_coupling": 0.232,
+   "pass": true
+  },
+  "lossy": {
+   "true_today_no_terminal": 83321.15,
+   "true_today_true_tomorrow_l1": 84145.24,
+   "true_today_true_tomorrow_l0.5": 83749.05,
+   "oracle_lookahead_1": 83321.18,
+   "oracle_lookahead_2": 84145.67,
+   "no_terminal_minus_la1": -0.0311,
+   "l1_share_of_coupling": 0.999,
+   "l0.5_share_of_coupling": 0.519,
+   "pass": true
+  }
+ },
+ "b_binding_rows_equal_to_control": {
+  "rows_equal_to_control": [
+   "T1:v5",
+   "T1:v10",
+   "T1:v20",
+   "T3:daytype_l0.25",
+   "T4:ridge_a1_l0.25",
+   "T4:ridge_a10_l0.25",
+   "T4:ridge_a100_l0.25",
+   "T4:ridge_a100_l0.5"
+  ],
+  "s0_fixed": 2.5,
+  "counts": {
+   "T1:v5": {
+    "lossless": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    }
+   },
+   "T1:v10": {
+    "lossless": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    }
+   },
+   "T1:v20": {
+    "lossless": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    }
+   },
+   "T3:daytype_l0.25": {
+    "lossless": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 282,
+     "days_schedule_changed": 0
+    }
+   },
+   "T4:ridge_a1_l0.25": {
+    "lossless": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    }
+   },
+   "T4:ridge_a10_l0.25": {
+    "lossless": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    }
+   },
+   "T4:ridge_a100_l0.25": {
+    "lossless": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    }
+   },
+   "T4:ridge_a100_l0.5": {
+    "lossless": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    },
+    "lossy": {
+     "days_with_nonzero_terminal": 0,
+     "days_schedule_changed": 0
+    }
+   }
+  }
+ },
+ "c_seed1_cells": {
+  "dev_fold_6/1": {
+   "max_abs_pred_diff_cpu_vs_npy": 0.018869400024414062,
+   "revenue_npy": 10735.403,
+   "revenue_cpu": 10735.8759,
+   "table_90r3": 10735.8759,
+   "cpu_matches_table": true,
+   "npy_matches_table": false
+  },
+  "dev_fold_7/1": {
+   "max_abs_pred_diff_cpu_vs_npy": 0.015918731689453125,
+   "revenue_npy": 7367.9322,
+   "revenue_cpu": 7370.4556,
+   "table_90r3": 7370.4556,
+   "cpu_matches_table": true,
+   "npy_matches_table": false
+  }
+ },
+ "d_p5_clip_binding": {
+  "per_fold": {
+   "dev_fold_0": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.0997,
+    "max_abs_z": 7.83
+   },
+   "dev_fold_1": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.0,
+    "max_abs_z": 1.51
+   },
+   "dev_fold_2": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.0,
+    "max_abs_z": 2.48
+   },
+   "dev_fold_3": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.0,
+    "max_abs_z": 2.77
+   },
+   "dev_fold_4": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.0,
+    "max_abs_z": 2.58
+   },
+   "dev_fold_5": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.01786,
+    "max_abs_z": 15.24
+   },
+   "dev_fold_6": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.01339,
+    "max_abs_z": 18.14
+   },
+   "dev_fold_7": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.00298,
+    "max_abs_z": 3.65
+   },
+   "dev_fold_8": {
+    "n_tokens": 1344,
+    "share_abs_gt_3": 0.00149,
+    "max_abs_z": 3.58
+   },
+   "dev_fold_9": {
+    "n_tokens": 1440,
+    "share_abs_gt_3": 0.0,
+    "max_abs_z": 1.06
+   }
+  },
+  "share_abs_gt_3_all": 0.01354
+ }
+}

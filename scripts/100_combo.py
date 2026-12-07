@@ -104,7 +104,7 @@ def main():
     inc = incumbent_fold_totals()
     ens = [abs(table["ctrl:incumbent"]["folds"][f"dev_fold_{i}/ens"][b] - inc[b][f"dev_fold_{i}/ens"]) for i in allres for b in B]
     allc = [abs(table["ctrl:incumbent"]["folds"][k][b] - inc[b][k]) for k in table["ctrl:incumbent"]["folds"] for b in B]
-    over = [(n, k, b) for n in table for k, v in table[n]["folds"].items() for b in B if v[b] > HEAD[f"{b}|{k.split('/')[0]}"]["oracle_full"] + 0.01]
+    over = [(n, k, b) for n in table for k, v in table[n]["folds"].items() for b in B if b in v and v[b] > HEAD[f"{b}|{k.split('/')[0]}"]["oracle_full"] + 0.01]
     gates = {"ctrl_repro": bool(ens) and max(ens) <= 0.01, "complete": len(allres) == 10, "oracle_ge_all": not over}
     rec = write_table(OUT, table, gates, {"ctrl_max_abs_diff": max(ens) if ens else None, "ctrl_max_abs_diff_all_cells": max(allc) if allc else None,
                                           "candidates_effective_vs_backbone": eff, "r2_swap_only": r2, "control_names": ["ctrl:incumbent"], "over_oracle": over[:10]})
