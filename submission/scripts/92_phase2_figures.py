@@ -89,7 +89,7 @@ def fig13_holdout2():
     if not p.exists():
         return
     H = json.load(open(p))
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    fig, axes = plt.subplots(1, 2, figsize=(12, 3.8))
     for ax, b in zip(axes, B):
         x = H["batteries"][b]; rows = [r for r in x["rows"] if "vs_D" in r]
         rows = sorted(rows, key=lambda r: r["vs_D"]["diff"])
@@ -98,8 +98,9 @@ def fig13_holdout2():
             ax.plot([lo, hi], [i, i], color=col, lw=2); ax.plot(r["vs_D"]["diff"], i, "o", color=col, ms=5)
             ax.text(hi + 40, i, f"{r['vs_D']['diff']:+,} [{lo:+,}, {hi:+,}]", va="center", fontsize=7)
         ax.axvline(0, color=PAL["ink"], lw=1)
-        ax.set_yticks(range(len(rows))); ax.set_yticklabels([r["entrant"].replace("90h_combo/", "").replace("90c_hpsearch/", "")[:38] for r in rows], fontsize=7)
-        ax.set_title(f"{b}: hold-out paired difference vs D = {x['D'].replace('90h_combo/', '')[:30]} (84 days, 7-day block bootstrap 95% CI)", fontsize=8)
+        short = lambda n: n.split("/")[-1].replace("incumbent:", "incumbent ").replace("ref:", "ref ").replace("+", "+").replace(":", " ")
+        ax.set_yticks(range(len(rows))); ax.set_yticklabels([short(r["entrant"]) for r in rows], fontsize=6.5)
+        ax.set_title(f"{b}: paired difference vs D (84 days, block-bootstrap 95% CI)\nD = {short(x['D'])}", fontsize=8)
         ax.set_xlabel("$ over 84 days"); ax.set_xlim(left=min(r["vs_D"]["ci"][0] for r in rows) - 100, right=max(r["vs_D"]["ci"][1] for r in rows) + 900)
     fig.tight_layout(); fig.savefig(FIG / "fig13_holdout2.png", dpi=160); plt.close(fig); print("fig13")
 

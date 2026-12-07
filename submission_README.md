@@ -27,10 +27,11 @@ python scripts/84_quant_combo.py                                # 080: strategy 
 python scripts/80_holdout_configs.py && python scripts/83_holdout_launch.py --chunks 4 --go   # one-shot hold-out (3 seeds)
 python scripts/82_holdout_online.py --mode bias; python scripts/82_holdout_online.py --mode blend; python scripts/85_holdout_combo.py
 python scripts/81_holdout_analysis.py                           # paired bootstrap CIs + the pre-registered final pick
-python scripts/run_cv.py --exp 90_full --mode full --seeds 0,1,2 --configs results/90_full/configs/final_members.json  # retrain on 366 days
-python scripts/87_final_build.py                                # pick -> results/final_combo.json -> submission/ + submission_ready.zip
+python scripts/run_cv.py --exp 90_full --mode full --seeds 0,1,2 --configs results/90_full/configs/final_members.json       # retrain on 366 days (tf_03, tl_spo)
+python scripts/run_cv.py --exp 90_full --mode full --seeds 0,1,2 --configs 'results/90_full/configs/final_members2_*.json'  # phase-2 members (dfl_44, e5fourier_dfl, e1full_mse)
+python scripts/93_final_build2.py                               # second-look pick -> results/final_combo2.json -> submission/ + submission_ready.zip
 python scripts/verify_submission.py --zip submission_ready.zip  # clean-room import, feasibility, per-day runtime
-python scripts/88_e2e_check.py                                  # packaged path reproduces the hold-out numbers exactly
+python scripts/94_e2e_check2.py                                 # packaged path reproduces the hold-out numbers exactly
 ```
 Random seeds: every training run is seeded (`--seeds`); the member files record their config and seed. Data split:
 13 contiguous 28-day blocks, hold-out blocks {3,7,11}, leave-one-block-out CV on the other 10 (see `bess/data.py`).
@@ -38,20 +39,26 @@ Experiments were pre-registered (`results/*_PREREGISTRATION.md`) and each has a 
 
 ## Method summary
 Predict-then-optimize with a small forecast combination, chosen by a rule fixed before the hold-out numbers existed
-(`results/000_STUDY_DESIGN_PREREGISTRATION.md`, appendix C):
+(`results/000_STUDY_DESIGN_PREREGISTRATION.md`, appendix C; second look pre-registered in `results/090_TOWARD_99_PREREGISTRATION.md`):
 
-* **lossless**: 24-h price forecast = 0.25 x `tf_03` + 0.75 x `tl_spo_a0`, then the exact daily LP.
-  `tf_03` = 2-layer Transformer on 2 days of history, MSE-trained; `tl_spo_a0` = the same `today_linear` Transformer trained with
-  the decision-focused SPO+ loss (lossless LP in the loop). Each is a 3-seed ensemble retrained on all 366 days.
-* **lossy**: forecast = 0.5 x (mean of the last 7 revealed days with the same weekday type) + 0.5 x `tf_03`, then the daily MILP
-  with eta = 0.95 (charge/discharge binaries). 3-seed `tf_03` ensemble, same retrain.
+* **lossless**: 24-h price forecast = 0.375 x `dfl_44` + 0.5 x `e5fourier_dfl` + 0.125 x (mean of the last 7 revealed days with the
+  same weekday type), then the exact daily LP. `dfl_44` = small 2-layer `today_linear` Transformer (d=64, dropout 0) trained with the
+  decision-focused SPO+ loss mixed with 0.5 MSE; `e5fourier_dfl` = the same architecture with Fourier hour features, SPO+ loss.
+* **lossy**: forecast = 0.125 x `tl_spo_a0.5` + 0.25 x `dfl_44` + 0.375 x `e1full_mse` + 0.25 x (same-weekday 7-day mean), then the
+  daily MILP with eta = 0.95 (charge/discharge binaries). `tl_spo_a0.5` = `today_linear` Transformer trained with SPO+ through the
+  lossy proxy battery; `e1full_mse` = MSE-trained Transformer whose today-token carries per-hour baseline channels (7-day mean/std/median,
+  yesterday's price, net-load anomaly, same-weekday mean).
+* Every neural member is a 3-seed ensemble retrained on all 366 days (`results/90_full`); the blend weights were frozen on the dev
+  folds (nested selection), never fitted on the hold-out.
 
-Local evidence (2024 data, 84 hold-out days never used for tuning): lossless 31,274 USD (95.8 % of perfect foresight),
-lossy 28,735 USD (95.9 %); versus the plain `tf_03` forecaster +37 / +123 USD and versus the 7-day-mean baseline -401 / -272 USD,
-all four paired 95 % bootstrap intervals contain 0. The strongest single component alone (lossless `tl_spo_a0`) scored 373 USD
-more than the combination on the hold-out, inside the same noise band; the combination is what the pre-registered rule selected. The full comparison of five strategy families (predict-then-optimize,
-decision-focused learning, direct policy, diffusion scenarios, multi-day MPC + online recalibration) and of the "quant-style"
-combinations is in `report/REPORT.md`; `results/holdout_summary.json` holds every candidate's hold-out numbers.
+Local evidence (2024 data, 84 hold-out days never used for tuning; second and last look): lossless 31,825 USD (97.5 % of perfect
+foresight), lossy 29,210 USD (97.5 %); versus the plain `tf_03` forecaster +587 / +598 USD (paired 7-day block-bootstrap 95 % CI
+[+54, +1,629] / [+112, +1,532]), versus the 7-day-mean baseline +149 / +203 USD (CI [-11, +303] / [+54, +352]), versus the phase-1
+submission (0.25 tf_03 + 0.75 tl_spo; 0.5 same-weekday mean + 0.5 tf_03) +551 / +475 USD (CI [+38, +1,571] / [-7, +1,415]).
+The entrants of this second look were chosen on the dev folds, so these intervals carry selection bias; forward-chained dev folds
+(train only on earlier blocks) shrink learned models' gains over the 7-day mean by half or more, so the expected edge on another
+year is 0 to +1 %. The full comparison of five strategy families, the hyper-parameter / RL / MoE / CNN searches and the
+multi-way combinations is in `report/REPORT.md`; `results/91_holdout2/holdout2.json` holds every entrant's hold-out numbers.
 
 ## AI assistance
 Claude (Anthropic) was used to write the research code, run and log the experiments, and draft the internal experiment

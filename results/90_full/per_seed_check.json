@@ -1,0 +1,90 @@
+{
+ "note": "per-seed IN-SAMPLE revenue of the full-data (366-day) checkpoints on the 84 hold-out days (sanity check for diverged seeds; not a performance estimate)",
+ "runs": {
+  "dfl_44": {
+   "seed0": {
+    "lossless": 32052.8,
+    "lossy": 29504.2,
+    "mae": 4.2
+   },
+   "seed1": {
+    "lossless": 31998.1,
+    "lossy": 29443.2,
+    "mae": 4.4
+   },
+   "seed2": {
+    "lossless": 32018.7,
+    "lossy": 29466.4,
+    "mae": 4.5
+   }
+  },
+  "e5fourier_dfl": {
+   "seed0": {
+    "lossless": 32029.5,
+    "lossy": 29246.1,
+    "mae": 14.0
+   },
+   "seed1": {
+    "lossless": 32052.5,
+    "lossy": 29297.6,
+    "mae": 13.1
+   },
+   "seed2": {
+    "lossless": 32041.7,
+    "lossy": 29312.3,
+    "mae": 12.8
+   }
+  },
+  "e1full_mse": {
+   "seed0": {
+    "lossless": 31828.0,
+    "lossy": 29191.7,
+    "mae": 3.8
+   },
+   "seed1": {
+    "lossless": 31792.0,
+    "lossy": 29158.5,
+    "mae": 3.7
+   },
+   "seed2": {
+    "lossless": 31812.8,
+    "lossy": 29236.7,
+    "mae": 3.8
+   }
+  },
+  "tl_spo_a0.5": {
+   "seed0": {
+    "lossless": 31821.3,
+    "lossy": 29241.8,
+    "mae": 5.4
+   },
+   "seed1": {
+    "lossless": 31870.2,
+    "lossy": 29285.8,
+    "mae": 5.3
+   },
+   "seed2": {
+    "lossless": 31824.8,
+    "lossy": 29257.4,
+    "mae": 5.4
+   }
+  },
+  "tf_03": {
+   "seed0": {
+    "lossless": 31728.8,
+    "lossy": 29101.7,
+    "mae": 4.5
+   },
+   "seed1": {
+    "lossless": 31698.6,
+    "lossy": 29073.3,
+    "mae": 4.3
+   },
+   "seed2": {
+    "lossless": 31700.1,
+    "lossy": 29108.1,
+    "mae": 4.3
+   }
+  }
+ }
+}

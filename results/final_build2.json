@@ -1,5 +1,5 @@
 {
- "time": "2026-12-07 09:50:35",
+ "time": "2026-12-07 10:02:52",
  "source": "results/91_holdout2/holdout2.json (second look, rule 000-C)",
  "lossless": {
   "pick": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",

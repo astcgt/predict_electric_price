@@ -1,0 +1,24 @@
+{
+ "lossless": {
+  "pick": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "pick_total": 31825,
+  "incumbent_total": 31274,
+  "diff": 551,
+  "ci": [
+   38,
+   1571
+  ],
+  "pct": 1.76
+ },
+ "lossy": {
+  "pick": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25",
+  "pick_total": 29210,
+  "incumbent_total": 28735,
+  "diff": 475,
+  "ci": [
+   -7,
+   1415
+  ],
+  "pct": 1.65
+ }
+}

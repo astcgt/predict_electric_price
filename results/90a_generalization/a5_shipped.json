@@ -1,0 +1,148 @@
+{
+ "picks": {
+  "lossless": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "lossy": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25"
+ },
+ "transforms": {
+  "identity": {
+   "pick": {
+    "lossless": 90464.12,
+    "lossy": 81244.12
+   },
+   "mean7": {
+    "lossless": 89171.17,
+    "lossy": 79459.79
+   },
+   "pick_minus_mean7": {
+    "lossless": 1293,
+    "lossy": 1784
+   }
+  },
+  "x0.7": {
+   "pick": {
+    "lossless": 63269.63,
+    "lossy": 56866.44
+   },
+   "mean7": {
+    "lossless": 62419.82,
+    "lossy": 55621.86
+   },
+   "pick_minus_mean7": {
+    "lossless": 850,
+    "lossy": 1245
+   }
+  },
+  "x1.5": {
+   "pick": {
+    "lossless": 135449.61,
+    "lossy": 121708.78
+   },
+   "mean7": {
+    "lossless": 133756.76,
+    "lossy": 119189.69
+   },
+   "pick_minus_mean7": {
+    "lossless": 1693,
+    "lossy": 2519
+   }
+  },
+  "+20": {
+   "pick": {
+    "lossless": 91288.62,
+    "lossy": 77312.26
+   },
+   "mean7": {
+    "lossless": 90171.17,
+    "lossy": 75662.91
+   },
+   "pick_minus_mean7": {
+    "lossless": 1117,
+    "lossy": 1649
+   }
+  },
+  "+50": {
+   "pick": {
+    "lossless": 92655.16,
+    "lossy": 72135.19
+   },
+   "mean7": {
+    "lossless": 91671.17,
+    "lossy": 71752.26
+   },
+   "pick_minus_mean7": {
+    "lossless": 984,
+    "lossy": 383
+   }
+  }
+ },
+ "note": "dev 10 folds, seeds (0,1) ensemble per member; mean7 under the same transform",
+ "identity_control": {
+  "lossless": {
+   "identity_total": 90464.12,
+   "table_ens_total": 90464.12,
+   "diff": -0.0017
+  },
+  "lossy": {
+   "identity_total": 81244.12,
+   "table_ens_total": 81244.12,
+   "diff": -0.0038
+  }
+ },
+ "identity_control_pass": true,
+ "min_over_transforms_pick_minus_mean7": {
+  "lossless": 850,
+  "lossy": 383
+ },
+ "reference_from_90a": {
+  "identity": {
+   "tlspo_minus_mean7": {
+    "lossless": 1094,
+    "lossy": 1179
+   },
+   "old_combo_minus_mean7": {
+    "lossless": 1128,
+    "lossy": 1323
+   }
+  },
+  "x0.7": {
+   "tlspo_minus_mean7": {
+    "lossless": 708,
+    "lossy": 775
+   },
+   "old_combo_minus_mean7": {
+    "lossless": 706,
+    "lossy": 844
+   }
+  },
+  "x1.5": {
+   "tlspo_minus_mean7": {
+    "lossless": 611,
+    "lossy": 1036
+   },
+   "old_combo_minus_mean7": {
+    "lossless": 1436,
+    "lossy": 1972
+   }
+  },
+  "+20": {
+   "tlspo_minus_mean7": {
+    "lossless": 371,
+    "lossy": 261
+   },
+   "old_combo_minus_mean7": {
+    "lossless": 969,
+    "lossy": 1089
+   }
+  },
+  "+50": {
+   "tlspo_minus_mean7": {
+    "lossless": -2062,
+    "lossy": -3878
+   },
+   "old_combo_minus_mean7": {
+    "lossless": 872,
+    "lossy": -1054
+   }
+  }
+ }
+}
