@@ -61,5 +61,8 @@ year is 0 to +1 %. The full comparison of five strategy families, the hyper-para
 multi-way combinations is in `report/REPORT.md`; `results/91_holdout2/holdout2.json` holds every entrant's hold-out numbers.
 
 ## AI assistance
-Claude (Anthropic) was used to write the research code, run and log the experiments, and draft the internal experiment
-records; all team members reviewed the method and the code. The written course report is authored by the team.
+Claude (Anthropic), an AI assistant, was used to write the research code (the `bess/` package, the data-processing,
+training and evaluation scripts, and the two scheduler entry points), to run and log the experiments, to carry out the
+statistical analysis and model selection (paired block-bootstrap confidence intervals, hold-out comparisons, the final-pick
+rule), and to draft the internal experiment records and this README. All team members reviewed the method and the code.
+The written course report is authored by the team.
