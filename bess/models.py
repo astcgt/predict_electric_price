@@ -352,6 +352,6 @@ def _build(cfg, include_state=False):
                                 n_today=1 + len(cfg.get("today_channels") or []), cal_emb=bool(cfg.get("cal_emb", False)),
                                 revin=bool(cfg.get("revin", False)), patch=int(cfg.get("patch", 1)), fourier_hour=bool(cfg.get("fourier_hour", False)),
                                 ff=cfg.get("ff", "dense"), n_experts=int(cfg.get("n_experts", 4)), top_k=int(cfg.get("top_k", 2)),
-                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])],
+                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "sc": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])],
                                 out_affine=bool(cfg.get("out_affine", False)), peak_head=bool(cfg.get("peak_head", False)))
     raise ValueError(kind)

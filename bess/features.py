@@ -44,7 +44,7 @@ def fit_norm(market, train_days, robust=False, winsor=None):
 ASINH_SCALE = 20.0      # 100-P1: price -> asinh(price / 20): ~linear below 20 $/MWh, logarithmic for spikes
 
 
-TODAY_CHANNELS = ("m7", "s7", "med7", "y1", "fca", "dt")     # 090-E1 per-hour baseline channels (all from the nine inputs)
+TODAY_CHANNELS = ("m7", "s7", "med7", "y1", "fca", "dt", "sc")     # 090-E1 per-hour baseline channels (all from the nine inputs); 110 adds sc
 
 
 def today_extra(o, norm, channels):
@@ -66,6 +66,9 @@ def today_extra(o, norm, channels):
             cols.append(pp[:, 0])
         elif ch == "fca":
             cols.append(fc - pf.mean(1))
+        elif ch == "sc":                                                          # 110-N: 7-day isotonic supply-curve price at today's forecast
+            from .supply import supply_forecast
+            cols.append((supply_forecast(o, "iso") - norm["price_mean"]) / norm["price_std"])
         elif ch == "dt":
             wk = [((o["weekday"] - 1 - j) % 7) + 1 for j in range(1, 8)]          # weekday code of past day j (1 = Sunday)
             same = [j for j in range(7) if (wk[j] in (1, 7)) == (o["weekday"] in (1, 7))]

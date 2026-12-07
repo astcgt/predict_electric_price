@@ -1,0 +1,6 @@
+{
+ "pava_vs_sklearn_maxdiff": 1.7763568394002505e-15,
+ "legality_violations": 0,
+ "pwl_negative_slopes": 0,
+ "pass": true
+}

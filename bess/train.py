@@ -105,7 +105,7 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     aug = cfg.get("price_aug")                 # 100-R2: {"a": [lo, hi], "c": [lo, hi]} random affine price-level augmentation per batch
     if aug:
         assert cfg.get("target_mode", "mean") in ("mean", "resid_mean7") and not cfg.get("revin"), "price_aug: normalised-unit affine map assumes mean/std targets"
-        rk = torch.as_tensor([0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])], device=device)
+        rk = torch.as_tensor([0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "sc": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])], device=device)
         ag = torch.Generator(device="cpu"); ag.manual_seed(seed * 7919 + 5)
     n_out = len(cfg["quantiles"]) if cfg.get("quantiles") else cfg.get("n_out", 1)
     cfg = {**cfg, "n_out": n_out}
