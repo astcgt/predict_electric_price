@@ -14,7 +14,7 @@
   },
   "dst_handling": {
    "2024-03-10 (23 hours)": "course hour 3 = mean of OASIS hours 2 and 4 (43.833 = (45.826 + 41.839) / 2); other hours identical",
-   "2024-11-03 (25 hours)": "course hour 2 = mean of the two repeated 01:00 hours (31.937 = (31.932 + 31.942) / 2); other hours identical"
+   "2024-11-03 (25 hours)": "course hour 2 = mean of OASIS HE2 and HE25 (31.937 = (31.932 + 31.942) / 2; HE25 interpreted as the repeated 01:00 hour); other hours identical"
   }
  },
  "net_load": {

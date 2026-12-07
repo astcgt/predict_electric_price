@@ -7,7 +7,7 @@
 ## 結論句
 
 1. 老師的訓練資料是 CAISO 2024 年的公開資料：電價 = OASIS 日前市場 SP15 交易樞紐 LMP（8,784 小時中 8,782 小時逐值相同，另外 2 小時是夏令時間的插補／平均；initial_history 168／168 相同），淨負載 = CAISO Today's Outlook 的 net demand（抽 13 天 10 天逐值相同，3 天的差異都在 5 分鐘缺值或夏令時間的小時）；下載的公開檔只用來辨識來源，沒有進任何計算，查完已刪除（results/110_supply/provenance.json）。
-2. 第四階段兩輪（P4R1 66 組、P4R2 7 組）相對現任（090 提交組合，dev seed-mean 90,424／81,241）的巢狀配對增益沒有任何一組 ≥ Y_round（100／100；167／100）；兩輪連續無有效者 → 停止，提交不換；巢狀 dev lossless 90,357（96.41% oracle）、lossy 81,209（96.51%）。
+2. 第四階段兩輪（P4R1 66 組、P4R2 7 組）相對現任（090 提交組合，dev seed-mean 90,424／81,241）的巢狀配對增益沒有任何一組 ≥ Y_round（100／100；167／100）；兩輪連續無有效者 → 停止，提交不換（仍是現任，dev seed-mean 90,424／81,241）；巢狀池子分數 lossless 90,357（96.41% oracle）、lossy 81,209（96.51%，含未採用候選的逐折挑選）。
 3. 7 天局部供給曲線的 MAE 比 mean7 低 2.3～3.8 $/MWh，但收益沒有更好（isotonic 比 mean7 少 4,101／2,001；最好的 sc_pwl_h −171／+676）；把它當神經骨幹的輸入通道，四個骨幹都變差 307～878；現任在 282 個 dev 天沒有一天虧錢、lossless 交易時 100% 在功率上限，四個信心訊號與當日後悔的 Spearman ρ 在 −0.03～+0.12，信心閘門混合 +5～−422、部位縮放 −8,250～−20,002；巢狀 Caruana 跟所有成員組合 −306／−150。
 
 ## 一、方法
@@ -33,18 +33,18 @@
   - results/100_TERMINAL_ROBUST_RETRAIN_CONCLUSION_AUDIT.md 的 R1：相容，保形箱型穩健 DP 全部 ≤ −307；本階段的部位縮放是更直接的同類，−8,250 以下，與「收益 × c」的算術一致。
   - bess/combo.py 的 saa_scheduler 註解（090-G4，確定性等價）：相容，線性收益下最適決策只依期望價格；C3 顯示現任已貼著功率上限，沒有加碼空間。
   - results/060_DIAGNOSTICS_CONCLUSION_AUDIT.md（Exp12，MAE 與收益脫鉤）：相容，供給曲線 MAE 比 mean7 低 2.3～3.8 卻少賺，原因是平手與谷底小時命中率（results/110_supply/m_diag.json）。
-  - results/90h_combo/table.json：相容，多路混合是唯一曾有效的改動；本階段把新成員加進同一路線（MB、替換、Caruana）都沒有超過現任，Caruana 樣本內 −27／+17 顯示現任已是這個成員池的局部最佳。
+  - results/90h_combo/table.json：相容，多路混合是唯一曾有效的改動；本階段把新成員加進同一路線（MB、替換、Caruana）都沒有超過現任，Caruana 從頭貪婪選擇在樣本內也只有 −27／+17，沒有找到比現任更好的組合（現任權重同為 1/8 的倍數、成員都在池內，貪婪路徑沒有走到它）。
   - CAISO 2024 年市場監測報告（電價跟著天然氣價格走，2024 年西部天然氣價格比 2023 年低一半以上；電池使傍晚價格下降）：相容，1 月斜率最高（4.08）、7–9 月 R² 最低（0.30–0.36）與這個機制一致；只用來解釋，不是資料。
   - 課程 PDF（只能用老師給的資料擬合）：相容，外部檔只用於辨識來源，閘門 G5 grep 0 筆。
 
 ## 四、邏輯
 
 1. 候選有效 = 巢狀({現任, 候選}) − 現任原始 ≥ Y_round；P4R1 0 組、P4R2 0 組 → 兩輪連續無有效者 → 停止；沒有候選過關卡 (i)，所以不跑前向鏈折，提交不換（證據：results/110_rounds.json 的 rounds.P4R1、rounds.P4R2 與 stop）。
-2. 控制：ctrl:incumbent（MB 與組合框架）、ctrl:C1_a0、ctrl:C2_c1 與 90r3 的 /ens 表差 ≤ 1.82e-12；ctrl:mean7 與 headroom 表差 0.0045 ≤ 0.01；所有候選 ≤ oracle → 包裝層與重算路徑可比（證據：results/110_mb/table.json、results/110_conf/table.json、results/110_supply/table.json、results/110_combo/table.json 的 gates）。
+2. 控制：ctrl:incumbent（MB 與組合框架）、ctrl:C1_a0、ctrl:C2_c1 與 90r3 的 /ens 表差 ≤ 1.82e-12；ctrl:mean7 與 headroom 表差 0.0045 ≤ 0.01；所有候選 ≤ oracle（G2）；所有排程都經 project() 投影到可行域後才結算（G1）→ 包裝層與重算路徑可比（證據：results/110_mb/table.json、results/110_conf/table.json、results/110_supply/table.json、results/110_combo/table.json 的 gates）。
 3. M 成員只讀九個合法輸入（改掉當天真實價格與淨負載，預測不變，0 次違規）、PAVA 與 sklearn 相同（差 1.8e-15）→ 供給曲線成員沒有洩漏（證據：results/110_supply/tests.json）。
-4. 供給曲線 MAE 較低但收益較低 ← 平坦段使 37.5% 的小時平手、谷底命中率 0.25 對 mean7 0.39；加逐小時殘差後平手 0、命中率 0.35–0.40、收益回到 mean7 附近（證據：results/110_supply/m_diag.json、results/110_rounds.json 的 gain_raw_vs_backbone）。
+4. 供給曲線 MAE 較低但收益較低：isotonic 四個變體相對 mean7 −1,623～−4,101，其中加逐小時殘差的兩個平手 0、谷底命中率 0.35–0.40 仍少賺 2,988～3,250／1,623～1,794 → 平手（無殘差版 37.5%、谷底命中 0.25）不是唯一原因，確切原因未分解；只有分段線性＋逐小時殘差回到 mean7 附近（−171～−274／+277～+676）（證據：results/110_supply/m_diag.json、results/110_rounds.json 的 gain_raw_vs_backbone）。
 5. 信心：282 天虧損日 0、後悔總和 2,102／2,077 美元；四個訊號 ρ −0.03～+0.12 → 沒有訊號達到「有資訊」；C1／C1b ≤ +5、C2 −8,250～−20,002；lossless 交易小時 100% 在功率上限、每天 ≥ 1 個完整循環 → 「信心低就保守」只有代價、「信心高就加碼」沒有空間（證據：results/110_conf/diagnostic.json、results/110_conf/table.json、results/110_conf/c3_leverage.json）。
-6. 跟所有成員組合：Caruana 的權重在每個外層折只用其他 9 折選（巢狀；G4 由程式結構保證：選擇用 train = 其他 9 折）→ −306／−150；同一程序用全部 10 折選出的權重樣本內 −27／+17、樂觀 166～632 美元（證據：results/110_combo/table.json、results/110_combo/insample.json、results/110_combo/caruana.json）。
+6. 跟所有成員組合：Caruana 的權重在每個外層折只用其他 9 折選（巢狀；G4 由程式結構保證：選擇時 train = 其他 9 折；預先註冊寫的是 assert，實作沒有另寫 assert，照實記）→ −306／−150；同一程序用全部 10 折選出的權重樣本內 −27／+17、樂觀 166～632 美元（證據：results/110_combo/table.json、results/110_combo/insample.json、results/110_combo/caruana.json）。
 7. 資料來源：價格 8,782／8,784 小時逐值相同、2 小時夏令時間插補／平均、initial_history 168／168；淨負載 13 天抽樣 10 天相同 → 課程資料是 CAISO 2024 年公開資料；外部檔沒有被任何程式讀取（grep 0 筆）（證據：results/110_supply/provenance.json）。
 8. 價格敏感度：日內斜率 2.60 $/MWh／GW、電池 2.5 MW 的影響 0.0065 $/MWh → 電池是價格接受者，「用多少電拉動多少價格」只能當預測特徵用（證據：results/110_supply/elasticity.json、report/figures/fig18_supply_curve.png）。
 
@@ -58,6 +58,7 @@
 ## 六、不能宣稱
 
 - 不能說「用了外部資料」或「用 CAISO 資料驗證了模型」：外部檔只用來辨識來源，沒有進任何訓練、調參、選模或評估，查完已刪除；也不能說測試集「就是」CAISO 的某一年，只能說「最可能是 CAISO 的另一段期間」。
+- 不能說 isotonic 少賺「是因為平手」：沒有平手的 isotonic 版本也少賺，原因未分解。
 - 不能說「供給曲線沒用」：只能說在 7 天局部擬合、這 8 種形式、以及當作一個輸入通道的設定下，收益沒有超過現任；它的 MAE 確實比 mean7 低。
 - C0 的相關不是因果；本資料沒有虧損日，所以「虧損日 AUC」無法計算，只能說「後悔與訊號不相關」。
 - 不能說「預測信心在任何情況都沒用」：在虧損日多、或有交易成本／風險偏好的設定下結論可能不同；本題的目標是風險中立的總收益、電池容量小、價格外生。
