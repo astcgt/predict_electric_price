@@ -31,6 +31,7 @@ HO = ROOT / "results/80_holdout"
 B = ("lossless", "lossy")
 HEAD = json.load(open(ROOT / "results/00_headroom/headroom.json"))["table"]
 MAX_NEW = 4
+COMBO_EXPS = {"90h_combo": {"ctrl", "g3", "g4", "h"}, "90r3_refine": {"r3"}}   # combination experiments: entrant name -> static spec via 90h_combo.static_specs
 rng = np.random.default_rng(0)
 
 
@@ -81,9 +82,9 @@ def prepare():
         chosen = [n for n in order if cands[n]["effective"] or cands[n]["gain_nested_pair"] > 0][:MAX_NEW]
         for n in chosen:
             exp, cname = n.split("/", 1)
-            if exp == "90h_combo":
-                spec_static = h.static_specs(mem, {"ctrl", "g3", "g4", "h"}).get(cname)
-                e = {"name": n, "kind": "combo", "battery": b, "spec": spec_static, "fitted": spec_static is None, "why": "effective" if cands[n]["effective"] else "top nested-pair gain",
+            if exp in COMBO_EXPS:
+                SS = h.static_specs(mem, COMBO_EXPS[exp]); spec_static = SS.get(cname, SS.get(f"{cname}@{b}"))   # R3 names may carry a battery selector
+                e = {"name": n, "kind": "combo", "exp": exp, "battery": b, "spec": spec_static, "fitted": spec_static is None, "why": "effective" if cands[n]["effective"] else "top nested-pair gain",
                      "gain_nested_pair": cands[n]["gain_nested_pair"]}
                 for alias in spec_members(spec_static or {}) | (set(mem) if spec_static is None else set()):
                     if alias not in ("tf03", "tlspo"):
@@ -160,7 +161,7 @@ def evaluate():
     h = h_mod(); mem = h.members_table()
     m = load_market(); sp = split(); hold = sp["holdout_blocks"]
     mean7 = lambda obs: np.stack([o["past_realized_da_prices"].mean(1) for o in obs])[:, None, :, None]
-    table90 = json.load(open(ROOT / "results/90h_combo/table.json"))["table"] if (ROOT / "results/90h_combo/table.json").exists() else {}
+    tables = {ex: json.load(open(ROOT / "results" / ex / "table.json"))["table"] for ex in COMBO_EXPS if (ROOT / "results" / ex / "table.json").exists()}
     res = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "note": "second look at the hold-out (first: 80_holdout, 2026-12-07); CIs carry second-look selection bias", "batteries": {}}
     for b in B:
         base = np.concatenate([run_rollout(pto_scheduler(mean7, b), m, d, b)["daily_revenue"] for d in hold])
@@ -179,7 +180,7 @@ def evaluate():
             elif e["kind"] == "model":
                 rows[n] = daily_from_dir(hashed_dir(OUT, e["holdout_name"]), b); dev_tot[n] = e["dev_total_ens"]
             else:
-                cname = n.split("/", 1)[1]
+                cexp, cname = n.split("/", 1); table90 = tables.get(cexp, {})
                 spec = e["spec"] if not e["fitted"] else refit_spec(h, cname, b, mem)
                 out_dir = OUT / f"combo_{cname.replace(':', '_').replace('+', '-')}_{b}"; out_dir.mkdir(exist_ok=True)
                 daily = []

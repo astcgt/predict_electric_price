@@ -199,17 +199,18 @@ def static_specs(mem, groups):
         # R3 (prereg 090): refine ONLY the member sets of the R2-effective candidates: simplex step 0.125, excluding the
         # step-0.25 points already scored in R2 (both batteries get the same grid; scoring is per battery).
         R = json.load(open(ROOT / "results/90_rounds.json"))["rounds"]["R2"]["batteries"]
-        sets = set()
+        sets = {}                                   # member set -> batteries in which it was R2-effective
         for b in B:
             for n in R[b]["effective"]:
                 cname = n.split("/", 1)[1]
                 if cname.startswith("h") and ":" in cname:
-                    sets.add(tuple(cname.split(":")[1].split("+")))
+                    sets.setdefault(tuple(cname.split(":")[1].split("+")), set()).add(b)
         for combo in sorted(sets):
+            suffix = "" if len(sets[combo]) == len(B) else "@" + next(iter(sets[combo]))   # score only where the set was effective
             for w in simplex_grid(len(combo), 0.125):
                 if all(abs(x * 4 - round(x * 4)) < 1e-9 for x in w):
                     continue
-                S[f"r3h{len(combo)}:" + "+".join(combo) + ":" + "_".join(f"{x:g}" for x in w)] = {"type": "weighted", "parts": [part(n) for n in combo], "weights": list(w)}
+                S[f"r3h{len(combo)}:" + "+".join(combo) + ":" + "_".join(f"{x:g}" for x in w) + suffix] = {"type": "weighted", "parts": [part(n) for n in combo], "weights": list(w)}
     if "h" in groups:
         for k in (2, 3, 4):
             for combo in itertools.combinations(names, k):

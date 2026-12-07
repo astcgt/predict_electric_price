@@ -14,7 +14,7 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 B = ("lossless", "lossy")
 
 
-def fig6_ceiling():
+def fig10_ceiling():
     c = json.load(open(ROOT / "results/90b_ceiling/ceiling.json"))
     fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
     for ax, b in zip(axes, B):
@@ -31,10 +31,10 @@ def fig6_ceiling():
     fig.suptitle("Residual-scaling ceiling: price_hat(k) = truth + k * (OOF forecast - truth), daily LP/MILP rollout", fontsize=9, y=1.0)
     fig.text(0.5, 0.005, "k = fraction of the forecast error kept  (1 = current model, 0 = perfect day-ahead forecast)", ha="center", fontsize=8)
     fig.subplots_adjust(bottom=0.2)
-    fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(FIG / "fig6_ceiling_curve.png", dpi=160); plt.close(fig); print("fig6")
+    fig.tight_layout(rect=(0, 0.04, 1, 1)); fig.savefig(FIG / "fig10_ceiling_curve.png", dpi=160); plt.close(fig); print("fig10")
 
 
-def fig7_hpsearch():
+def fig11_hpsearch():
     rows = []
     for f in glob.glob(str(ROOT / "results/90c_hpsearch/*/summary.json")):
         s = json.load(open(f)); t = s["totals"]
@@ -60,10 +60,10 @@ def fig7_hpsearch():
             ax.text(0.5, lo + 60, f"{n_below} configs below axis", fontsize=7, color=PAL["control"], ha="center")
     axes[0].set_ylabel("dev total revenue ($, 282 days, seed-mean)")
     fig.suptitle("Random hyper-parameter search (96 configs, 2 seeds x 10 folds): no config reaches tl_spo + Y_round", fontsize=9, y=1.0)
-    fig.tight_layout(); fig.savefig(FIG / "fig7_hpsearch.png", dpi=160); plt.close(fig); print("fig7")
+    fig.tight_layout(); fig.savefig(FIG / "fig11_hpsearch.png", dpi=160); plt.close(fig); print("fig11")
 
 
-def fig8_rounds():
+def fig12_rounds():
     p = ROOT / "results/90_rounds.json"
     if not p.exists():
         return
@@ -81,10 +81,10 @@ def fig8_rounds():
         ax.axhline(ceil, color=PAL["control"], lw=1, ls=":"); ax.text(-0.4, ceil + 0.05, f"perfect daily forecast {ceil}%", fontsize=7, color=PAL["control"])
         ax.set_ylim(95.5, 99.6); ax.set_xticks(range(len(xs))); ax.set_xticklabels(xs); ax.set_title(f"{b}: nested-dev score, % of oracle", fontsize=9)
     axes[0].set_ylabel("% of full-period oracle (nested dev)")
-    fig.tight_layout(); fig.savefig(FIG / "fig8_rounds.png", dpi=160); plt.close(fig); print("fig8")
+    fig.tight_layout(); fig.savefig(FIG / "fig12_rounds.png", dpi=160); plt.close(fig); print("fig12")
 
 
-def fig9_holdout2():
+def fig13_holdout2():
     p = ROOT / "results/91_holdout2/holdout2.json"
     if not p.exists():
         return
@@ -101,10 +101,10 @@ def fig9_holdout2():
         ax.set_yticks(range(len(rows))); ax.set_yticklabels([r["entrant"].replace("90h_combo/", "").replace("90c_hpsearch/", "")[:38] for r in rows], fontsize=7)
         ax.set_title(f"{b}: hold-out paired difference vs D = {x['D'].replace('90h_combo/', '')[:30]} (84 days, 7-day block bootstrap 95% CI)", fontsize=8)
         ax.set_xlabel("$ over 84 days"); ax.set_xlim(left=min(r["vs_D"]["ci"][0] for r in rows) - 100, right=max(r["vs_D"]["ci"][1] for r in rows) + 900)
-    fig.tight_layout(); fig.savefig(FIG / "fig9_holdout2.png", dpi=160); plt.close(fig); print("fig9")
+    fig.tight_layout(); fig.savefig(FIG / "fig13_holdout2.png", dpi=160); plt.close(fig); print("fig13")
 
 
 if __name__ == "__main__":
-    which = sys.argv[1:] or ["6", "7", "8", "9"]
+    which = sys.argv[1:] or ["10", "11", "12", "13"]
     for w in which:
-        {"6": fig6_ceiling, "7": fig7_hpsearch, "8": fig8_rounds, "9": fig9_holdout2}[w]()
+        {"10": fig10_ceiling, "11": fig11_hpsearch, "12": fig12_rounds, "13": fig13_holdout2}[w]()
