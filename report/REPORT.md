@@ -355,7 +355,7 @@
 ## 附錄 A：流程與工具
 - 所有 GPU 工作經 `gpusched` 排程（佇列、顯存帳、自動分卡），`preflight` 檢查後才排；每個會產生結論的步驤先寫預先註冊並 commit，跑完寫結論稽核（`postflight --check` 全過才寫進本檔）。
 - 訓練每 `ckpt_every` 個 epoch 存檢查點，`run_cv.py` 可重啟續跑；每折每種子結果獨立落檔。
-- 帳號層級 keepalive 已覆蓋 Claude 對話、GPU 工作與 gpusched 佇列（24 小時閒置清除器不會觸發）。
+- 帳號層級 keepalive 已覆蓋互動式工作階段、GPU 工作與 gpusched 佇列（24 小時閒置清除器不會觸發）。
 - 修正紀錄：S3 第一版損失函數少一個負號（閘門 G2 抓到，作廢重跑，見 030 附錄 B）；S4 的 CVaR 只實作無損版；`gpu_workers` 曾由 8 調到 12 但因使用率門檻實際並行仍為 8。
 
 ## 附錄 B：對結果的保留

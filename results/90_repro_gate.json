@@ -51,7 +51,7 @@
   }
  ],
  "time": "2026-12-07 10:29:03",
- "ref": "/tmp/claude-1024/s/145127377424/scratchpad/ref_preds_all.npz",
+ "ref": "<scratch>/ref_preds_all.npz",
  "phase3_recheck_2026-12-07": {
   "code_state": "bess/ patched for 100 (GridDP terminal/asymmetric prices, features robust/asinh/winsor/hist_clip, models out_affine/peak_head, train price_aug/recency/mse+shape/peak_lambda, dfl sample weights, deploy hist_clip); all options off by default",
   "folds_checked": [
