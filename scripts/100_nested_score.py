@@ -22,6 +22,13 @@ ROUNDS = {"P3R1": ("100_terminal", "100_robust", "100_prep", "100_head"),
 INCUMBENT = {"lossless": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
              "lossy": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25"}
 NOT_SUBMITTABLE_PREFIX = ("100_retrain/D2:",)
+# amendment 2 item 1: single-model variants (name "<backbone>__<variant>") are also read against their own backbone
+BACKBONE = {"tf_03": "10_s1/tf_03", "dfl_44": "90c_hpsearch/dfl_44", "e1full_mse": "90e_embed/e1full_mse", "e5fourier_dfl": "90e_embed/e5fourier_dfl"}
+
+
+def backbone_of(name):
+    short = name.split("/", 1)[1]
+    return BACKBONE.get(short.split("__")[0]) if "__" in short else None
 HEAD = json.load(open(ROOT / "results/00_headroom/headroom.json"))["table"]
 ORACLE = {b: sum(HEAD[f"{b}|dev_fold_{i}"]["oracle_full"] for i in range(10)) for b in B}
 
@@ -98,6 +105,12 @@ def score_round(rname, old, rounds_done):
                         "seed_absdiff": round(abs(rpool[n][b]["seeds"]["0"] - rpool[n][b]["seeds"]["1"]), 1) if {"0", "1"} <= set(rpool[n][b]["seeds"]) else None,
                         "effective": bool(pair_total - inc_raw >= Y), "pct_oracle_raw": round(100 * raw / ORACLE[b], 2),
                         "not_submittable": n.startswith(NOT_SUBMITTABLE_PREFIX)}
+            bb = backbone_of(n)
+            if bb and bb in T_old:
+                bb_raw = float(sum(T_old[bb])); bb_pair, bb_picks = nested({bb: T_old[bb], n: vals})
+                cands[n].update({"backbone": bb, "backbone_raw": round(bb_raw), "gain_raw_vs_backbone": round(raw - bb_raw),
+                                 "gain_nested_pair_vs_backbone": round(bb_pair - bb_raw), "picked_vs_backbone_in_folds": sum(p == n for p in bb_picks),
+                                 "effective_vs_backbone": bool(bb_pair - bb_raw >= Y)})
         old_total, old_picks = nested(T_old)
         prev_total, _ = nested(T_prev)
         all_total, all_picks = nested({**T_prev, **T_r})
@@ -113,6 +126,8 @@ def score_round(rname, old, rounds_done):
             "sanity_nested_le_rawbest_old": bool(old_total <= max(sum(v) for v in T_old.values()) + 1e-6),
             "best_raw_candidate": best_raw, "best_raw_total": round(sum(T_r[best_raw])) if best_raw else None,
             "n_effective": len(eff), "effective": eff, "effective_submittable": [n for n in eff if not cands[n]["not_submittable"]],
+            "effective_vs_backbone": sorted([n for n, c in cands.items() if c.get("effective_vs_backbone")], key=lambda n: -cands[n]["gain_nested_pair_vs_backbone"]),
+            "best_vs_backbone": sorted([n for n in cands if "gain_nested_pair_vs_backbone" in cands[n]], key=lambda n: -cands[n]["gain_nested_pair_vs_backbone"])[:8],
             "top10_raw": sorted(cands, key=lambda n: -cands[n]["raw_total"])[:10], "candidates": cands}
     return out
 
@@ -133,6 +148,8 @@ def main():
             x = res["batteries"][b]
             print(f"  {b}: Y={res['Y_round'][b]['value']} incumbent {x['incumbent_raw']} | nested old {x['nested_old_pool']} -> after round {x['nested_after_round']} "
                   f"(gain {x['round_pool_gain']}, {x['pct_oracle_nested_after']}% oracle, {x['distance_to_99']} to 99%) | effective {x['n_effective']}: {x['effective'][:6]} | best raw {x['best_raw_candidate']} {x['best_raw_total']}")
+            print(f"    vs own backbone: effective {len(x['effective_vs_backbone'])}: {x['effective_vs_backbone'][:6]}; best: " +
+                  ", ".join(f"{n.split('/')[1]} {x['candidates'][n]['gain_nested_pair_vs_backbone']:+d}" for n in x['best_vs_backbone'][:5]))
     seq = [any(rounds["rounds"][r]["batteries"][b]["n_effective"] > 0 for b in B) for r in ROUNDS if r in rounds["rounds"]]
     rounds["stop"] = {"rounds_scored": len(seq), "effective_by_round": seq,
                       "two_futile_in_a_row": any(not seq[i] and not seq[i + 1] for i in range(len(seq) - 1)),

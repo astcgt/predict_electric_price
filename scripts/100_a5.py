@@ -109,8 +109,11 @@ def main():
     ctrl_inc = max(abs(res["transforms"][t]["incumbent"][b] - ref[t]["pick"][b]) for t in TRANSFORMS for b in B)
     T = json.load(open(ROOT / "results/100_robust/table.json"))["table"]
     ctrl_r1 = max(abs(res["transforms"]["identity"][v][b] - sum(x[b] for k, x in T[v]["folds"].items() if k.endswith("/ens"))) for v in R1 for b in B)
-    res["controls"] = {"incumbent_vs_a5_shipped_max_abs_diff": round(ctrl_inc, 4), "r1_identity_vs_table_max_abs_diff": round(ctrl_r1, 4),
-                       "pass": bool(ctrl_inc <= 0.01 and ctrl_r1 <= 0.01)}
+    # hard control: the incumbent must reproduce a5_shipped.json under every transform (same CPU re-inference path). The R1 identity
+    # difference to the table is reported only: the table was built from stored GPU predictions, this script re-infers on CPU
+    # (prereg amendment 2, item 7).
+    res["controls"] = {"incumbent_vs_a5_shipped_max_abs_diff": round(ctrl_inc, 4), "r1_identity_vs_table_max_abs_diff_reported_only": round(ctrl_r1, 4),
+                       "pass": bool(ctrl_inc <= 0.01)}
     res["min_over_transforms_minus_mean7"] = {k: {b: min(res["transforms"][t]["minus_mean7"][k][b] for t in TRANSFORMS) for b in B}
                                               for k in res["transforms"]["identity"]["minus_mean7"]}
     res["plus50_minus_mean7"] = {k: res["transforms"]["+50"]["minus_mean7"][k] for k in res["transforms"]["+50"]["minus_mean7"]}

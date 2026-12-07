@@ -80,7 +80,7 @@ def main():
     over = [(n, k, b) for n in table for k, v in table[n]["folds"].items() for b in B if v[b] > HEAD[f"{b}|{k.split('/')[0]}"]["oracle_full"] + 0.01]
     rec = write_table(OUT, table, {"ctrl_repro": ctrl_ok, "complete": len(allres) == 10, "oracle_ge_all": not over},
                       {"ctrl_max_abs_diff": max(ens_diffs) if ens_diffs else None, "ctrl_max_abs_diff_all_cells": max(diffs) if diffs else None, "over_oracle": over[:10], "control_names": ["R0:ctrl"], "n_folds": len(allres),
-                       "note": "lossless GridDP(1.0, 0.0125) with split sell/buy prices (exact objective; two seed-1 cells differ from the table's LP by tie-breaking only, <= $2.53); lossy exact MILP with split prices"})
+                       "note": "lossless GridDP(1.0, 0.0125) with split sell/buy prices (exact for the lossless objective); lossy exact MILP with split prices. Two lossless seed-1 cells differ from the 90r3 table (<= $2.53) because that table's per-seed cells came from CPU re-inference while this one uses the stored GPU predictions (see results/100_terminal/check.json (c))"})
     tot = {n: {b: sum(v[b] for k, v in table[n]["folds"].items() if k.endswith("/ens")) for b in B} for n in table}; base = tot["R0:ctrl"]
     print(f"ctrl max|diff| /ens {rec['ctrl_max_abs_diff']} (all cells {rec['ctrl_max_abs_diff_all_cells']}): {'PASS' if ctrl_ok else 'FAIL'}")
     for n in sorted(tot, key=lambda n: -(tot[n]["lossy"] - base["lossy"])):
