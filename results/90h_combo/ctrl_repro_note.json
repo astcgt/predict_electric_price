@@ -1,0 +1,7 @@
+{
+ "time": "2026-12-07 08:43",
+ "gate": "ctrl_repro (each member evaluated alone through the combination framework must equal the stored single-model fold revenue within $0.01)",
+ "result": "11 of 12 member x battery controls exact (max_abs_diff 0.0 over 10 folds x 3 seed-variants); ebest|lossy (90e_embed/e1full_mse) differs in one cell: dev_fold_6/ens +3.017 (9682.685 vs stored 9679.668; 0.03% of the fold)",
+ "cause_verified": "Stored *_pred.npy / *_ens.json were produced on the GPU; CPU re-inference differs by <= 6.8e-3 $/MWh (seed0 6.76e-3, seed1 6.80e-3). Both single seeds reproduce the stored lossy and lossless revenue exactly; the 2-seed mean on fold 6 flips one MILP (lossy) binary decision. The reference evaluator (bess.cv.evaluate_forecaster on CPU, same path as scripts/90_repro_gate.py) gives 9682.685 = the combination framework's number, so the framework is consistent with the reference; the $3.02 is GPU-vs-CPU rounding in the stored value, not an evaluation error.",
+ "decision": "R2 combination results stand; the discrepancy (3.02) is 3% of Y_round (100) and is carried as a caveat in the report and the conclusion audit. DONE marker not rewritten by aggregate() (gate flag stays False on purpose)."
+}

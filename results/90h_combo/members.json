@@ -1,0 +1,18 @@
+{
+ "cbest": {
+  "lossless": "90c_hpsearch/dfl_44",
+  "lossy": "90c_hpsearch/dfl_44"
+ },
+ "d1best": {
+  "lossless": "90d_moe/moe4k2_dfl",
+  "lossy": "90d_moe/moe4k2_dfl"
+ },
+ "ebest": {
+  "lossless": "90e_embed/e5fourier_dfl",
+  "lossy": "90e_embed/e1full_mse"
+ },
+ "gbest": {
+  "lossless": "90g_lit/rank_l3.0",
+  "lossy": "90g_lit/rank_l0.3"
+ }
+}

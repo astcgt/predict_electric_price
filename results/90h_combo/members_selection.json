@@ -1,0 +1,46 @@
+{
+ "cbest": {
+  "n_complete": 96,
+  "lossless": {
+   "name": "dfl_44",
+   "seed_mean": 90158
+  },
+  "lossy": {
+   "name": "dfl_44",
+   "seed_mean": 80991
+  }
+ },
+ "d1best": {
+  "n_complete": 6,
+  "lossless": {
+   "name": "moe4k2_dfl",
+   "seed_mean": 90219
+  },
+  "lossy": {
+   "name": "moe4k2_dfl",
+   "seed_mean": 80643
+  }
+ },
+ "ebest": {
+  "n_complete": 16,
+  "lossless": {
+   "name": "e5fourier_dfl",
+   "seed_mean": 90265
+  },
+  "lossy": {
+   "name": "e1full_mse",
+   "seed_mean": 80906
+  }
+ },
+ "gbest": {
+  "n_complete": 9,
+  "lossless": {
+   "name": "rank_l3.0",
+   "seed_mean": 89960
+  },
+  "lossy": {
+   "name": "rank_l0.3",
+   "seed_mean": 80534
+  }
+ }
+}
