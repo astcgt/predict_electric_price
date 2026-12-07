@@ -1,0 +1,86 @@
+{
+ "lossless": {
+  "spec": {
+   "type": "weighted",
+   "parts": [
+    {
+     "type": "member",
+     "name": "cbest"
+    },
+    {
+     "type": "member",
+     "name": "ebest"
+    },
+    {
+     "type": "anchor",
+     "kind": "daytype"
+    }
+   ],
+   "weights": [
+    0.375,
+    0.5,
+    0.125
+   ]
+  },
+  "members": {
+   "cbest": [
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed0.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed1.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed2.pt.final"
+   ],
+   "ebest": [
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed0.pt.final",
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed1.pt.final",
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed2.pt.final"
+   ]
+  },
+  "dev_name": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125"
+ },
+ "lossy": {
+  "spec": {
+   "type": "weighted",
+   "parts": [
+    {
+     "type": "member",
+     "name": "tlspo"
+    },
+    {
+     "type": "member",
+     "name": "cbest"
+    },
+    {
+     "type": "member",
+     "name": "ebest"
+    },
+    {
+     "type": "anchor",
+     "kind": "daytype"
+    }
+   ],
+   "weights": [
+    0.125,
+    0.25,
+    0.375,
+    0.25
+   ]
+  },
+  "members": {
+   "cbest": [
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed0.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed1.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed2.pt.final"
+   ],
+   "ebest": [
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed0.pt.final",
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed1.pt.final",
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed2.pt.final"
+   ],
+   "tlspo": [
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed0.pt.final",
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed1.pt.final",
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed2.pt.final"
+   ]
+  },
+  "dev_name": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25"
+ }
+}

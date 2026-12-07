@@ -65,30 +65,179 @@ class NBeatsXLite(nn.Module):
         return out.view(-1, self.horizon, 24, self.n_out)
 
 
+# --------------------------------------------------------------------------- 090-I: "time series as image" CNN families
+def _ctx(x, include_state):
+    parts = [x["cal"], x["extra"]] + ([x["soc"], x["days_remaining"]] if include_state else [])
+    return torch.cat(parts, 1)
+
+
+class HistGridCNN(nn.Module):
+    """2D CNN on the history grid 'image': rows = days (yesterday .. k days ago, then today), cols = 24 hours, channels =
+    [net-load forecast, realised net load, price, is_today]. Today's row carries only the forecast (load/price = 0, mask = 1).
+    Two 3x3 conv layers, then a (k+1)x1 conv collapses the day axis -> per-hour features -> linear head (+ context)."""
+    def __init__(self, hist_days, ch=32, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.conv = nn.Sequential(nn.Conv2d(4, ch, 3, padding=1), nn.GELU(), nn.Conv2d(ch, 2 * ch, 3, padding=1), nn.GELU(),
+                                  nn.Conv2d(2 * ch, 2 * ch, (hist_days + 1, 1)), nn.GELU())           # -> (B,2ch,1,24)
+        self.ctx = nn.Linear(CAL_DIM + 50 + (2 if include_state else 0), 2 * ch)
+        self.head = nn.Sequential(nn.Dropout(dropout), nn.Conv1d(2 * ch, 2 * ch, 3, padding=1), nn.GELU(), nn.Conv1d(2 * ch, horizon * n_out, 1))
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"]                                                                   # (B,k,24,3)
+        today = torch.cat([x["today"][:, :, :1], torch.zeros(B, 24, 2, device=hist.device)], -1)[:, None]   # (B,1,24,3)
+        img = torch.cat([hist, today], 1)                                                  # (B,k+1,24,3)
+        mask = torch.zeros(B, self.k + 1, 24, 1, device=hist.device); mask[:, -1] = 1.0
+        img = torch.cat([img, mask], -1).permute(0, 3, 1, 2)                               # (B,4,k+1,24)
+        h = self.conv(img).squeeze(2)                                                      # (B,2ch,24)
+        h = h + self.ctx(_ctx(x, self.include_state))[:, :, None]
+        return self.head(h).permute(0, 2, 1).reshape(B, self.horizon, 24, self.n_out)
+
+
+def gasf(series):
+    """Gramian Angular Summation Field (Wang & Oates 2015). series (B,L) -> (B,L,L): cos(phi_i + phi_j), phi = arccos of the
+    series min-max rescaled to [-1,1] within each window."""
+    lo, hi = series.min(1, keepdim=True).values, series.max(1, keepdim=True).values
+    z = (2 * (series - lo) / (hi - lo).clamp(min=1e-6) - 1).clamp(-1 + 1e-6, 1 - 1e-6)
+    phi = torch.arccos(z)
+    return torch.cos(phi[:, :, None] + phi[:, None, :])
+
+
+class GAFCNN(nn.Module):
+    """Time series -> images -> CNN: channel 0 = GASF of the last 24k hours of realised prices (chronological), channel 1 =
+    GASF of the matching net-load forecasts, channel 2 = GASF of the series [forecasts of the last 24(k-1) h, today's 24 h
+    forecast] (same length). Strided convs -> 4x4 pooled features + context -> 24 outputs."""
+    def __init__(self, hist_days, ch=16, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.conv = nn.Sequential(nn.Conv2d(3, ch, 5, stride=2, padding=2), nn.GELU(), nn.Conv2d(ch, 2 * ch, 3, stride=2, padding=1), nn.GELU(),
+                                  nn.Conv2d(2 * ch, 4 * ch, 3, stride=2, padding=1), nn.GELU(), nn.AdaptiveAvgPool2d(4))
+        self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(4 * ch * 16 + CAL_DIM + 50 + (2 if include_state else 0) + 48, 256), nn.GELU(),
+                                  nn.Dropout(dropout), nn.Linear(256, horizon * 24 * n_out))
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"].flip(1)                                                           # chronological: k days ago .. yesterday
+        price = hist[..., 2].reshape(B, -1); fc = hist[..., 0].reshape(B, -1)
+        fc_today = torch.cat([hist[:, 1:, :, 0].reshape(B, -1), x["today"][:, :, 0]], 1)
+        img = torch.stack([gasf(price), gasf(fc), gasf(fc_today)], 1)                      # (B,3,24k,24k)
+        h = self.conv(img).flatten(1)
+        # raw last-day price profile and today's forecast go straight to the head (the image loses absolute level)
+        h = torch.cat([h, _ctx(x, self.include_state), x["hist"][:, 0, :, 2], x["today"][:, :, 0]], 1)
+        return self.head(h).view(B, self.horizon, 24, self.n_out)
+
+
+class TCN1D(nn.Module):
+    """1D dilated convolution over the hourly sequence [24k past hours (fc, load, price, 0) ; 24 future hours (fc, 0, 0, 1)];
+    the last 24 positions are read out as the forecast (control for the 2D 'image' models: convolution without the image)."""
+    def __init__(self, hist_days, ch=64, layers=5, dropout=0.1, horizon=1, n_out=1, include_state=False):
+        super().__init__()
+        self.k, self.include_state, self.horizon, self.n_out = hist_days, include_state, horizon, n_out
+        self.inp = nn.Conv1d(4, ch, 1)
+        self.blocks = nn.ModuleList([nn.Sequential(nn.Conv1d(ch, ch, 3, padding=2 ** i, dilation=2 ** i), nn.GELU(), nn.Dropout(dropout)) for i in range(layers)])
+        self.ctx = nn.Linear(CAL_DIM + 50 + (2 if include_state else 0), ch)
+        self.out = nn.Conv1d(ch, horizon * n_out, 1)
+
+    def forward(self, x):
+        B = x["today"].shape[0]
+        hist = x["hist"].flip(1).reshape(B, -1, 3)                                         # (B,24k,3) chronological
+        past = torch.cat([hist, torch.zeros(B, hist.shape[1], 1, device=hist.device)], -1)
+        fut = torch.cat([x["today"][:, :, :1], torch.zeros(B, 24, 2, device=hist.device), torch.ones(B, 24, 1, device=hist.device)], -1)
+        seq = torch.cat([past, fut], 1).permute(0, 2, 1)                                   # (B,4,24k+24)
+        h = self.inp(seq) + self.ctx(_ctx(x, self.include_state))[:, :, None]
+        for blk in self.blocks:
+            h = h + blk(h)
+        return self.out(h[:, :, -24:]).permute(0, 2, 1).reshape(B, self.horizon, 24, self.n_out)
+
+
+class MoEFFN(nn.Module):
+    """090-D1: sparsely gated mixture-of-experts feed-forward (top-k softmax gate, Switch-style load-balance aux loss)."""
+    def __init__(self, d, ff, n_experts=4, top_k=2, dropout=0.0):
+        super().__init__()
+        self.gate = nn.Linear(d, n_experts)
+        self.experts = nn.ModuleList([nn.Sequential(nn.Linear(d, ff), nn.GELU(), nn.Dropout(dropout), nn.Linear(ff, d)) for _ in range(n_experts)])
+        self.top_k = top_k
+        self.aux = None
+
+    def forward(self, x):
+        B, T, d = x.shape
+        xf = x.reshape(-1, d)
+        probs = self.gate(xf).softmax(-1)                                     # (N,E)
+        topv, topi = probs.topk(self.top_k, -1)
+        topv = topv / topv.sum(-1, keepdim=True)
+        out = torch.zeros_like(xf)
+        for e, expert in enumerate(self.experts):
+            m = topi == e                                                     # (N,k)
+            rows = m.any(-1).nonzero(as_tuple=True)[0]
+            if len(rows):
+                w = (topv * m).sum(-1)[rows][:, None]
+                out[rows] = out[rows] + w * expert(xf[rows])
+        E = len(self.experts)
+        frac = torch.zeros(E, device=x.device).index_add_(0, topi[:, 0], torch.ones(len(topi), device=x.device)) / len(topi)
+        self.aux = E * (frac * probs.mean(0)).sum()
+        return out.reshape(B, T, d)
+
+
+class PreNormBlock(nn.Module):
+    def __init__(self, d, nhead, ffn, dropout):
+        super().__init__()
+        self.n1, self.n2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.attn = nn.MultiheadAttention(d, nhead, dropout=dropout, batch_first=True)
+        self.ffn, self.drop = ffn, nn.Dropout(dropout)
+
+    def forward(self, x):
+        h = self.n1(x)
+        a, _ = self.attn(h, h, h, need_weights=False)
+        x = x + self.drop(a)
+        return x + self.drop(self.ffn(self.n2(x)))
+
+
 class TokenTransformer(nn.Module):
-    """Hour tokens for today (forecast only) and for k history days (fc, load, price).
+    """Hour tokens for today (forecast + optional per-hour baseline channels) and for k history days (fc, load, price).
 
     head: 'today_linear' (teammate's), 'decoder' (learned hour queries, cross-attention),
           'flat_mlp' (flatten all encoder tokens -> MLP).
+    090 options (all off by default, so older checkpoints load and reproduce): n_today (input channels of the today
+    token), cal_emb (learned month/weekday/holiday embeddings added to every token), revin (per-sample standardisation
+    of the price history, stats fed to the context token, output de-standardised), patch (p-hour patch tokens,
+    today_linear head only), fourier_hour (sin/cos hour features added to hour tokens), ff='moe' (MoEFFN).
     """
     def __init__(self, hist_days, d_model=64, nhead=4, layers=2, dec_layers=1, dropout=0.1,
-                 head="decoder", horizon=1, n_out=1, include_state=False, ff_mult=2):
+                 head="decoder", horizon=1, n_out=1, include_state=False, ff_mult=2, n_today=1, cal_emb=False,
+                 revin=False, patch=1, fourier_hour=False, ff="dense", n_experts=4, top_k=2, revin_kind=None):
         super().__init__()
+        self.register_buffer("revin_kind", torch.as_tensor(revin_kind if revin_kind is not None else [0] * n_today, dtype=torch.long), persistent=False)
         self.k, self.d, self.head_type = hist_days, d_model, head
         self.horizon, self.n_out, self.include_state = horizon, n_out, include_state
-        self.hist_proj = nn.Linear(3, d_model)
-        self.today_proj = nn.Linear(1, d_model)
-        ctx_dim = CAL_DIM + 50 + (2 if include_state else 0)
+        self.n_today, self.cal_emb_on, self.revin, self.patch, self.fourier_on = n_today, cal_emb, revin, patch, fourier_hour
+        assert 24 % patch == 0 and (patch == 1 or head == "today_linear")
+        self.T = 24 // patch
+        self.hist_proj = nn.Linear(3 * patch, d_model)
+        self.today_proj = nn.Linear(n_today * patch, d_model)
+        ctx_dim = CAL_DIM + 50 + (2 if include_state else 0) + (2 if revin else 0)
         self.ctx_proj = nn.Linear(ctx_dim, d_model)
-        self.hour_emb = nn.Parameter(torch.randn(24, d_model) * 0.02)
+        self.hour_emb = nn.Parameter(torch.randn(self.T, d_model) * 0.02)
         self.day_emb = nn.Parameter(torch.randn(hist_days + 1, d_model) * 0.02)   # 0 = today
         self.type_emb = nn.Parameter(torch.zeros(2, d_model))
-        enc = nn.TransformerEncoderLayer(d_model, nhead, ff_mult * d_model, dropout, batch_first=True,
-                                         norm_first=True, activation="gelu")
-        self.encoder = nn.TransformerEncoder(enc, layers, norm=nn.LayerNorm(d_model), enable_nested_tensor=False)
-        n_tok = 24 * (hist_days + 1) + 1
+        if cal_emb:
+            self.month_emb, self.dow_emb, self.hol_emb = nn.Embedding(12, d_model), nn.Embedding(7, d_model), nn.Embedding(2, d_model)
+            for e in (self.month_emb, self.dow_emb, self.hol_emb):
+                nn.init.normal_(e.weight, std=0.02)
+        if fourier_hour:
+            h = (torch.arange(self.T, dtype=torch.float32) + 0.5) * patch / 24.0 * 2 * math.pi
+            self.register_buffer("fourier", torch.stack([torch.sin(h), torch.cos(h), torch.sin(2 * h), torch.cos(2 * h)], 1), persistent=False)
+            self.fourier_proj = nn.Linear(4, d_model)
+        if ff == "moe":
+            self.encoder = nn.Sequential(*[PreNormBlock(d_model, nhead, MoEFFN(d_model, ff_mult * d_model, n_experts, top_k, dropout), dropout)
+                                           for _ in range(layers)], nn.LayerNorm(d_model))
+        else:
+            enc = nn.TransformerEncoderLayer(d_model, nhead, ff_mult * d_model, dropout, batch_first=True,
+                                             norm_first=True, activation="gelu")
+            self.encoder = nn.TransformerEncoder(enc, layers, norm=nn.LayerNorm(d_model), enable_nested_tensor=False)
+        n_tok = self.T * (hist_days + 1) + 1
         if head == "today_linear":
-            self.out = nn.Linear(d_model, horizon * n_out)
+            self.out = nn.Linear(d_model, patch * horizon * n_out)
         elif head == "decoder":
             self.query = nn.Parameter(torch.randn(horizon * 24, d_model) * 0.02)
             dec = nn.TransformerDecoderLayer(d_model, nhead, ff_mult * d_model, dropout, batch_first=True,
@@ -100,23 +249,48 @@ class TokenTransformer(nn.Module):
         else:
             raise ValueError(head)
 
+    def moe_aux_loss(self):
+        aux = [m.aux for m in self.modules() if isinstance(m, MoEFFN) and m.aux is not None]
+        return sum(aux) / len(aux) if aux else None
+
     def forward(self, x):
         B = x["today"].shape[0]
-        today = self.today_proj(x["today"]) + self.hour_emb + self.day_emb[0] + self.type_emb[0]   # (B,24,d)
-        hist = self.hist_proj(x["hist"])                                                           # (B,k,24,d)
-        hist = hist + self.hour_emb[None, None] + self.day_emb[1:, None, :] + self.type_emb[1]
+        today_in, hist_in = x["today"], x["hist"]                                                  # (B,24,n_today), (B,k,24,3)
         parts = [x["cal"], x["extra"]] + ([x["soc"], x["days_remaining"]] if self.include_state else [])
+        if self.revin:
+            ph = hist_in[..., 2]
+            mu = ph.mean((1, 2), keepdim=True); sd = ph.std((1, 2), keepdim=True) + 1e-3
+            hist_in = torch.cat([hist_in[..., :2], ((ph - mu) / sd)[..., None]], -1)
+            if today_in.shape[-1] > 1:                                   # price-like baseline channels share the stats
+                m3, s3 = mu.reshape(B, 1, 1), sd.reshape(B, 1, 1)
+                rk = self.revin_kind                                     # (n_today,) 0 = leave, 1 = shift+scale, 2 = scale only
+                today_in = torch.where(rk == 1, (today_in - m3) / s3, torch.where(rk == 2, today_in / s3, today_in))
+            parts = parts + [mu.reshape(B, 1), sd.reshape(B, 1)]
+        p = self.patch
+        today = self.today_proj(today_in.reshape(B, self.T, p * self.n_today)) + self.hour_emb + self.day_emb[0] + self.type_emb[0]
+        hist = self.hist_proj(hist_in.reshape(B, self.k, self.T, p * 3))
+        hist = hist + self.hour_emb[None, None] + self.day_emb[1:, None, :] + self.type_emb[1]
+        if self.fourier_on:
+            fe = self.fourier_proj(self.fourier)
+            today = today + fe; hist = hist + fe[None, None]
         ctx = self.ctx_proj(torch.cat(parts, 1)).unsqueeze(1)                                      # (B,1,d)
         tokens = torch.cat([ctx, today, hist.flatten(1, 2)], 1)
+        if self.cal_emb_on:
+            ci = x["cal_idx"]
+            tokens = tokens + (self.month_emb(ci[:, 0]) + self.dow_emb(ci[:, 1]) + self.hol_emb(ci[:, 2]))[:, None, :]
         h = self.encoder(tokens)
         if self.head_type == "today_linear":
-            out = self.out(h[:, 1:25])                           # (B,24,H*n_out)
-            return out.view(B, 24, self.horizon, self.n_out).permute(0, 2, 1, 3)
-        if self.head_type == "decoder":
+            out = self.out(h[:, 1:1 + self.T]).reshape(B, 24, self.horizon, self.n_out)      # patch outputs unfold to hours
+            out = out.permute(0, 2, 1, 3)
+        elif self.head_type == "decoder":
             q = self.query.unsqueeze(0).expand(B, -1, -1)
             z = self.decoder(q, h)
-            return self.out(z).view(B, self.horizon, 24, self.n_out)
-        return self.out(h.flatten(1)).view(B, self.horizon, 24, self.n_out)
+            out = self.out(z).view(B, self.horizon, 24, self.n_out)
+        else:
+            out = self.out(h.flatten(1)).view(B, self.horizon, 24, self.n_out)
+        if self.revin:
+            out = out * sd.reshape(B, 1, 1, 1) + mu.reshape(B, 1, 1, 1)
+        return out
 
 
 def zero_init_output(model):
@@ -152,8 +326,18 @@ def _build(cfg, include_state=False):
         return MLPForecaster(k, cfg.get("hidden", 256), cfg.get("layers", 2), cfg.get("dropout", 0.1), H, n_out, include_state)
     if kind == "nbeats":
         return NBeatsXLite(k, cfg.get("hidden", 256), cfg.get("blocks", 3), cfg.get("layers", 2), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "cnn2d":
+        return HistGridCNN(k, cfg.get("ch", 32), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "gaf":
+        return GAFCNN(k, cfg.get("ch", 16), cfg.get("dropout", 0.1), H, n_out, include_state)
+    if kind == "tcn":
+        return TCN1D(k, cfg.get("ch", 64), cfg.get("layers", 5), cfg.get("dropout", 0.1), H, n_out, include_state)
     if kind == "transformer":
         return TokenTransformer(k, cfg.get("d_model", 64), cfg.get("nhead", 4), cfg.get("layers", 2),
                                 cfg.get("dec_layers", 1), cfg.get("dropout", 0.1), cfg.get("head", "decoder"),
-                                H, n_out, include_state, cfg.get("ff_mult", 2))
+                                H, n_out, include_state, cfg.get("ff_mult", 2),
+                                n_today=1 + len(cfg.get("today_channels") or []), cal_emb=bool(cfg.get("cal_emb", False)),
+                                revin=bool(cfg.get("revin", False)), patch=int(cfg.get("patch", 1)), fourier_hour=bool(cfg.get("fourier_hour", False)),
+                                ff=cfg.get("ff", "dense"), n_experts=int(cfg.get("n_experts", 4)), top_k=int(cfg.get("top_k", 2)),
+                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])])
     raise ValueError(kind)

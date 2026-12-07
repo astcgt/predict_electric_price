@@ -1,0 +1,404 @@
+{
+ "time": "2026-12-07 09:45:41",
+ "note": "second look at the hold-out (first: 80_holdout, 2026-12-07); CIs carry second-look selection bias",
+ "batteries": {
+  "lossless": {
+   "oracle": 32645,
+   "mean7_total": 31675,
+   "D": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+   "pick": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+   "rule": "step 5: D stands",
+   "pick_is_incumbent": false,
+   "rows": [
+    {
+     "entrant": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+     "total": 31825,
+     "pct_oracle": 97.49,
+     "dev_total": 90464.12165128048,
+     "vs_mean7": {
+      "diff": 149,
+      "ci": [
+       -11,
+       303
+      ],
+      "pct": 0.47,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 587,
+      "ci": [
+       54,
+       1629
+      ],
+      "pct": 1.88,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "90r3_refine/r3h3:cbest+ebest+daytype:0.5_0.375_0.125",
+     "total": 31823,
+     "pct_oracle": 97.48,
+     "dev_total": 90451.92499102453,
+     "vs_mean7": {
+      "diff": 148,
+      "ci": [
+       -18,
+       307
+      ],
+      "pct": 0.47,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 586,
+      "ci": [
+       60,
+       1620
+      ],
+      "pct": 1.88,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": -2,
+      "ci": [
+       -12,
+       6
+      ],
+      "pct": -0.0,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "90r3_refine/r3h3:cbest+ebest+daytype:0.25_0.625_0.125",
+     "total": 31858,
+     "pct_oracle": 97.59,
+     "dev_total": 90452.37820302206,
+     "vs_mean7": {
+      "diff": 183,
+      "ci": [
+       56,
+       336
+      ],
+      "pct": 0.58,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 621,
+      "ci": [
+       79,
+       1688
+      ],
+      "pct": 1.99,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": 33,
+      "ci": [
+       -8,
+       93
+      ],
+      "pct": 0.11,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "90r3_refine/r3h5:tlspo+cbest+ebest+gbest+daytype:0.125_0.25_0.375_0.125_0.125",
+     "total": 31829,
+     "pct_oracle": 97.5,
+     "dev_total": 90390.70622610842,
+     "vs_mean7": {
+      "diff": 154,
+      "ci": [
+       1,
+       312
+      ],
+      "pct": 0.49,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 592,
+      "ci": [
+       61,
+       1590
+      ],
+      "pct": 1.89,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": 4,
+      "ci": [
+       -38,
+       32
+      ],
+      "pct": 0.01,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "incumbent:combo_best_single_lossless",
+     "total": 31274,
+     "pct_oracle": 95.8,
+     "dev_total": 90299.39352878834,
+     "vs_mean7": {
+      "diff": -401,
+      "ci": [
+       -1405,
+       126
+      ],
+      "pct": -1.27,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 37,
+      "ci": [
+       -2,
+       56
+      ],
+      "pct": 0.12,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": -551,
+      "ci": [
+       -1521,
+       -33
+      ],
+      "pct": -1.73,
+      "verdict": "不採用"
+     }
+    },
+    {
+     "entrant": "ref:s1_tf_03",
+     "total": 31237,
+     "pct_oracle": 95.69,
+     "dev_total": 89899.35256942085,
+     "vs_mean7": {
+      "diff": -438,
+      "ci": [
+       -1381,
+       111
+      ],
+      "pct": -1.38,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 0,
+      "ci": [
+       0,
+       0
+      ],
+      "pct": 0.0,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": -587,
+      "ci": [
+       -1570,
+       -64
+      ],
+      "pct": -1.85,
+      "verdict": "不採用"
+     }
+    }
+   ]
+  },
+  "lossy": {
+   "oracle": 29971,
+   "mean7_total": 29007,
+   "D": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.375_0.25",
+   "pick": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25",
+   "rule": "step 3: paired CI vs D entirely > 0",
+   "pick_is_incumbent": false,
+   "rows": [
+    {
+     "entrant": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25",
+     "total": 29210,
+     "pct_oracle": 97.46,
+     "dev_total": 81244.12379317041,
+     "vs_mean7": {
+      "diff": 203,
+      "ci": [
+       54,
+       352
+      ],
+      "pct": 0.7,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 598,
+      "ci": [
+       112,
+       1532
+      ],
+      "pct": 2.09,
+      "verdict": "採用"
+     },
+     "vs_D": {
+      "diff": 22,
+      "ci": [
+       2,
+       51
+      ],
+      "pct": 0.07,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "90r3_refine/r3h4:cbest+d1best+ebest+daytype:0.25_0.125_0.375_0.25",
+     "total": 29195,
+     "pct_oracle": 97.41,
+     "dev_total": 81218.64801441245,
+     "vs_mean7": {
+      "diff": 188,
+      "ci": [
+       27,
+       347
+      ],
+      "pct": 0.65,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 583,
+      "ci": [
+       105,
+       1514
+      ],
+      "pct": 2.04,
+      "verdict": "採用"
+     },
+     "vs_D": {
+      "diff": 7,
+      "ci": [
+       -21,
+       39
+      ],
+      "pct": 0.02,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.375_0.25",
+     "total": 29188,
+     "pct_oracle": 97.39,
+     "dev_total": 81262.14458301477,
+     "vs_mean7": {
+      "diff": 182,
+      "ci": [
+       18,
+       328
+      ],
+      "pct": 0.63,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 577,
+      "ci": [
+       92,
+       1461
+      ],
+      "pct": 2.02,
+      "verdict": "採用"
+     }
+    },
+    {
+     "entrant": "90h_combo/h4:tlspo+cbest+ebest+daytype:0.25_0.25_0.25_0.25",
+     "total": 29200,
+     "pct_oracle": 97.43,
+     "dev_total": 81214.99370133074,
+     "vs_mean7": {
+      "diff": 194,
+      "ci": [
+       11,
+       356
+      ],
+      "pct": 0.67,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 589,
+      "ci": [
+       118,
+       1470
+      ],
+      "pct": 2.06,
+      "verdict": "採用"
+     },
+     "vs_D": {
+      "diff": 12,
+      "ci": [
+       -42,
+       74
+      ],
+      "pct": 0.04,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "incumbent:combo_best_single_lossy",
+     "total": 28735,
+     "pct_oracle": 95.88,
+     "dev_total": 80937.2395660087,
+     "vs_mean7": {
+      "diff": -272,
+      "ci": [
+       -1175,
+       214
+      ],
+      "pct": -0.94,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 123,
+      "ci": [
+       -5,
+       257
+      ],
+      "pct": 0.43,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": -453,
+      "ci": [
+       -1368,
+       39
+      ],
+      "pct": -1.55,
+      "verdict": "無差異"
+     }
+    },
+    {
+     "entrant": "ref:s1_tf_03",
+     "total": 28612,
+     "pct_oracle": 95.46,
+     "dev_total": 80563.4865645191,
+     "vs_mean7": {
+      "diff": -395,
+      "ci": [
+       -1255,
+       108
+      ],
+      "pct": -1.36,
+      "verdict": "無差異"
+     },
+     "vs_tf03": {
+      "diff": 0,
+      "ci": [
+       0,
+       0
+      ],
+      "pct": 0.0,
+      "verdict": "無差異"
+     },
+     "vs_D": {
+      "diff": -577,
+      "ci": [
+       -1440,
+       -96
+      ],
+      "pct": -1.98,
+      "verdict": "不採用"
+     }
+    }
+   ]
+  }
+ }
+}

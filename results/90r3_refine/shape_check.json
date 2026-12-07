@@ -1,0 +1,23 @@
+{
+ "note": "postflight shape on results/90r3_refine/best_vs_incumbent_per_fold.json (per-fold best-combo minus incumbent, seed-mean $) + distance to 99% as % of dev oracle",
+ "lossless": {
+  "sd": 27.1,
+  "max_gap": 21.6,
+  "main_cluster_sd": 15.68,
+  "ratio": 1.38,
+  "critical_n10": 3.22,
+  "multimodal": false,
+  "distance_to_99_usd": 2488,
+  "distance_to_99_pct_oracle": 2.65
+ },
+ "lossy": {
+  "sd": 29.95,
+  "max_gap": 30.1,
+  "main_cluster_sd": 25.38,
+  "ratio": 1.19,
+  "critical_n10": 3.22,
+  "multimodal": false,
+  "distance_to_99_usd": 2130,
+  "distance_to_99_pct_oracle": 2.53
+ }
+}

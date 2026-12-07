@@ -86,7 +86,7 @@ def _forecast(members, o, kind="forecast"):
     """Mean over members of the day-0 (and day-1 if available) price forecast, in $ (H,24)."""
     preds = []
     for model, norm, cfg in members:
-        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm)])
+        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"))])   # 090 E1: per-hour baseline channels
         out = model(to_torch(X, "cpu")).numpy()[0, :, :, 0]            # (H,24)
         if cfg.get("target_mode", "mean") == "resid_mean7":
             out = out * norm["price_std"] + X["base"][0][None]

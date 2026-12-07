@@ -1,0 +1,57 @@
+{
+ "blocks": {
+  "0": {
+   "lossless": {
+    "packaged": 12352.56,
+    "holdout2": 12352.56,
+    "diff": 0.0,
+    "max_day_s": 0.135,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 11991.68,
+    "holdout2": 11991.68,
+    "diff": 0.0,
+    "max_day_s": 0.03,
+    "match": true
+   }
+  },
+  "1": {
+   "lossless": {
+    "packaged": 12197.67,
+    "holdout2": 12197.67,
+    "diff": 0.0,
+    "max_day_s": 0.136,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 10950.29,
+    "holdout2": 10950.29,
+    "diff": 0.0,
+    "max_day_s": 0.026,
+    "match": true
+   }
+  },
+  "2": {
+   "lossless": {
+    "packaged": 7274.39,
+    "holdout2": 7274.39,
+    "diff": 0.0,
+    "max_day_s": 0.133,
+    "match": true
+   },
+   "lossy": {
+    "packaged": 6267.93,
+    "holdout2": 6267.93,
+    "diff": 0.0,
+    "max_day_s": 0.026,
+    "match": true
+   }
+  }
+ },
+ "ok": true,
+ "picks": {
+  "lossless": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "lossy": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25"
+ }
+}
