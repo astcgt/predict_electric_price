@@ -1,5 +1,7 @@
 # 電池排程專案：一頁看懂（給組員）
 
+**中文** | [English](TEAM_BRIEF.en.md)
+
 想看每個實驗的細節，請看長版 [TEAM_SUMMARY.md](TEAM_SUMMARY.md)。
 
 ## 先講結論

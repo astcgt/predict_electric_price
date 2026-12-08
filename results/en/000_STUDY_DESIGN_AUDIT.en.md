@@ -1,0 +1,62 @@
+# 000_STUDY_DESIGN conclusion audit (final audit of the whole study)
+
+> English translation. The Chinese original [`../000_STUDY_DESIGN_CONCLUSION_AUDIT.md`](../000_STUDY_DESIGN_CONCLUSION_AUDIT.md) is the record; if the two differ, the Chinese original governs.
+
+**Audit time**: 2026-12-07 05:02 (+0800)
+**Corresponding preregistration**: results/000_STUDY_DESIGN_PREREGISTRATION.md
+**Verdict (判定)**: 無差異 (no difference)
+
+## Conclusion statement
+
+The five strategy families (S1 PTO, S2 DFL, S3 direct policy, S4 diffusion scenarios, S5 multi-day MPC + online adjustment), plus 070's three re-optimization points and 080's quantitative blends, were compared to the end on the same ruler: dev 10-fold selected each family's representative, which was placed once on the 84-day hold-out (3 blocks of 28 days, 3-seed ensembles retrained on all dev days). Under the rule fixed in advance in 000 Appendix C, lossless submits combo_best_single_lossless/ens (hold-out 31,274, 95.8% of oracle, −401 relative to the mean7 floor, -1.27%, 95% CI [-1450, 132]; +37 relative to tf_03, CI [-3, 57]), and lossy submits combo_best_single_lossy/ens (28,735, 95.9%, −272 relative to mean7, -0.94%, CI [-1187, 211]; +123 relative to tf_03, CI [-18, 258]). Under 000's criteria (only "adopt" when the CI excludes 0 and ≥ 2%), the verdict relative to mean7 is no difference (lossless) / no difference (lossy): the only candidates significantly below mean7 (CI entirely < 0) are s4_diff_resid_mean7_h2_cvar/ens -3.41% and s4_diff_resid_mean7_h2_median/ens -3.41% (lossless) and s1_ridge_resid_h2_a10000/ens -0.34%, s3_pol_lossy_mlp256_h1_w7/ens -2.35%, s4_diff_resid_mean7_h2_cvar/ens -1.91%, s4_diff_resid_mean7_h2_median/ens -1.91% (lossy); all other candidates are within ±2.0% of mean7 with CIs containing 0; mean7 itself is already 97.0% / 96.8% of oracle. All four gates pass where they are meant to check (G1 all feasible, G2 DP vs LP difference 1e-13 USD, G3 oracle ≥ every strategy, G4 on the 282 dev days the team members' reference model is above "yesterday's price fed to the LP" by +2,044 (2.34%) / +2,065 (2.64%)); but on the 84 hold-out days, the team members' reference model relative to "yesterday's price fed to the LP" is only −201 / +65 (lossless in the opposite direction), and "yesterday's price fed to the LP" itself is 31,411 / 28,571: the persistence baseline is especially strong in these three hold-out periods, and 84 days cannot separate learned models from plain persistence within a 1% gap.
+
+## I. Method
+
+- Physical quantity the instrument measures: total realized net revenue (USD) of the continuous rollout over the 84 hold-out days, SoC carried across days, start fully charged, days_remaining=0 on the last day of a block
+- Physical quantity of the ground truth / comparison: total realized net revenue (USD) of the mean7 floor, the tf_03 reference, and the perfect-foresight oracle computed by the same rollout code on the same 84 days; cross-strategy comparison uses paired differences of daily revenue (moving-block bootstrap, blocks of 7 days, 2000 resamples)
+- Same physical quantity?: yes
+- If not, the valid statistic is: not applicable
+
+## II. Data
+
+- Sample size: n = 25 hold-out candidates (ensemble level, including mean7) × 84 days × 2 batteries; in the dev stage, 219 complete 10-fold settings in total (results/aggregate_dev.csv)
+- Coverage: hold-out blocks 3, 7, 11 (3/25–4/21, 7/15–8/11, 11/4–12/1); dev covers the other 10 blocks
+- Shape of the denominator / null distribution: the parts that are **not statistical conclusions** (the gates) have no denominator; the main conclusion's denominator is the paired difference of daily revenue over 84 days, right-skewed, handled with a moving-block bootstrap rather than a normal approximation (ci_lo / ci_hi in results/holdout_summary.json)
+- Degeneracy check: sd = 317.3 (lossless, hold-out differences of the 25 ensemble-level candidates relative to mean7) / 230.7 (lossy), largest adjacent gap = 448.8 / 129.2, main-cluster sd = 234.181 / 216.548; these sd values are only used to see whether the candidate distribution is degenerate, not as the scale of any effect (the effect scale is the bootstrap 95% interval and 000's 2% rule)
+- Multimodality check (多峰判定): yes (lossless: largest gap ÷ main-cluster sd = 1.916, critical value 1.793) / no (lossy: 0.5966, critical value 1.793), computed with postflight shape; for the "yes", the separated group is the S4 diffusion scenarios (significantly below mean7 on both batteries); the conclusion statement is unaffected, because the main conclusion is a paired difference, not the candidate distribution
+
+## III. Background
+
+- This conclusion must be compatible with the following prior results / literature:
+  - Final_Project_2026.pdf §4 (three architectures): compatible: accuracy-oriented PTO (S1), revenue-oriented PTO (S2), and direct policy (S3) were all done. Ranking: on dev S2 ≥ S1 > S3; on the hold-out the best S1 31,719 / 29,052 and S2 31,646 / 28,701 cannot be separated (difference within the CI), and S3 31,422 / 28,324 has a CI relative to tf_03 of [-21, 492] (lossless, contains 0) / [-547, -82] (lossy, significantly lower).
+  - Donti et al. 2017 / Elmachtoub & Grigas 2022 (decision-focused training helps, but modestly): compatible: S2b relative to tf_03 on the hold-out +409 (1.31%, CI [10, 1152]) / +89 (0.31%, CI [35, 160]).
+  - Team member Exp05 (1 day of history beats 7 days): compatible: on dev the hist 2 tf_03 series is best; 7 days of history enters only as the mean7 statistic (010 audit).
+  - Team member Exp09 (Transformer ensemble has the highest revenue, saturating at 3–4 seeds): partly compatible: on dev the ensemble is highest (010 audit); on the hold-out only 3/10 (lossless) / 4/10 (lossy) models have a 3-seed ensemble above their own best single seed; the ensemble gain on the hold-out is within noise.
+  - Team member README (48h rolling is not consistently better than 24h PTO): compatible: S5 horizon-2 relative to tf_03 on the hold-out is +4 / −12, while the upper bound of the myopia loss (full-horizon oracle − 24h oracle) is only 226 / 126 (0.7% / 0.42%).
+  - Revenue is linear in the schedule (risk-neutral single-day decisions need only the conditional expectation): compatible: S4 relative to mean7 is −1,081 (CI [-1958, -536]) / −554 (CI [-1216, -139]); no value of distributional information was detected.
+  - Check against advance predictions: P1 (tuned S1 clearly above "yesterday's price fed to the LP"; ridge within ±5% of the Transformer): S1 relative to yesterday-LP 0.98% / 1.68%, ridge relative to S1 -0.36% / -0.5% → partly confirmed (direction right, but magnitude < 2%, not "clearly"; ridge within ±5% confirmed); P2 (S2 improves 0–5% over S1 of the same architecture, lossy ≥ lossless): 1.31% / 0.31% → partly confirmed (magnitude 0–5% confirmed; "lossy ≥ lossless" not confirmed); P3 (S5 gain ≤ myopia-loss upper bound, < 3%): 0.01% / -0.04% → confirmed (no gain exists); P4 (S4 no difference on lossless, at most a small gain on lossy): S4 relative to mean7 CI [-1958, -536] / [-1216, -139] → not confirmed (significantly below mean7 on both batteries, not no difference); P5 (S3 on par or slightly lower, large seed variation): S3 relative to tf_03 0.59% (CI [-21, 492]) / -1.01% (CI [-547, -82]), seed range 354 / 123 vs tf_03's 27 / 29 → confirmed (lossless on par, lossy significantly lower; larger seed variation); P6 (online recalibration small positive on hold-out, < 5%): bias0.25 relative to tf_03 −41 (-0.13%, CI [-193, 60]) / +49 (0.17%, CI [-80, 162]) → not confirmed (lossless in the opposite direction; lossy positive but CI contains 0); P7 (ensemble above any single model): seed ensemble above the best single seed 3/10 / 4/10; for cross-strategy blends see 080 Appendix A (no difference) → not confirmed (for most models the ensemble is not above their own best seed).
+
+## IV. Logic
+
+1. All candidates use the same folds, the same rollout, the same LP/MILP, the same hold-out blocks; only "how the schedule is obtained" differs → revenue differences come only from the method (evidence: bess/evaluator.py, bess/cv.py, results/80_holdout/configs/winners.json)
+2. Gates: G1 all feasible, G2 DP vs LP maximum difference 1.1e-13 USD (gates in results/00_headroom/headroom.json), G3 oracle ≥ every candidate (lossless True / lossy True), G4 on dev the team members' reference relative to yesterday-LP +2,044 (2.34%) / +2,065 (2.64%) → the ruler is valid on dev; on the same ruler on the hold-out, the team members' reference relative to yesterday-LP is only −201 (-0.64%) / +65 (0.23%), so the hold-out can only resolve gaps ≥ 2%, which is exactly the purpose of the 2% rule on line 40 of 000 (evidence: results/00_headroom/headroom.json, results/aggregate_dev.csv, results/final_summary_stats.json)
+3. The hold-out was used once: dev chose the representatives, the rule in 000 Appendix C was committed before any hold-out number appeared, and 81 only executed the rule → no tuning on the hold-out; sensitivity of step 3 of the rule to the bootstrap seed: in 500 seeds, 0% (lossless) / 0% (lossy) would replace D → the selection does not depend on the seed (evidence: results/000_STUDY_DESIGN_PREREGISTRATION.md Appendix C, scripts/81_holdout_analysis.py, pick in results/holdout_summary.json, results/81b_pick_sensitivity.json)
+3b. The submitted package and the hold-out numbers are the same program: after packaging the members trained for the hold-out and replaying the three hold-out blocks through the official entry point, the total revenue of the six blocks on the two batteries differs from 85's record by 0.0000 USD; the package of members retrained on all data passes verify (feasible, ≤ 0.13 s per day) (evidence: results/88_e2e_check.json, scripts/verify_submission.py)
+4. The final submission relative to mean7 is −401 (CI [-1450, 132]) / −272 (CI [-1187, 211]), relative to tf_03 +37 (CI [-3, 57]) / +123 (CI [-18, 258]) → under the 2% rule, no difference / no difference (evidence: results/holdout_summary.json, results/final_summary_stats.json)
+5. Family ranking (hold-out, ensemble level): lossless s2b_tl_spo_a0_bias025_online/ens 31,774, s2b_tl_spo_a0_blend05/ens 31,754, s1c_s1c_09_blend05/ens 31,722, s1c_s1c_09/ens 31,719, s1c_s1c_09_bias025_online/ens 31,701; lossy s2b_tl_spo_a0_bias025_online/ens 29,133, s2b_tl_spo_a0_blend05/ens 29,116, s1c_s1c_09_bias025_online/ens 29,113, s1c_s1c_09_blend05/ens 29,089, s1c_s1c_09/ens 29,052 → after excluding the significantly worse S4 / S3, the range of the remaining candidates, 732 / 594 USD, is of the same order as the mean7–oracle gap of 970 / 964, and every paired difference's CI contains 0 → learned methods cannot be ranked against each other on the hold-out (evidence: ranking_ens, rest_range, gap_mean7_oracle in results/final_summary_stats.json)
+
+## V. Scale
+
+- This effect: the final submission relative to mean7 −401 USD (lossless, -1.27%) / −272 USD (lossy, -0.94%)
+- Known detectable effect in the same data: the gap between mean7 and oracle on the hold-out, 970 (lossless) / 964 (lossy); mean7 relative to "yesterday's price fed to the LP" +264 / +436
+- Ratio: -0.41 (lossless, gain relative to mean7 ÷ mean7–oracle gap) / -0.28 (lossy)
+
+## VI. Cannot claim
+
+- Cannot say "the hold-out result equals performance on the instructor's hidden test set": the hidden set may be a different year; 070's affine stress test is only a proxy.
+- Cannot use higher or lower MAE to claim higher or lower strategy revenue (060 audit: MAE is decoupled from revenue; tl_spo's MAE is 2 times that of tf_03 yet it earns more).
+- Cannot treat dev CV numbers as the final comparison; the final comparison uses only the hold-out, and the hold-out has only 84 days, with a CI width of about ±1–2%.
+- Cannot claim "a strategy is better under all market conditions"; only during these three 2024 hold-out periods.
+- Cannot say "S4's distributional information has no value"; only that it was not detected under risk neutrality, single-day decisions, and this data.
+- Cannot say "learned models beat the persistence baseline on the hold-out": "yesterday's price fed to the LP" is 31,411 / 28,571 on the hold-out; on lossless it is above tf_03 and the team members' reference model, on lossy it is 65 lower; only the 282 dev days (+2,044 / +2,065) support that statement.
+- Cannot say the final submission is "significantly better than mean7": the CI relative to mean7 is [-1450, 132] / [-1187, 211], the magnitude -1.27% / -0.94%, below 000's 2% threshold.

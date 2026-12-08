@@ -1,5 +1,7 @@
 # 電池日前市場排程 — 實驗紀錄 Exp10～Exp21（接續組員的 Exp01～Exp09）
 
+**中文** | [English](REPORT.en.md)
+
 > **性質聲明**：本檔是 AI（Claude）協助撰寫的**內部實驗紀錄**，供組員整理與討論；依課程規定，提交的正式報告段落須由組員自行撰寫，並揭露 AI 協助範圍。
 > 每一段的數字都來自 `results/` 下對應的 `summary.json`／`audit_stats.json`，且每個實驗都有事先註冊（`results/0x0_*_PREREGISTRATION.md`）與結論稽核（`results/0x0_*_CONCLUSION_AUDIT.md`，`postflight --check` 全過）。
 

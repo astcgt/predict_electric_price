@@ -1,5 +1,7 @@
 # 電池排程專案：實驗總整理（給組員）
 
+**中文** | [English](TEAM_SUMMARY.en.md)
+
 這份是給沒跟過實驗的組員看的白話版。
 完整數字與細節在 [REPORT.md](REPORT.md)。
 Exp01–Exp09 是組員自己的實驗，這裡從 Exp10 開始。
