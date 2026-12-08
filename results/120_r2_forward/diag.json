@@ -1,0 +1,102 @@
+{
+ "blend_forecast_diff": {
+  "lossless": [
+   {
+    "fold": "fwd_3",
+    "mad": 15.81,
+    "offset": 15.81,
+    "shape_mad": 0.88
+   },
+   {
+    "fold": "fwd_4",
+    "mad": 14.77,
+    "offset": 14.77,
+    "shape_mad": 0.59
+   },
+   {
+    "fold": "fwd_5",
+    "mad": 13.43,
+    "offset": 13.43,
+    "shape_mad": 0.73
+   },
+   {
+    "fold": "fwd_6",
+    "mad": 9.04,
+    "offset": 8.89,
+    "shape_mad": 1.2
+   },
+   {
+    "fold": "fwd_7",
+    "mad": 9.06,
+    "offset": 8.99,
+    "shape_mad": 0.86
+   },
+   {
+    "fold": "fwd_8",
+    "mad": 8.7,
+    "offset": 8.7,
+    "shape_mad": 1.41
+   },
+   {
+    "fold": "fwd_9",
+    "mad": 9.12,
+    "offset": 9.12,
+    "shape_mad": 0.94
+   }
+  ],
+  "lossy": [
+   {
+    "fold": "fwd_3",
+    "mad": 2.0,
+    "offset": 1.01,
+    "shape_mad": 1.56
+   },
+   {
+    "fold": "fwd_4",
+    "mad": 1.22,
+    "offset": -0.57,
+    "shape_mad": 0.95
+   },
+   {
+    "fold": "fwd_5",
+    "mad": 1.31,
+    "offset": -0.28,
+    "shape_mad": 0.7
+   },
+   {
+    "fold": "fwd_6",
+    "mad": 1.32,
+    "offset": -0.59,
+    "shape_mad": 0.77
+   },
+   {
+    "fold": "fwd_7",
+    "mad": 1.18,
+    "offset": 0.53,
+    "shape_mad": 0.83
+   },
+   {
+    "fold": "fwd_8",
+    "mad": 1.31,
+    "offset": -0.16,
+    "shape_mad": 0.96
+   },
+   {
+    "fold": "fwd_9",
+    "mad": 1.53,
+    "offset": -0.52,
+    "shape_mad": 0.83
+   }
+  ]
+ },
+ "shape_check": {
+  "lossless": [
+   "n = 7｜sd = 20.4216｜最大相鄰間隔 = 18.21｜主群 sd = 12.6007（主群 n = 4）",
+   "最大間隔 ÷ 主群 sd = 1.445｜臨界值（0.95 分位、n = 7、模擬 20000 次）= 4.794"
+  ],
+  "lossy": [
+   "n = 7｜sd = 15.0008｜最大相鄰間隔 = 19.09｜主群 sd = 3.08048（主群 n = 5）",
+   "最大間隔 ÷ 主群 sd = 6.197｜臨界值（0.95 分位、n = 7、模擬 20000 次）= 4.794"
+  ]
+ }
+}
