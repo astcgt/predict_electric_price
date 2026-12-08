@@ -107,7 +107,7 @@
 
 | 文件 | English | 中文 |
 |---|---|---|
-| 一頁說明（給組員） | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md) | [TEAM_BRIEF.md](report/TEAM_BRIEF.md) |
+| 一頁說明（給組員） | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md)（[PDF](report/TEAM_BRIEF.en.pdf)） | [TEAM_BRIEF.md](report/TEAM_BRIEF.md)（[PDF](report/TEAM_BRIEF.pdf)） |
 | 每個實驗的白話說明 | [TEAM_SUMMARY.en.md](report/TEAM_SUMMARY.en.md) | [TEAM_SUMMARY.md](report/TEAM_SUMMARY.md) |
 | 完整實驗紀錄（Exp10–Exp43） | [REPORT.en.md](report/REPORT.en.md) | [REPORT.md](report/REPORT.md) |
 | 提交套件說明 | [README.md](submission/README.md) | [README.zh.md](submission/README.zh.md) |

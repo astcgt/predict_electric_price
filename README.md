@@ -107,7 +107,7 @@ Whether to switch is a team decision; the reasons and numbers are in the [team b
 
 | Document | English | 中文 |
 |---|---|---|
-| One-page overview for teammates | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md) | [TEAM_BRIEF.md](report/TEAM_BRIEF.md) |
+| One-page overview for teammates | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md) ([PDF](report/TEAM_BRIEF.en.pdf)) | [TEAM_BRIEF.md](report/TEAM_BRIEF.md) ([PDF](report/TEAM_BRIEF.pdf)) |
 | Plain-language summary of every experiment | [TEAM_SUMMARY.en.md](report/TEAM_SUMMARY.en.md) | [TEAM_SUMMARY.md](report/TEAM_SUMMARY.md) |
 | Full experiment record (Exp10–Exp43) | [REPORT.en.md](report/REPORT.en.md) | [REPORT.md](report/REPORT.md) |
 | Submission package | [README.md](submission/README.md) | [README.zh.md](submission/README.zh.md) |
