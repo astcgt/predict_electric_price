@@ -7,7 +7,7 @@
 ## 結論句
 
 1. 把提交混合裡的三個神經成員換成價格擴增訓練版（權重不變），在 7 個前向鏈折（198 個 dev 天，只用較早月份訓練）上的 /ens 總收益是 59,500／53,848 美元，提交版本 59,502／53,846，差 −2／+2 美元，在雜訊尺 260／211 之內 → 無差異；兩者都是前向折 oracle 的 96.10%／96.55%，相對 7 天平均 +600／+872（提交 +602／+869）。
-2. 差這麼小的原因：無損電池的兩個混合預測主要只差一個整體水準（逐折平均差 +8.7～+15.8 $/MWh），去掉每天平均後的形狀只差 0.6～1.4 $/MWh，而每日 LP 幾乎不受整體水準影響；有損電池的兩個混合預測逐小時平均差 1.2～2.0 $/MWh。
+2. 差這麼小的原因：無損電池的兩個混合預測主要只差一個整體水準（逐折平均差 +8.7～+15.8 $/MWh），去掉每天平均後的形狀只差 0.6～1.4 $/MWh，而每日 LP 幾乎不受整體水準影響；有損電池的兩個混合預測逐小時平均差 1.2～2.0 $/MWh。兩版在各自 rollout 裡的每日動作：198 天中無損 78.3%、有損 60.1% 的天排程完全相同，動作差超過 0.01 MWh 的小時只佔 2.0%／3.8%（results/120_r2_forward/diag.json 的 action_diff）。
 3. 已有的讀數（不是本註冊算的）：dev /ens 90,362／81,181（提交 90,464／81,244，−102／−63，在 Y_round 152 之內）；把 2024 年價格整體加 50 $/MWh 的人造壓力測試下，相對 7 天平均 +1,218／+977（提交 +984／+383）。hold-out 沒有看。
 
 ## 一、方法
@@ -19,7 +19,7 @@
 
 ## 二、資料
 
-- 樣本數：n = 7 個前向折（198 天）；每個版本兩個種子；R2 成員 3 個 × 7 折 × 2 種子 = 42 次訓練（gpusched 工作 fwd120_r2，5.8 分，status ok）。hold-out 沒有使用。
+- 樣本數：n = 7 個前向折（198 天）；每個版本兩個種子；R2 成員 3 個 × 7 折 × 2 種子 = 42 次訓練（gpusched 工作 fwd120_r2，status ok）。hold-out 沒有使用。
 - 覆蓋度：dev 第 4–10 塊，涵蓋 2024 年各季的 dev 區塊（results/00_headroom/split.json）；前 3 塊只當訓練。
 - 分母／虛無的分布形狀：逐折「R2 − 提交」差值（/ens，美元），results/120_r2_forward/forward.json 的 summary.*.per_fold_delta：無損 [−29.72, 24.43, 18.76, −20.95, −4.51, 13.90, −4.31]（和 −2）；有損 [27.38, −10.33, 15.33, −9.90, −10.59, −5.93, −3.76]（和 +2）。
 - 退化檢查：無損 sd = 20.42，最大相鄰間隔 = 18.21，主群 sd = 12.6；有損 sd = 15，最大相鄰間隔 = 19.09，主群 sd = 3.08
@@ -38,7 +38,7 @@
 
 1. 控制：提交前向 /ens 重算 = 100 存的 59,502.44／53,845.53（差 ≤ 0.01）、四個原版成員與三個 R2 成員單獨重算 = 各自 run_cv 存的摘要（≤ 0.01）、42 個預測檔齊全、沒有讀數超過 oracle → 讀數可用（證據：results/120_r2_forward/forward.json 的 gates）。
 2. 判定：|Δ| = 2／2 ≤ Y_fwd 260／211 → 無差異（證據：results/120_r2_forward/forward.json 的 summary.lossless.verdict、summary.lossy.verdict）。
-3. 成員層級：e5fourier_dfl__r2_aug 單獨比原版少 1,311／1,231（它是純收益損失訓練，水準不受約束、MAE 41 vs 27，fwd_5 seed1 單種子 8,277 vs 10,835），但它只在無損混合（0.5），混合後只差整體水準，形狀差 ≤ 1.4 $/MWh → 混合版本與成員版本的讀數不衝突（證據：results/120_r2_forward/forward.json 的 summary.*.member_r2_minus_orig_ens、results/120_r2_forward/diag.json 的 blend_forecast_diff、/raid/jupyter-alz.ee09/.local/state/gpusched/logs/predict_electric_price/fwd120_r2_92ddda73.log）。
+3. 成員層級：e5fourier_dfl__r2_aug 單獨比原版少 1,311／1,231（它是純收益損失訓練，水準不受約束、MAE 41 vs 27，fwd_5 seed1 單種子 8,277 vs 10,835），但它只在無損混合（0.5），混合後只差整體水準，形狀差 ≤ 1.4 $/MWh → 混合版本與成員版本的讀數不衝突（證據：results/120_r2_forward/forward.json 的 summary.*.member_r2_minus_orig_ens、results/120_r2_forward/diag.json 的 blend_forecast_diff、results/120_r2_forward/e5fourier_dfl__r2_aug_ebf76b9e/summary.json 與 fwd_5_seed1.json）。
 4. 事先預測：P1 對（無損 −2 在 ±260 內）、P2 對（有損 +2 在 ±211 內）、P3 對（相對 7 天平均 +600／+872 > 0）、P4 對（e5fourier_dfl 有損 dev +49 → 前向 −1,231，dfl_44 有損 dev +39 → 前向 −15，方向相反）（證據：results/120_R2_FORWARD_PREREGISTRATION.md、results/120_r2_forward/forward.json）。
 
 ## 五、尺度

@@ -98,5 +98,19 @@
    "n = 7｜sd = 15.0008｜最大相鄰間隔 = 19.09｜主群 sd = 3.08048（主群 n = 5）",
    "最大間隔 ÷ 主群 sd = 6.197｜臨界值（0.95 分位、n = 7、模擬 20000 次）= 4.794"
   ]
+ },
+ "action_diff": {
+  "lossless": {
+   "n_days": 198,
+   "share_hours_differ": 0.0196,
+   "mean_abs_action_diff_mwh": 0.0495,
+   "share_days_identical": 0.7828
+  },
+  "lossy": {
+   "n_days": 198,
+   "share_hours_differ": 0.0381,
+   "mean_abs_action_diff_mwh": 0.0595,
+   "share_days_identical": 0.601
+  }
  }
 }
