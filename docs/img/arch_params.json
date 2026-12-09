@@ -1,0 +1,54 @@
+[
+ {
+  "name": "dfl_44",
+  "d": 64,
+  "layers": 2,
+  "n_today": 1,
+  "params": 73473,
+  "per_layer": 33472,
+  "attn": 16640,
+  "ffn": 16576,
+  "fourier": 0,
+  "out": 65,
+  "loss": "50% MSE + 50% SPO+（有損 η=0.95電池）"
+ },
+ {
+  "name": "e5fourier_dfl",
+  "d": 128,
+  "layers": 3,
+  "n_today": 1,
+  "params": 411137,
+  "per_layer": 132480,
+  "attn": 66048,
+  "ffn": 65920,
+  "fourier": 640,
+  "out": 129,
+  "loss": "100% 排程損失 SPO+（無損電池）"
+ },
+ {
+  "name": "e1full_mse",
+  "d": 128,
+  "layers": 3,
+  "n_today": 7,
+  "params": 411265,
+  "per_layer": 132480,
+  "attn": 66048,
+  "ffn": 65920,
+  "fourier": 0,
+  "out": 129,
+  "loss": "100% 一般誤差（MSE）"
+ },
+ {
+  "name": "tl_spo_a0.5",
+  "d": 128,
+  "layers": 3,
+  "n_today": 1,
+  "params": 410497,
+  "per_layer": 132480,
+  "attn": 66048,
+  "ffn": 65920,
+  "fourier": 0,
+  "out": 129,
+  "loss": "50% MSE + 50% SPO+（無損電池）"
+ }
+]
