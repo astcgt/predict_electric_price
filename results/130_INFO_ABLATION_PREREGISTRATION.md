@@ -90,7 +90,7 @@
 - scripts/130_configs.py、scripts/130_run_cv.py、scripts/lib130.py、scripts/130_score.py、scripts/130_diag.py；bess/features.py 新增 y7 通道與 hist_offset（預設不變）、bess/models.py／train.py 的 revin 類別表加 y7；
 - 稽核 results/130_INFO_ABLATION_CONCLUSION_AUDIT.md。報告（report/REPORT.md）與提交套件本輪不改（使用者 2026-12-09 的限制），要加 Exp44 另問。
 
-## 修訂 1（2026-12-09 11:55 (+0800)；此時 A 的 GPU 工作已排入、第一組 dfl_44__ctrl 剛跑完但沒有看任何 A 的數字；B 的第一次執行因 G4 作廢）
+## 修訂 1（2026-12-09 11:34 (+0800)，修訂文字裡原誤寫 11:55、依系統時鐘更正；此時 A 的 GPU 工作已排入、第一組 dfl_44__ctrl 剛跑完但沒有看任何 A 的數字；B 的第一次執行因 G4 作廢）
 - **G4 的容差**：第一次執行 B，四個 G4 子項裡三個過（拆解和 = regret 3e-13；自寫無上限 LP／MILP 對 solve_exact 逐日 ≤ 0.0012；現任 /ens rollout 對 90r3 表 0.00），
   只有「無上限真實價格 rollout 對 headroom 的 lookahead-1 oracle」差 0.036／0.031 美元（282 天總和；92,566／83,321 的 4e-7），超過 $0.01。
   原因是兩套 LP 寫法（solve_lp 的 p 變數 vs 這裡的 c/d 分拆）在退化最適解上挑到不同解，投影後每日差不到一分錢。這條容差原本是為「同一段程式重現」而設，
