@@ -1,0 +1,8 @@
+# Training, model selection and local evaluation (not needed by the schedulers).
+-r requirements.txt
+pandas>=2.1,<4.0       # reads the course CSVs (bess/data.py), experiment tables
+scikit-learn>=1.5      # ridge control baseline (bess/classical.py), isotonic fit in scripts/110_supply_tests.py
+matplotlib>=3.8        # report / team figures only
+# NOT on the course's approved package list -- ask the instructor before relying on it:
+# lightgbm>=4.0        # only the LightGBM control baseline (bess/classical.py "lgbm" branch, configs from scripts/10_s1_configs.py);
+#                      # not used by any submitted model. Uncomment to rerun that one control.

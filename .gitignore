@@ -13,3 +13,7 @@ __pycache__/
 results/**/ckpt/
 results/**/*.pt.*
 results/**/*_pred.npy
+
+# candidate upload packages: built locally from results/ (the zips and their unpacked folders are not tracked)
+candidates/*/
+candidates/*.npz

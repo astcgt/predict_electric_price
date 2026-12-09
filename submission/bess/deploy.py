@@ -17,8 +17,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .battery import P_MAX, S_MAX, eta_of, project, validate
-from .features import obs_to_inputs, stack_inputs
+from .battery import FEAS_TOL, P_MAX, S_MAX, eta_of, project, validate
+from .features import obs_to_inputs, stack_inputs, target_to_price
 from .models import build_model
 from .solvers import GridDP, solve_exact
 from .train import to_torch
@@ -86,12 +86,13 @@ def _forecast(members, o, kind="forecast"):
     """Mean over members of the day-0 (and day-1 if available) price forecast, in $ (H,24)."""
     preds = []
     for model, norm, cfg in members:
-        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"))])   # 090 E1: per-hour baseline channels
+        X = stack_inputs([obs_to_inputs(o, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip"))])   # 090 E1 channels; 100 P5 clip
         out = model(to_torch(X, "cpu")).numpy()[0, :, :, 0]            # (H,24)
-        if cfg.get("target_mode", "mean") == "resid_mean7":
+        tm = cfg.get("target_mode", "mean")
+        if tm == "resid_mean7":
             out = out * norm["price_std"] + X["base"][0][None]
         else:
-            out = out * norm["price_std"] + norm["price_mean"]
+            out = target_to_price(out, norm, norm["price_mean"], tm)      # 100-P1 asinh inverse when needed
         preds.append(out[:1] if out.shape[0] == 1 else out)
     H = min(p.shape[0] for p in preds)
     return np.mean([p[:H] for p in preds], 0)
@@ -107,54 +108,75 @@ def _policy_raw(members, o, battery):
     return np.mean(outs, 0)
 
 
-def _check_inputs(month, day, weekday, initial_energy, days_remaining, fc, pf, pl, pp):
-    if not (1 <= int(month) <= 12 and 1 <= int(day) <= 31 and 1 <= int(weekday) <= 7):
-        raise ValueError("bad calendar inputs")
-    if not np.isfinite(initial_energy) or not -1e-6 <= float(initial_energy) <= S_MAX + 1e-6:
-        raise ValueError("initial_energy outside [0,5]")
+def _scalar(x, name):
+    """Evaluator scalars may arrive as Python numbers, numpy scalars or 1-element arrays; anything else is an error."""
+    v = np.asarray(x, dtype=float).reshape(-1)
+    if v.size != 1 or not np.isfinite(v[0]):
+        raise ValueError(f"{name} must be one finite number, got {x!r}")
+    return float(v[0])
+
+
+def _check_inputs(month, day, weekday, initial_energy, fc, pf, pl, pp):
+    if not (1 <= month <= 12 and 1 <= day <= 31 and 1 <= weekday <= 7):
+        raise ValueError(f"bad calendar inputs month={month} day={day} weekday={weekday}")
+    if not -1e-6 <= initial_energy <= S_MAX + 1e-6:
+        raise ValueError(f"initial_energy {initial_energy} outside [0,5]")
     for name, arr, shape in (("net_load_forecast", fc, (24,)), ("past_net_load_forecasts", pf, (24, 7)),
                              ("past_realized_net_load", pl, (24, 7)), ("past_realized_da_prices", pp, (24, 7))):
         if arr.shape != shape or not np.isfinite(arr).all():
             raise ValueError(f"{name} must be finite with shape {shape}")
 
 
+def _solve(p, s0, battery, eta, man):
+    """Exact daily LP/MILP on the forecast p; if HiGHS returns no solution at all, the grid DP (always feasible) solves it instead."""
+    if not np.isfinite(p).all():
+        raise FloatingPointError(f"non-finite price forecast for the {battery} battery: {p}")
+    r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
+    if r.get("actions") is None:
+        r = GridDP(eta, 0.0125).solve(p, s0)
+    return np.asarray(r["actions"][:24], dtype=float)
+
+
 def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_load_forecast,
              past_net_load_forecasts, past_realized_net_load, past_realized_da_prices):
+    """Nine official inputs -> feasible (24,1) schedule. Errors are raised, not hidden: a broken package or malformed input
+    fails visibly (the course Validator reports it) instead of silently trading zero."""
     eta = eta_of(battery)
-    s0 = float(np.clip(float(initial_energy), 0.0, S_MAX))
-    try:
-        fc = np.asarray(net_load_forecast, dtype=float).reshape(24)
-        pf = np.asarray(past_net_load_forecasts, dtype=float).reshape(24, 7)
-        pl = np.asarray(past_realized_net_load, dtype=float).reshape(24, 7)
-        pp = np.asarray(past_realized_da_prices, dtype=float).reshape(24, 7)
-        _check_inputs(month, day, weekday, initial_energy, days_remaining, fc, pf, pl, pp)
-        o = dict(month=int(month), day=int(day), weekday=int(weekday), initial_energy=s0,
-                 days_remaining=int(max(0, int(days_remaining))), net_load_forecast=fc.reshape(24, 1),
-                 past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
-        man, all_members, combos = _manifest()
-        members = all_members[battery]
-        if battery in combos:
-            kind, obj = combos[battery]
-            if kind == "scheduler":
-                a = np.asarray(obj(**o), dtype=float)
-            else:
-                p = obj([o])[0, 0, :, 0]
-                r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
-                if r.get("actions") is None:
-                    r = GridDP(eta, 0.0125).solve(p, s0)
-                a = np.asarray(r["actions"][:24], dtype=float)
-        elif man.get("kind") == "policy":
-            a = _policy_raw(members, o, battery)
+    month, day, weekday = (int(_scalar(v, n)) for v, n in ((month, "month"), (day, "day"), (weekday, "weekday")))
+    ie = _scalar(initial_energy, "initial_energy")
+    dr = int(_scalar(days_remaining, "days_remaining"))
+    fc = np.asarray(net_load_forecast, dtype=float).reshape(24)
+    pf = np.asarray(past_net_load_forecasts, dtype=float).reshape(24, 7)
+    pl = np.asarray(past_realized_net_load, dtype=float).reshape(24, 7)
+    pp = np.asarray(past_realized_da_prices, dtype=float).reshape(24, 7)
+    _check_inputs(month, day, weekday, ie, fc, pf, pl, pp)
+    s0 = float(np.clip(ie, 0.0, S_MAX))
+    o = dict(month=month, day=day, weekday=weekday, initial_energy=s0,
+             days_remaining=max(0, dr), net_load_forecast=fc.reshape(24, 1),
+             past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
+    man, all_members, combos = _manifest()
+    members = all_members[battery]
+    if battery in combos:
+        kind, obj = combos[battery]
+        if kind == "scheduler":
+            a = np.asarray(obj(**o), dtype=float)
         else:
-            p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
-            h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
-            tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
-            r = solve_exact(p[:h].reshape(-1), s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))
-            if r.get("actions") is None:
-                r = GridDP(eta, 0.0125).solve(p[:h].reshape(-1), s0)
-            a = np.asarray(r["actions"][:24], dtype=float)
-        a = project(a, s0, eta)
-        validate(a, s0, eta)
-        return a.reshape(24, 1)
-    except Exception:
-        return np.zeros((24, 1))
+            a = _solve(np.asarray(obj([o])[0, 0, :, 0], dtype=float), s0, battery, eta, man)
+    elif man.get("kind") == "policy":
+        a = _policy_raw(members, o, battery)
+    else:
+        p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
+        h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
+        tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
+        pv = p[:h].reshape(-1)
+        if not np.isfinite(pv).all():
+            raise FloatingPointError(f"non-finite price forecast for the {battery} battery")
+        r = solve_exact(pv, s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))
+        if r.get("actions") is None:
+            r = GridDP(eta, 0.0125).solve(pv, s0)
+        a = np.asarray(r["actions"][:24], dtype=float)
+    if a.size < 24 or not np.isfinite(a[:24]).all():
+        raise FloatingPointError(f"{battery}: scheduler produced a non-finite or short schedule")
+    a = project(a.reshape(-1)[:24], s0, eta)        # sequential clip with a 1e-6 MWh interior margin
+    validate(a, s0, eta, tol=FEAS_TOL)              # official tolerance 1e-7 (course announcement)
+    return a.reshape(24, 1)

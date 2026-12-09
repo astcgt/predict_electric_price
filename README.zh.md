@@ -119,7 +119,7 @@
 
 ```bash
 pip install -r requirements.txt          # Python 3.10；numpy、scipy>=1.11、torch>=2.4（CPU 就夠）
-(cd submission && zip -qr ../submission_ready.zip .)              # 打包成評分器收到的樣子
+python scripts/build_submission.py --out submission --zip submission_ready.zip --combo-json results/final_combo2.json   # 重建 submission/ 和根目錄平鋪的 zip（不含 __pycache__）
 python scripts/verify_submission.py --zip submission_ready.zip   # 在乾淨環境載入、檢查可行性、量每天的執行時間（用預留檢驗資料）
 ```
 

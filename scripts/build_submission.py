@@ -7,8 +7,13 @@ usage: python scripts/build_submission.py --members results/.../ckpt/full_seed0.
 import argparse, json, shutil, zipfile, time
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ["__init__.py", "battery.py", "data.py", "features.py", "models.py", "train.py", "solvers.py", "deploy.py",
-           "policy.py", "dfl.py", "cv.py", "evaluator.py", "classical.py", "diffusion.py", "online.py", "combo.py"]
+MODULES = sorted(p.name for p in (ROOT / "bess").glob("*.py"))     # the whole package: the included scripts import rl.py / supply.py too
+SKIP_SCRIPTS = {"team_brief_pdf.py"}        # team-brief PDF renderer (fpdf, markdown_it): report tooling, not data/training/selection code
+# small selection records, so the model-selection chain (scripts/93_final_build2.py) and the member configs ship with the code
+RECORDS = ["results/final_combo2.json", "results/final_build2.json", "results/91_holdout2/holdout2.json",
+           "results/91_holdout2/entrants.json", "results/90h_combo/table.json", "results/90_full/configs/final_members.json",
+           "results/90_full/configs/final_members2_dfl_44.json", "results/90_full/configs/final_members2_e1full_mse.json",
+           "results/90_full/configs/final_members2_e5fourier_dfl.json"]
 ENTRY = '''"""Official evaluator entrypoint ({fn}). Delegates to bess.deploy (CPU, offline, no hidden files)."""
 import sys
 from pathlib import Path
@@ -49,7 +54,11 @@ def main():
     for m in MODULES:
         shutil.copy(ROOT / "bess" / m, out / "bess" / m)
     for s in sorted((ROOT / "scripts").glob("*.py")):
-        shutil.copy(s, out / "scripts" / s.name)
+        if s.name not in SKIP_SCRIPTS:
+            shutil.copy(s, out / "scripts" / s.name)
+    for r in RECORDS:
+        (out / r).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / r, out / r)
     combo = json.load(open(a.combo_json)) if a.combo_json else {}
     for b in ("lossless", "lossy"):
         if b not in combo and not (a.members or getattr(a, f"members_{b}")):
@@ -72,17 +81,21 @@ def main():
     (out / "saved_models" / "manifest.json").write_text(json.dumps(man, indent=1))
     for fn, bat in (("schedule_lossless", "lossless"), ("schedule_lossy", "lossy")):
         (out / f"{fn}.py").write_text(ENTRY.format(fn=fn, battery=bat))
-    shutil.copy(ROOT / "requirements.txt", out / "requirements.txt") if (ROOT / "requirements.txt").exists() else None
-    if (ROOT / "submission_README.md").exists():
-        shutil.copy(ROOT / "submission_README.md", out / "README.md")
+    for srcs, dst in ((("requirements.txt",), "requirements.txt"), (("requirements-experiments.txt",), "requirements-experiments.txt"),
+                      (("submission_README.md", "README.md"), "README.md"), (("submission_README.zh.md", "README.zh.md"), "README.zh.md")):
+        # repository checkout: submission_README*.md; inside an extracted package the READMEs already carry their final names.
+        # All four are required: if none of the candidates exists, shutil.copy raises (no silent skip).
+        src = next((ROOT / c for c in srcs if (ROOT / c).exists()), ROOT / srcs[0])
+        shutil.copy(src, out / dst)
     (out / "data").mkdir(exist_ok=True)
-    (out / "data" / "README.txt").write_text("Place training_data.csv and initial_history.csv here to retrain (not needed for inference).\n")
+    (out / "data" / "README.txt").write_text("Place the course's training_data.csv and initial_history.csv here to retrain or replay "
+                                             "(not needed for inference).\n")
     zpath = ROOT / a.zip
     if zpath.exists():
         zpath.unlink()
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in out.rglob("*"):
-            if f.is_file() and "__pycache__" not in f.parts:
+            if f.is_file() and "__pycache__" not in f.parts and f.suffix != ".pyc":
                 z.write(f, f.relative_to(out))
     print("built", out, "->", zpath, f"{zpath.stat().st_size/1e6:.2f} MB")
 

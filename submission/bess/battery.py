@@ -12,6 +12,7 @@ P_MIN = -2.5
 P_MAX = 2.5
 ETA_LOSSY = 0.95
 ETA_LOSSLESS = 1.0
+FEAS_TOL = 1e-7        # official numerical feasibility tolerance (SoC in [-1e-7, 5+1e-7], |p| <= 2.5+1e-7)
 
 
 def eta_of(battery: str) -> float:

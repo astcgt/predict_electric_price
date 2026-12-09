@@ -119,7 +119,7 @@ The Chinese preregistrations and audits are the records; the English versions ar
 
 ```bash
 pip install -r requirements.txt          # Python 3.10; numpy, scipy>=1.11, torch>=2.4 (CPU is enough)
-(cd submission && zip -qr ../submission_ready.zip .)              # package exactly what the evaluator receives
+python scripts/build_submission.py --out submission --zip submission_ready.zip --combo-json results/final_combo2.json   # rebuild submission/ + the flat-root zip (no __pycache__)
 python scripts/verify_submission.py --zip submission_ready.zip   # clean-room import, feasibility, per-day runtime on the hold-out
 ```
 

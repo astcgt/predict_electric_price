@@ -1,0 +1,102 @@
+{
+ "time": "2026-12-07 10:02:52",
+ "source": "results/91_holdout2/holdout2.json (second look, rule 000-C)",
+ "lossless": {
+  "pick": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "rule": "step 5: D stands",
+  "D": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.5_0.125",
+  "members": {
+   "cbest": [
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed0.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed1.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed2.pt.final"
+   ],
+   "ebest": [
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed0.pt.final",
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed1.pt.final",
+    "results/90_full/e5fourier_dfl_12b17f22/ckpt/full_seed2.pt.final"
+   ]
+  },
+  "member_sources": {
+   "cbest": "90c_hpsearch/dfl_44",
+   "ebest": "90e_embed/e5fourier_dfl"
+  },
+  "holdout_total": 31825,
+  "vs_tf03": {
+   "diff": 587,
+   "ci": [
+    54,
+    1629
+   ],
+   "pct": 1.88,
+   "verdict": "\u7121\u5dee\u7570"
+  },
+  "vs_mean7": {
+   "diff": 149,
+   "ci": [
+    -11,
+    303
+   ],
+   "pct": 0.47,
+   "verdict": "\u7121\u5dee\u7570"
+  },
+  "dev_total_ens": 90464.12165128048
+ },
+ "lossy": {
+  "pick": "90r3_refine/r3h4:tlspo+cbest+ebest+daytype:0.125_0.25_0.375_0.25",
+  "rule": "step 3: paired CI vs D entirely > 0",
+  "D": "90r3_refine/r3h3:cbest+ebest+daytype:0.375_0.375_0.25",
+  "members": {
+   "cbest": [
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed0.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed1.pt.final",
+    "results/90_full/dfl_44_ae0973a6/ckpt/full_seed2.pt.final"
+   ],
+   "ebest": [
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed0.pt.final",
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed1.pt.final",
+    "results/90_full/e1full_mse_adb57842/ckpt/full_seed2.pt.final"
+   ],
+   "tlspo": [
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed0.pt.final",
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed1.pt.final",
+    "results/90_full/tl_spo_a0.5_56e85467/ckpt/full_seed2.pt.final"
+   ]
+  },
+  "member_sources": {
+   "cbest": "90c_hpsearch/dfl_44",
+   "ebest": "90e_embed/e1full_mse",
+   "tlspo": "21_s2b/tl_spo_a0.5"
+  },
+  "holdout_total": 29210,
+  "vs_tf03": {
+   "diff": 598,
+   "ci": [
+    112,
+    1532
+   ],
+   "pct": 2.09,
+   "verdict": "\u63a1\u7528"
+  },
+  "vs_mean7": {
+   "diff": 203,
+   "ci": [
+    54,
+    352
+   ],
+   "pct": 0.7,
+   "verdict": "\u7121\u5dee\u7570"
+  },
+  "dev_total_ens": 81244.12379317041
+ },
+ "command": [
+  "/opt/tljh/user/bin/python3",
+  "/raid/jupyter-alz.ee09/predict_electric_price/scripts/build_submission.py",
+  "--out",
+  "submission",
+  "--zip",
+  "submission_ready.zip",
+  "--combo-json",
+  "/raid/jupyter-alz.ee09/predict_electric_price/results/final_combo2.json"
+ ]
+}

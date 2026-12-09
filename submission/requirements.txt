@@ -1,7 +1,5 @@
+# Inference (the two schedulers) imports only these three packages; all are on the course's approved list.
+# Tested with Python 3.10.10, numpy 2.2.6, scipy 1.15.3, torch 2.4.1 (CPU inference; no GPU needed).
 numpy>=1.26,<3.0
-scipy>=1.11,<2.0
+scipy>=1.11,<2.0      # scipy.optimize.milp / linprog (HiGHS)
 torch>=2.4,<3.0
-pandas>=2.1,<4.0      # training / local evaluation only (not imported at inference)
-scikit-learn>=1.5      # ridge control (experiments only)
-lightgbm>=4.0          # LightGBM control (experiments only)
-matplotlib>=3.8        # report figures only
