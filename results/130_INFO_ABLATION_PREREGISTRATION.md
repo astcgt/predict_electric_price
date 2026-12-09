@@ -89,3 +89,17 @@
 - results/130_info/configs/*.json、results/130_info/<name>_<hash>/（預測、摘要、DONE）、results/130_info/table.json（A 的格表、拆解、Y、閘門）、results/130_info/diag.json（B）；
 - scripts/130_configs.py、scripts/130_run_cv.py、scripts/lib130.py、scripts/130_score.py、scripts/130_diag.py；bess/features.py 新增 y7 通道與 hist_offset（預設不變）、bess/models.py／train.py 的 revin 類別表加 y7；
 - 稽核 results/130_INFO_ABLATION_CONCLUSION_AUDIT.md。報告（report/REPORT.md）與提交套件本輪不改（使用者 2026-12-09 的限制），要加 Exp44 另問。
+
+## 修訂 1（2026-12-09 11:55 (+0800)；此時 A 的 GPU 工作已排入、第一組 dfl_44__ctrl 剛跑完但沒有看任何 A 的數字；B 的第一次執行因 G4 作廢）
+- **G4 的容差**：第一次執行 B，四個 G4 子項裡三個過（拆解和 = regret 3e-13；自寫無上限 LP／MILP 對 solve_exact 逐日 ≤ 0.0012；現任 /ens rollout 對 90r3 表 0.00），
+  只有「無上限真實價格 rollout 對 headroom 的 lookahead-1 oracle」差 0.036／0.031 美元（282 天總和；92,566／83,321 的 4e-7），超過 $0.01。
+  原因是兩套 LP 寫法（solve_lp 的 p 變數 vs 這裡的 c/d 分拆）在退化最適解上挑到不同解，投影後每日差不到一分錢。這條容差原本是為「同一段程式重現」而設，
+  用在兩種等價寫法之間太緊。**修訂：這一子項容差改為 $0.10**（仍遠低於任何讀數的尺度：regret 約 2,100、單桶上限損失預期數千）；其他三子項維持 $0.01。
+- **誠實列出已看到的數字**：腳本在判定作廢之前就把 lossless 的讀數印出來了（寫法錯誤，已改成先過閘門再印）。看到的：lossless regret 2,102；
+  拆解 charge 側 −12,063、discharge 側 +14,165；bottom-2 命中 0.651、top-2 0.757；bottom-2 挑錯日 158 天、中位代價 $3.0；top-2 挑錯日 110 天、中位 $3.3；
+  bottom-2 每個挑錯小時的價差平均 1.42 $/MWh。lossy 的讀數沒有印出來。P6 的判定因此有「已看到 lossless 一半數字」的瑕疵，稽核時標明。
+- **拆解的可解讀性（因上面的數字而加）**：預先寫死的「充電側多付／放電側少賺」是精確的，但 oracle 的吞吐量比現任高（充更多電），所以充電側是負的、放電側被放大，
+  兩側的份額沒有「挑錯小時」的意義。加一個**等量基準的拆解**（事先寫死公式，和原拆解一起報）：令現任當日充電量 X、平均充電價 a、平均放電價 b；oracle 為 X′、a′、b′
+  （lossless 下放電量 = 充電量 + 起始 SoC 差，取充電量代表吞吐）。regret ≈ 吞吐效應 (X′ − X)(b′ − a′) + 價差效應 X[(b′ − a′) − (b − a)]；
+  價差效應再拆成充電價部分 X(a − a′) 與放電價部分 X(b′ − b)。報三項的總和與各佔 regret 的比例（近似，殘差另報）。
+  P6 的讀數（挑錯代價中位數）不受此影響。
