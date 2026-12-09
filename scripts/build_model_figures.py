@@ -229,9 +229,52 @@ def daytype_figure():
     plt.close(fig)
 
 
+def spo_figure():
+    """SPO+ training step as implemented in bess/dfl.py (make_dfl_loss, TorchGridDP, _SPOPlus)."""
+    fig, ax = plt.subplots(figsize=(15, 13))
+    ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
+    ax.text(50, 98.5, "SPO+ 訓練的一步（一批 B = 32 天）", ha="center", fontsize=17, weight="bold")
+    ax.text(50, 96.2, "實線 = 往前算；紅色虛線 = 梯度往回傳；灰底的兩個排程器不傳梯度", ha="center", fontsize=10, color=C["sub"])
+    x = box(ax, 3, 84, 22, 8, "一批訓練資料", ["輸入：情境、今天、歷史 token", "答案：真實電價 (B, 24)"], "in")
+    m = box(ax, 30, 84, 20, 8, "Transformer 成員", ["第五、六節的架構", "權重 θ"], "lin")
+    pn = box(ax, 55, 84, 19, 8, "標準化的預測", ["(B, 24)"], "lin")
+    ch = box(ax, 79, 84, 18, 8, "預測電價 ĉ", ["ĉ = 預測 × σ + μ", "(B, 24) $/MWh"], "lin")
+    arrow(ax, (25, 88), (30, 88)); arrow(ax, (50, 88), (55, 88)); arrow(ax, (74, 88), (79, 88))
+    c = box(ax, 3, 66, 22, 9, "真實電價 c", ["(B, 24) $/MWh"], "in")
+    s0 = box(ax, 3, 52, 22, 10, "起始電量 s0 (B,)", ["每天隨機抽：", "0 MWh 60%、2.5 MWh 20%", "5 MWh 20%"], "in")
+    arrow(ax, (14, 84), (14, 75))
+    mix = box(ax, 58, 66, 39, 9, "混合價格 2ĉ − c", ["(B, 24)：把預測錯的方向放大一倍", "預測完全正確時 2ĉ − c = c"], "att")
+    arrow(ax, (88, 84), (85, 75)); arrow(ax, (25, 70.5), (58, 70.5))
+    dp1 = box(ax, 30, 45, 26, 14, "排程器 DP(c, s0)", ["用真實價格排出最佳計畫", "w*  (B, 24) MWh", "正 = 充電，負 = 放電"], "norm")
+    dp2 = box(ax, 63, 45, 30, 14, "排程器 DP(2ĉ − c, s0)", ["用混合價格排出的計畫", "w̃  (B, 24) MWh"], "norm")
+    arrow(ax, (20, 66), (36, 59)); arrow(ax, (25, 57), (30, 52))
+    ax.plot([25, 28.5, 28.5, 66], [54, 54, 42, 42], color=C["edge"], linewidth=1.2)
+    arrow(ax, (66, 42), (66, 45))
+    arrow(ax, (77, 66), (77, 59))
+    box(ax, 3, 27, 24.5, 21, "排程器怎麼算（動態規劃）", ["電量切成格子：", "無損 0.5 MWh 一格，共 11 格", "有損 0.0625 MWh 一格，共 81 格",
+        "每小時可從任一格移到另一格", "（充放不超過 2.5 MWh）", "從第 24 小時往回算每一格的最佳值", "再從 s0 往前讀出計畫"], "norm", fs=9.5)
+    sp = box(ax, 35, 27, 58, 11, "SPO+ 損失（每天一個數）", ["ℓ = (2ĉ − c) · (w* − w̃)　　（24 小時相加）",
+        "預測完全正確時 ℓ = 0；ℓ ≥ 0；它是「照預測排程會少賺多少」的上界"], "out")
+    arrow(ax, (43, 45), (55, 38)); arrow(ax, (78, 45), (72, 38))
+    mse = box(ax, 3, 11, 27, 11, "一般誤差 MSE", ["(標準化預測 − 標準化真實)²", "24 小時、B 天平均"], "ffn")
+    tot = box(ax, 35, 11, 58, 11, "總損失", ["α × MSE + (1 − α) × 平均(ℓ) ÷ (σ × 5 MWh)",
+        "σ × 5 ≈ 165 美元：讓兩種損失大小相近"], "att")
+    arrow(ax, (64, 27), (64, 22)); arrow(ax, (30, 16.5), (35, 16.5))
+    arrow(ax, (93, 16.5), (97, 16.5))
+    ax.text(97.5, 19, "AdamW\n更新 θ", fontsize=9.5, color=C["hi"], ha="left")
+    arrow(ax, (95, 22), (95, 84), color=C["hi"], ls="--")
+    ax.text(96, 55, "梯度：\n∂ℓ/∂ĉ = 2 (w* − w̃)\n再乘 σ 傳回\n標準化預測", fontsize=9, color=C["hi"], ha="left")
+    ax.text(50, 4.5, "梯度的直覺：真最佳要充電、混合價格的計畫卻沒充的小時，ĉ 被往下拉（看起來更便宜）；真最佳要放電的小時，ĉ 被往上推。兩個計畫一致的小時不動。",
+            ha="center", fontsize=10, color=C["txt"])
+    ax.text(50, 1.5, "dfl_44：α = 0.5，有損排程器；e5fourier_dfl：α = 0，無損；tl_spo_a0.5：α = 0.5，無損；e1full_mse：不用 SPO+（只有 MSE）",
+            ha="center", fontsize=10, color=C["sub"])
+    fig.savefig(OUT / "spo_training.png", dpi=130, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+
+
 def main():
     rows = [member_figure(n, i) for n, i in MEMBERS]
-    blend_figure(); daytype_figure()
+    blend_figure(); daytype_figure(); spo_figure()
     (OUT / "arch_params.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     for r in rows:
         print(r)
