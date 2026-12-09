@@ -193,6 +193,56 @@ class PreNormBlock(nn.Module):
         return x + self.drop(self.ffn(self.n2(x)))
 
 
+class Time2Vec(nn.Module):
+    """140-B: Time2Vec (Kazemi et al. 2019): t -> [w0 t + b0, sin(w_i t + b_i)]_{i=1..d-1}, frequencies and phases learned."""
+    def __init__(self, d):
+        super().__init__()
+        self.w = nn.Parameter(torch.randn(d) * 0.1)
+        self.b = nn.Parameter(torch.zeros(d))
+
+    def forward(self, t):                                                     # t (...,) float -> (..., d)
+        z = t[..., None] * self.w + self.b
+        return torch.cat([z[..., :1], torch.sin(z[..., 1:])], -1)
+
+
+def _rotate_half(x):
+    x1, x2 = x[..., ::2], x[..., 1::2]
+    return torch.stack([-x2, x1], -1).flatten(-2)
+
+
+class DayRelBlock(nn.Module):
+    """140-B pre-norm encoder block whose attention knows the DAY index of every token. mode 'rope': rotary position embedding
+    (RoFormer) on q/k with the day index as position; mode 'relday': learned per-head bias b[head, day_q - day_k] (T5 style).
+    Hours keep the absolute learned hour_emb added outside (patch tokens lost -1,100..-2,000 in 090-E4)."""
+    def __init__(self, d, nhead, ff, dropout, mode, n_rel):
+        super().__init__()
+        self.n1, self.n2 = nn.LayerNorm(d), nn.LayerNorm(d)
+        self.qkv, self.o = nn.Linear(d, 3 * d), nn.Linear(d, d)
+        self.ffn = nn.Sequential(nn.Linear(d, ff), nn.GELU(), nn.Dropout(dropout), nn.Linear(ff, d))
+        self.drop, self.h, self.mode, self.n_rel, self.p_drop = nn.Dropout(dropout), nhead, mode, n_rel, dropout
+        if mode == "relday":
+            self.bias = nn.Parameter(torch.zeros(nhead, 2 * n_rel + 1))
+        else:
+            dh = d // nhead
+            self.register_buffer("inv_freq", 1.0 / (10000 ** (torch.arange(0, dh, 2).float() / dh)), persistent=False)
+
+    def forward(self, x, day):                                                # x (B,T,d), day (T,) long
+        B, T, d = x.shape; H = self.h; dh = d // H
+        q, k, v = self.qkv(self.n1(x)).view(B, T, 3, H, dh).permute(2, 0, 3, 1, 4)        # each (B,H,T,dh)
+        if self.mode == "rope":
+            ang = day.float()[:, None] * self.inv_freq[None, :]                               # (T,dh/2)
+            cos, sin = ang.cos().repeat_interleave(2, -1), ang.sin().repeat_interleave(2, -1)
+            q = q * cos + _rotate_half(q) * sin
+            k = k * cos + _rotate_half(k) * sin
+        att = (q @ k.transpose(-1, -2)) / math.sqrt(dh)
+        if self.mode == "relday":
+            rel = (day[:, None] - day[None, :]).clamp(-self.n_rel, self.n_rel) + self.n_rel     # (T,T)
+            att = att + self.bias[:, rel]                                                         # (H,T,T) broadcast over B
+        a = F.dropout(att.softmax(-1), self.p_drop, self.training) @ v
+        x = x + self.drop(self.o(a.transpose(1, 2).reshape(B, T, d)))
+        return x + self.drop(self.ffn(self.n2(x)))
+
+
 class TokenTransformer(nn.Module):
     """Hour tokens for today (forecast + optional per-hour baseline channels) and for k history days (fc, load, price).
 
@@ -206,8 +256,12 @@ class TokenTransformer(nn.Module):
     def __init__(self, hist_days, d_model=64, nhead=4, layers=2, dec_layers=1, dropout=0.1,
                  head="decoder", horizon=1, n_out=1, include_state=False, ff_mult=2, n_today=1, cal_emb=False,
                  revin=False, patch=1, fourier_hour=False, ff="dense", n_experts=4, top_k=2, revin_kind=None,
-                 out_affine=False, peak_head=False):
+                 out_affine=False, peak_head=False, pos="learned"):
         super().__init__()
+        # 140-B positional variants (default "learned" = original code path): noday (day_emb zeroed+frozen), t2v (Time2Vec hour/day
+        # features replace hour_emb/day_emb), rope / relday (DayRelBlock encoder: day-relative attention, absolute hour_emb kept)
+        self.pos = pos
+        assert pos in ("learned", "noday", "t2v", "rope", "relday"), pos
         # 100-H3 per-hour affine output calibration (a_h, b_h in normalised units); 100-H4 peak/trough auxiliary head
         self.out_affine, self.peak_head_on = out_affine, peak_head
         if out_affine:
@@ -228,6 +282,11 @@ class TokenTransformer(nn.Module):
         self.hour_emb = nn.Parameter(torch.randn(self.T, d_model) * 0.02)
         self.day_emb = nn.Parameter(torch.randn(hist_days + 1, d_model) * 0.02)   # 0 = today
         self.type_emb = nn.Parameter(torch.zeros(2, d_model))
+        if pos in ("noday", "t2v"):
+            self.day_emb.data.zero_(); self.day_emb.requires_grad_(False)
+        if pos == "t2v":
+            self.hour_emb.data.zero_(); self.hour_emb.requires_grad_(False)
+            self.t2v_hour, self.t2v_day = Time2Vec(d_model), Time2Vec(d_model)
         if cal_emb:
             self.month_emb, self.dow_emb, self.hol_emb = nn.Embedding(12, d_model), nn.Embedding(7, d_model), nn.Embedding(2, d_model)
             for e in (self.month_emb, self.dow_emb, self.hol_emb):
@@ -236,7 +295,10 @@ class TokenTransformer(nn.Module):
             h = (torch.arange(self.T, dtype=torch.float32) + 0.5) * patch / 24.0 * 2 * math.pi
             self.register_buffer("fourier", torch.stack([torch.sin(h), torch.cos(h), torch.sin(2 * h), torch.cos(2 * h)], 1), persistent=False)
             self.fourier_proj = nn.Linear(4, d_model)
-        if ff == "moe":
+        if pos in ("rope", "relday"):
+            self.blocks = nn.ModuleList([DayRelBlock(d_model, nhead, ff_mult * d_model, dropout, pos, hist_days + 2) for _ in range(layers)])
+            self.enc_norm = nn.LayerNorm(d_model)
+        elif ff == "moe":
             self.encoder = nn.Sequential(*[PreNormBlock(d_model, nhead, MoEFFN(d_model, ff_mult * d_model, n_experts, top_k, dropout), dropout)
                                            for _ in range(layers)], nn.LayerNorm(d_model))
         else:
@@ -278,6 +340,12 @@ class TokenTransformer(nn.Module):
         today = self.today_proj(today_in.reshape(B, self.T, p * self.n_today)) + self.hour_emb + self.day_emb[0] + self.type_emb[0]
         hist = self.hist_proj(hist_in.reshape(B, self.k, self.T, p * 3))
         hist = hist + self.hour_emb[None, None] + self.day_emb[1:, None, :] + self.type_emb[1]
+        if self.pos == "t2v":
+            hh = torch.arange(self.T, device=today.device, dtype=torch.float32)
+            dd = torch.arange(self.k + 1, device=today.device, dtype=torch.float32)
+            th, td = self.t2v_hour(hh), self.t2v_day(dd)                                           # (T,d), (k+1,d)
+            today = today + th + td[0]
+            hist = hist + th[None, None] + td[1:, None, :]
         if self.fourier_on:
             fe = self.fourier_proj(self.fourier)
             today = today + fe; hist = hist + fe[None, None]
@@ -286,7 +354,14 @@ class TokenTransformer(nn.Module):
         if self.cal_emb_on:
             ci = x["cal_idx"]
             tokens = tokens + (self.month_emb(ci[:, 0]) + self.dow_emb(ci[:, 1]) + self.hol_emb(ci[:, 2]))[:, None, :]
-        h = self.encoder(tokens)
+        if self.pos in ("rope", "relday"):
+            day = torch.cat([torch.full((1,), self.k + 1), torch.zeros(self.T), torch.arange(1, self.k + 1).repeat_interleave(self.T)]).long().to(tokens.device)
+            h = tokens
+            for blk in self.blocks:
+                h = blk(h, day)
+            h = self.enc_norm(h)
+        else:
+            h = self.encoder(tokens)
         if self.peak_head_on:
             assert self.T == 24, "peak head needs hour tokens (patch=1)"
             self.peak_logits = self.peak(h[:, 1:1 + self.T])                                   # (B,24,2): top-2 / bottom-2 hour logits
@@ -352,6 +427,7 @@ def _build(cfg, include_state=False):
                                 n_today=1 + len(cfg.get("today_channels") or []), cal_emb=bool(cfg.get("cal_emb", False)),
                                 revin=bool(cfg.get("revin", False)), patch=int(cfg.get("patch", 1)), fourier_hour=bool(cfg.get("fourier_hour", False)),
                                 ff=cfg.get("ff", "dense"), n_experts=int(cfg.get("n_experts", 4)), top_k=int(cfg.get("top_k", 2)),
-                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "dt": 1, "sc": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])],
-                                out_affine=bool(cfg.get("out_affine", False)), peak_head=bool(cfg.get("peak_head", False)))
+                                revin_kind=[0] + [{"m7": 1, "med7": 1, "y1": 1, "y7": 1, "dt": 1, "sc": 1, "s7": 2}.get(ch, 0) for ch in (cfg.get("today_channels") or [])],
+                                out_affine=bool(cfg.get("out_affine", False)), peak_head=bool(cfg.get("peak_head", False)),
+                                pos=cfg.get("pos", "learned"))
     raise ValueError(kind)

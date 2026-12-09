@@ -1,0 +1,13 @@
+{
+ "a_default_path_identical_to_HEAD": true,
+ "b_lag0_target_equals_market_obs": true,
+ "c_lag_fc_semantics": true,
+ "c_lag1_fallback_days": [
+  0
+ ],
+ "d_no_target_price_leakage": true,
+ "nofc_fca_channel_zero": true,
+ "y7_is_price_7_days_ago": true,
+ "dt_labels_follow_hist_offset": true,
+ "pass": true
+}

@@ -1,0 +1,60 @@
+{
+ "dfl_44_identical_to_HEAD": true,
+ "dfl_44_max_abs_diff": 0.0,
+ "e5fourier_dfl_identical_to_HEAD": true,
+ "e5fourier_dfl_max_abs_diff": 0.0,
+ "e1full_mse_identical_to_HEAD": true,
+ "e1full_mse_max_abs_diff": 0.0,
+ "tl_spo_a0.5_identical_to_HEAD": true,
+ "tl_spo_a0.5_max_abs_diff": 0.0,
+ "variant_noday": {
+  "out_shape": [
+   8,
+   1,
+   24,
+   1
+  ],
+  "finite": true,
+  "params_with_grad": 2,
+  "has_blocks": false,
+  "day_emb_frozen": true
+ },
+ "variant_t2v": {
+  "out_shape": [
+   8,
+   1,
+   24,
+   1
+  ],
+  "finite": true,
+  "params_with_grad": 2,
+  "has_blocks": false,
+  "day_emb_frozen": true
+ },
+ "variant_rope": {
+  "out_shape": [
+   8,
+   1,
+   24,
+   1
+  ],
+  "finite": true,
+  "params_with_grad": 2,
+  "has_blocks": true,
+  "day_emb_frozen": false
+ },
+ "variant_relday": {
+  "out_shape": [
+   8,
+   1,
+   24,
+   1
+  ],
+  "finite": true,
+  "params_with_grad": 2,
+  "has_blocks": true,
+  "day_emb_frozen": false
+ },
+ "extreme_weights_4_hours_per_day": true,
+ "pass": true
+}

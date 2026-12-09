@@ -1,0 +1,34 @@
+{
+ "note": "diagnostic for the forward x1.5 W4f drop (worst forward fold = fold 5, lossy, half-life 14, follow-the-leader): expert picks over the 28-day run and each expert's standalone consecutive rollout minus the control",
+ "identity": {
+  "delta_vs_ctrl": -24.8,
+  "picks": {
+   "blend": 19,
+   "e1full_mse": 9
+  },
+  "standalone_minus_ctrl": {
+   "mean7": -112.3,
+   "daytype": -104.5,
+   "dfl_44": -68.8,
+   "e1full_mse": -85.1,
+   "tl_spo_a0.5": -40.3
+  }
+ },
+ "x1.5": {
+  "delta_vs_ctrl": -1271.7,
+  "picks": {
+   "blend": 3,
+   "e1full_mse": 23,
+   "dfl_44": 1,
+   "tl_spo_a0.5": 1
+  },
+  "standalone_minus_ctrl": {
+   "mean7": -17.0,
+   "daytype": -5.3,
+   "dfl_44": 59.1,
+   "e1full_mse": -2069.9,
+   "tl_spo_a0.5": 57.0
+  }
+ },
+ "reading": "under x1.5 the e1full_mse member alone loses 2,070 on this fold, yet follow-the-leader picks it on 23 of the 28 days. Why the per-day counterfactual score keeps ranking it first was not tested; two untested conjectures: the day score ignores the end-of-day SoC the expert's own schedule would leave, or the expert's day-to-day performance does not persist. Cause of the member's collapse under x1.5 not pursued."
+}

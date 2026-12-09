@@ -1,0 +1,111 @@
+{
+ "n_dev_days": 282,
+ "gates": {
+  "GF": {
+   "lowpass_full_max_abs": 1.4551915228366852e-11,
+   "extrap_full_vs_mean_profile": 7.457856554538012e-11,
+   "extrap_k5_vs_lowpass_mean": 6.002665031701326e-11,
+   "pass": true
+  }
+ },
+ "A1": {
+  "kept_variance_median": {
+   "1": 0.7483138026208779,
+   "2": 0.9542183006319855,
+   "3": 0.9710334753238075,
+   "4": 0.9918124718817504,
+   "5": 0.9956403448042801,
+   "6": 0.9980114170400938,
+   "7": 0.9992034425298526,
+   "8": 0.9996519308120824,
+   "9": 0.9998249067255305,
+   "10": 0.999930829538811,
+   "11": 0.9999889289979648
+  },
+  "kept_variance_p10": {
+   "1": 0.5587325752933672,
+   "2": 0.9398389889782723,
+   "3": 0.9547368012457185,
+   "4": 0.9765009735391351,
+   "5": 0.9932567251338634,
+   "6": 0.9951112970486317,
+   "7": 0.9976473710697983,
+   "8": 0.99901281030611,
+   "9": 0.9992991582631964,
+   "10": 0.9996754675103661,
+   "11": 0.9999056211897732
+  },
+  "K_a": 4,
+  "K_b": 7,
+  "highpass_rms_mw": 732.0122667509895,
+  "curve_sd_mw": 7644.24849723068,
+  "cv_r2_price_shape_on_lowpass": 0.22675396198784803,
+  "cv_r2_price_shape_on_lowpass_plus_highpass": 0.22999978517451825,
+  "cv_r2_gain_highpass": 0.003245823186670216,
+  "cv_r2_price_shape_on_raw": 0.2497305987592009
+ },
+ "A2": {
+  "n_pairs": 278,
+  "n_daytype_transitions": 77,
+  "rmse_mw": {
+   "persistence": 2682.2715292415373,
+   "mean7_profile": 3456.618369013067,
+   "last_week_same_day": 4280.948591824985,
+   "weekly_difference": 3331.2919686145606,
+   "fourier_k3": 3400.7922308424077,
+   "fourier_k5": 3234.3185659284504,
+   "fourier_k3_trend": 3545.4137914401645,
+   "fourier_k5_trend": 3386.3922029747127,
+   "fourier_realised_k5": 3638.3681540757543,
+   "mix_persistence_weekdiff": 2716.979178788434
+  },
+  "rmse_ratio_to_persistence": {
+   "persistence": 1.0,
+   "mean7_profile": 1.288690697913977,
+   "last_week_same_day": 1.5960161173673209,
+   "weekly_difference": 1.2419667182451681,
+   "fourier_k3": 1.2678776901472184,
+   "fourier_k5": 1.20581325591709,
+   "fourier_k3_trend": 1.3217952592751476,
+   "fourier_k5_trend": 1.262509095763425,
+   "fourier_realised_k5": 1.3564503497916078,
+   "mix_persistence_weekdiff": 1.012939648044026
+  },
+  "rmse_mw_daytype_transitions": {
+   "persistence": 3276.9290534338975,
+   "mean7_profile": 3316.42669373107,
+   "last_week_same_day": 4510.012331826279,
+   "weekly_difference": 2756.034239378303,
+   "fourier_k3": 3321.1902404840903,
+   "fourier_k5": 3160.3718099600924,
+   "fourier_k3_trend": 3534.8917867855275,
+   "fourier_k5_trend": 3388.750921707602,
+   "fourier_realised_k5": 3496.434609763476,
+   "mix_persistence_weekdiff": 2560.9571702538738
+  },
+  "rmse_mw_same_daytype": {
+   "persistence": 2415.998773818663,
+   "mean7_profile": 3508.8400866392503,
+   "last_week_same_day": 4189.881515670902,
+   "weekly_difference": 3526.894476258472,
+   "fourier_k3": 3430.797270689782,
+   "fourier_k5": 3262.2023988008677,
+   "fourier_k3_trend": 3549.4363459012966,
+   "fourier_k5_trend": 3385.488178850533,
+   "fourier_realised_k5": 3691.2952005306965,
+   "mix_persistence_weekdiff": 2774.4253702650753
+  }
+ },
+ "A3": {
+  "error_rms_mw": 1453.3319957659596,
+  "error_mean_mw": 293.74109688310114,
+  "r2_mean7_error": 0.4079970559412128,
+  "r2_mean7_error_smooth_k2": 0.3903266406116426,
+  "r2_yesterday_error": 0.21354001452768234,
+  "r2_zero": -0.04259057971127955,
+  "cv_r2_price_on_forecast": 0.37504516976230573,
+  "cv_r2_price_on_forecast_plus_true_error": 0.37371191142974025,
+  "cv_r2_gain_true_error": -0.001333258332565479,
+  "cv_r2_price_on_realised": 0.3400949087051175
+ }
+}

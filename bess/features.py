@@ -44,13 +44,56 @@ def fit_norm(market, train_days, robust=False, winsor=None):
 ASINH_SCALE = 20.0      # 100-P1: price -> asinh(price / 20): ~linear below 20 $/MWh, logarithmic for spikes
 
 
-TODAY_CHANNELS = ("m7", "s7", "med7", "y1", "fca", "dt", "sc")     # 090-E1 per-hour baseline channels (all from the nine inputs); 110 adds sc
+TODAY_CHANNELS = ("m7", "s7", "med7", "y1", "fca", "dt", "sc", "y7")     # 090-E1 per-hour baseline channels (all from the nine inputs); 110 adds sc; 130 adds y7
+
+
+def lowpass24(x, k):
+    """Keep the mean and the first k daily harmonics of a 24-point curve (k >= 12 returns the curve unchanged)."""
+    X = np.fft.rfft(np.asarray(x, dtype=float))
+    X[int(k) + 1:] = 0.0
+    return np.fft.irfft(X, 24)
+
+
+def _load_channel(ch, o, norm, fc, pf):
+    """200: channels derived from the net-load forecast only (fc, pf normalised; col 0 of pf = yesterday). None if ch is not one of them.
+    fcz within-day z-score, fcr within-day rank / 23, fcd hourly ramp (hour 1 continues yesterday's hour 24), tmn / tmx circular signed
+    hour distance to the day's trough / peak (/ 12), fl<K> / fh<K> low-pass (first K daily harmonics) and its residual, fa1..fa3 harmonic
+    amplitudes, fp1s / fp1c sine / cosine of the first harmonic's phase, feb 7-day mean per-hour forecast error (realised - forecast,
+    2-harmonic smooth, / fc_std), fxr forecast minus the 5-harmonic daily Fourier extrapolation of the 7 realised days (/ fc_std),
+    fw7 forecast minus the forecast 7 days ago."""
+    h = np.arange(24)
+    if ch == "fcz":
+        return (fc - fc.mean()) / (fc.std() + 1e-6)
+    if ch == "fcr":
+        return np.argsort(np.argsort(fc, kind="stable"), kind="stable") / 23.0
+    if ch == "fcd":
+        return fc - np.r_[pf[23, 0], fc[:-1]]
+    if ch in ("tmn", "tmx"):
+        a = int(np.argmin(fc)) if ch == "tmn" else int(np.argmax(fc))
+        return ((h - a + 12) % 24 - 12) / 12.0
+    if len(ch) >= 3 and ch[:2] in ("fl", "fh") and ch[2:].isdigit():
+        lp = lowpass24(fc, int(ch[2:]))
+        return lp if ch[1] == "l" else fc - lp
+    if ch in ("fa1", "fa2", "fa3"):
+        return np.full(24, np.abs(np.fft.rfft(fc)[int(ch[2])]) * 2.0 / 24.0)
+    if ch in ("fp1s", "fp1c"):
+        ang = float(np.angle(np.fft.rfft(fc)[1]))
+        return np.full(24, np.sin(ang) if ch == "fp1s" else np.cos(ang))
+    if ch in ("feb", "fxr"):
+        raw_fc = np.asarray(o["net_load_forecast"], dtype=float).reshape(24)
+        raw_pf = np.asarray(o["past_net_load_forecasts"], dtype=float); raw_pl = np.asarray(o["past_realized_net_load"], dtype=float)
+        if ch == "feb":
+            return lowpass24((raw_pl - raw_pf).mean(1), 2) / norm["fc_std"]
+        return (raw_fc - lowpass24(raw_pl.mean(1), 5)) / norm["fc_std"]     # daily harmonics fitted on 7 whole days = harmonics of the mean profile
+    if ch == "fw7":
+        return fc - pf[:, 6]
+    return None
 
 
 def today_extra(o, norm, channels):
     """Per-hour baseline channels (24, len(channels)) in normalised units: m7/s7/med7 = 7-day mean/std/median price profile,
-    y1 = yesterday's price, fca = today's net-load forecast minus the 7-day mean forecast profile, dt = same day-type
-    (weekend vs weekday) mean price over the past 7 days (falls back to the 7-day mean)."""
+    y1 = yesterday's price, y7 = the price 7 days ago, fca = today's net-load forecast minus the 7-day mean forecast profile,
+    dt = same day-type (weekend vs weekday) mean price over the past 7 days (falls back to the 7-day mean)."""
     pp = (np.asarray(o["past_realized_da_prices"], dtype=float) - norm["price_mean"]) / norm["price_std"]   # (24,7) col 0 = yesterday
     pf = (np.asarray(o["past_net_load_forecasts"], dtype=float) - norm["fc_mean"]) / norm["fc_std"]
     fc = (np.asarray(o["net_load_forecast"], dtype=float).reshape(24) - norm["fc_mean"]) / norm["fc_std"]
@@ -64,15 +107,20 @@ def today_extra(o, norm, channels):
             cols.append(np.median(pp, 1))
         elif ch == "y1":
             cols.append(pp[:, 0])
+        elif ch == "y7":                                                          # 130: price 7 days ago (same weekday last week)
+            cols.append(pp[:, 6])
         elif ch == "fca":
             cols.append(fc - pf.mean(1))
         elif ch == "sc":                                                          # 110-N: 7-day isotonic supply-curve price at today's forecast
             from .supply import supply_forecast
             cols.append((supply_forecast(o, "iso") - norm["price_mean"]) / norm["price_std"])
         elif ch == "dt":
-            wk = [((o["weekday"] - 1 - j) % 7) + 1 for j in range(1, 8)]          # weekday code of past day j (1 = Sunday)
+            off = int(o.get("hist_offset", 0))                                    # 130: history window shifted back by `off` days (default 0)
+            wk = [((o["weekday"] - 1 - j - off) % 7) + 1 for j in range(1, 8)]    # weekday code of past day j (1 = Sunday)
             same = [j for j in range(7) if (wk[j] in (1, 7)) == (o["weekday"] in (1, 7))]
             cols.append(pp[:, same].mean(1) if same else pp.mean(1))
+        elif _load_channel(ch, o, norm, fc, pf) is not None:                      # 200: net-load shape / spectrum / regularity channels
+            cols.append(_load_channel(ch, o, norm, fc, pf))
         else:
             raise ValueError(ch)
     return np.stack(cols, 1).astype(np.float32)

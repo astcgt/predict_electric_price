@@ -1,0 +1,262 @@
+{
+ "dev_fold_0": {
+  "auc_fake": 0.9821428571428572,
+  "auc_season": 0.9528061224489796,
+  "auc_train": 0.7686310372620745,
+  "nn_fake_to_train_median": 1.5308544635772705,
+  "nn_heldout_to_train_median": 1.8982595205307007,
+  "nn_trainfake_to_train_median": 1.1350624561309814,
+  "spread_real_mean_sd": [
+   2.307605266571045,
+   1.4267007112503052
+  ],
+  "spread_fake_mean_sd": [
+   2.911534547805786,
+   2.622567892074585
+  ],
+  "spread_trainreal_mean_sd": [
+   2.126487970352173,
+   1.9431673288345337
+  ],
+  "spread_trainfake_mean_sd": [
+   2.173227310180664,
+   1.1625289916992188
+  ],
+  "profile_rmse_fake_vs_real": 0.3234318196773529,
+  "profile_rmse_trainreal_vs_real": 1.036589503288269
+ },
+ "dev_fold_1": {
+  "auc_fake": 0.9464285714285714,
+  "auc_season": 0.6964285714285714,
+  "auc_train": 0.7183489366978735,
+  "nn_fake_to_train_median": 1.2119362354278564,
+  "nn_heldout_to_train_median": 1.221059799194336,
+  "nn_trainfake_to_train_median": 1.0578067302703857,
+  "spread_real_mean_sd": [
+   1.4705276489257812,
+   0.5259363055229187
+  ],
+  "spread_fake_mean_sd": [
+   1.6664916276931763,
+   0.38793373107910156
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8356066942214966,
+   1.6658053398132324
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9254238605499268,
+   1.086323618888855
+  ],
+  "profile_rmse_fake_vs_real": 0.045298635959625244,
+  "profile_rmse_trainreal_vs_real": 0.2062021642923355
+ },
+ "dev_fold_2": {
+  "auc_fake": 0.9987244897959184,
+  "auc_season": 0.9693877551020409,
+  "auc_train": 0.7931520863041727,
+  "nn_fake_to_train_median": 1.4487156867980957,
+  "nn_heldout_to_train_median": 1.9187557697296143,
+  "nn_trainfake_to_train_median": 1.0748257637023926,
+  "spread_real_mean_sd": [
+   2.213514804840088,
+   0.4613077938556671
+  ],
+  "spread_fake_mean_sd": [
+   2.0632925033569336,
+   0.36637434363365173
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8192423582077026,
+   1.7227064371109009
+  ],
+  "spread_trainfake_mean_sd": [
+   1.8434597253799438,
+   1.0774426460266113
+  ],
+  "profile_rmse_fake_vs_real": 0.16736668348312378,
+  "profile_rmse_trainreal_vs_real": 0.5746077299118042
+ },
+ "dev_fold_3": {
+  "auc_fake": 0.9910714285714286,
+  "auc_season": 0.9426020408163266,
+  "auc_train": 0.7668485336970674,
+  "nn_fake_to_train_median": 1.296800136566162,
+  "nn_heldout_to_train_median": 1.241370439529419,
+  "nn_trainfake_to_train_median": 1.1739658117294312,
+  "spread_real_mean_sd": [
+   1.9394551515579224,
+   0.2912611961364746
+  ],
+  "spread_fake_mean_sd": [
+   2.177191734313965,
+   0.318788081407547
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8562208414077759,
+   1.736757516860962
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9223793745040894,
+   1.1048214435577393
+  ],
+  "profile_rmse_fake_vs_real": 0.09334859251976013,
+  "profile_rmse_trainreal_vs_real": 0.883731484413147
+ },
+ "dev_fold_4": {
+  "auc_fake": 0.8520408163265306,
+  "auc_season": 0.9489795918367347,
+  "auc_train": 0.8123101246202491,
+  "nn_fake_to_train_median": 1.1043142080307007,
+  "nn_heldout_to_train_median": 1.0938911437988281,
+  "nn_trainfake_to_train_median": 1.1170659065246582,
+  "spread_real_mean_sd": [
+   1.78110671043396,
+   0.3614601790904999
+  ],
+  "spread_fake_mean_sd": [
+   1.6656430959701538,
+   0.3293883800506592
+  ],
+  "spread_trainreal_mean_sd": [
+   1.859352707862854,
+   1.7232576608657837
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9076322317123413,
+   1.0318505764007568
+  ],
+  "profile_rmse_fake_vs_real": 0.13620635867118835,
+  "profile_rmse_trainreal_vs_real": 0.7023594379425049
+ },
+ "dev_fold_5": {
+  "auc_fake": 0.9604591836734694,
+  "auc_season": 0.9770408163265305,
+  "auc_train": 0.8547337094674189,
+  "nn_fake_to_train_median": 1.3903731107711792,
+  "nn_heldout_to_train_median": 1.3500471115112305,
+  "nn_trainfake_to_train_median": 1.1478464603424072,
+  "spread_real_mean_sd": [
+   2.8181397914886475,
+   3.2011232376098633
+  ],
+  "spread_fake_mean_sd": [
+   2.0102789402008057,
+   1.2815622091293335
+  ],
+  "spread_trainreal_mean_sd": [
+   1.7725672721862793,
+   1.3516489267349243
+  ],
+  "spread_trainfake_mean_sd": [
+   1.8290565013885498,
+   0.8285501003265381
+  ],
+  "profile_rmse_fake_vs_real": 0.20630480349063873,
+  "profile_rmse_trainreal_vs_real": 0.5040425062179565
+ },
+ "dev_fold_6": {
+  "auc_fake": 0.9846938775510204,
+  "auc_season": 0.931122448979592,
+  "auc_train": 0.8387996775993551,
+  "nn_fake_to_train_median": 1.4592006206512451,
+  "nn_heldout_to_train_median": 1.2943083047866821,
+  "nn_trainfake_to_train_median": 1.1688072681427002,
+  "spread_real_mean_sd": [
+   2.448171377182007,
+   3.5067481994628906
+  ],
+  "spread_fake_mean_sd": [
+   1.9291635751724243,
+   1.9748152494430542
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8582009077072144,
+   1.3447474241256714
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9349514245986938,
+   1.0092686414718628
+  ],
+  "profile_rmse_fake_vs_real": 0.15924231708049774,
+  "profile_rmse_trainreal_vs_real": 0.524590790271759
+ },
+ "dev_fold_7": {
+  "auc_fake": 0.8698979591836735,
+  "auc_season": 0.9375,
+  "auc_train": 0.8180296360592723,
+  "nn_fake_to_train_median": 1.4228403568267822,
+  "nn_heldout_to_train_median": 1.212727427482605,
+  "nn_trainfake_to_train_median": 1.1005778312683105,
+  "spread_real_mean_sd": [
+   1.5680190324783325,
+   0.7316786050796509
+  ],
+  "spread_fake_mean_sd": [
+   1.538140058517456,
+   0.4484037160873413
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8182423114776611,
+   1.6537107229232788
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9090766906738281,
+   0.9988102316856384
+  ],
+  "profile_rmse_fake_vs_real": 0.08743306994438171,
+  "profile_rmse_trainreal_vs_real": 0.2721961736679077
+ },
+ "dev_fold_8": {
+  "auc_fake": 0.9540816326530613,
+  "auc_season": 0.9591836734693878,
+  "auc_train": 0.8568262136524274,
+  "nn_fake_to_train_median": 1.2751691341400146,
+  "nn_heldout_to_train_median": 1.1866756677627563,
+  "nn_trainfake_to_train_median": 1.0952750444412231,
+  "spread_real_mean_sd": [
+   1.3949508666992188,
+   0.4824928939342499
+  ],
+  "spread_fake_mean_sd": [
+   1.4900189638137817,
+   0.44551295042037964
+  ],
+  "spread_trainreal_mean_sd": [
+   1.8353232145309448,
+   1.6581487655639648
+  ],
+  "spread_trainfake_mean_sd": [
+   1.8451083898544312,
+   0.9893644452095032
+  ],
+  "profile_rmse_fake_vs_real": 0.08078882843255997,
+  "profile_rmse_trainreal_vs_real": 0.15168407559394836
+ },
+ "dev_fold_9": {
+  "auc_fake": 0.9933333333333334,
+  "auc_season": 0.9911111111111112,
+  "auc_train": 0.848277273872512,
+  "nn_fake_to_train_median": 1.4051604270935059,
+  "nn_heldout_to_train_median": 1.0341100692749023,
+  "nn_trainfake_to_train_median": 1.1271028518676758,
+  "spread_real_mean_sd": [
+   0.9160464406013489,
+   0.27251875400543213
+  ],
+  "spread_fake_mean_sd": [
+   1.3006983995437622,
+   0.3589768409729004
+  ],
+  "spread_trainreal_mean_sd": [
+   1.877783179283142,
+   1.6305932998657227
+  ],
+  "spread_trainfake_mean_sd": [
+   1.9729984998703003,
+   1.056465744972229
+  ],
+  "profile_rmse_fake_vs_real": 0.1690269261598587,
+  "profile_rmse_trainreal_vs_real": 0.3819392919540405
+ }
+}

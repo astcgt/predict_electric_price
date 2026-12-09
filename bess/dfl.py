@@ -165,7 +165,11 @@ def make_dfl_loss(cfg, norm, device):
             raise ValueError(kind)
         dfl = (d * sw).sum() / sw.sum().clamp(min=1e-6) / scale
         if alpha > 0:
-            mse = ((pred_n - yb[:, 0]) ** 2).mean(1).mul(sw).sum() / sw.sum().clamp(min=1e-6)
+            se = (pred_n - yb[:, 0]) ** 2
+            if cfg_.get("extreme_w"):                                                    # 140-C2 extreme-hour weighting of the MSE part
+                from .train import extreme_weights
+                se = se * extreme_weights(yb[:, 0], cfg_["extreme_w"])
+            mse = se.mean(1).mul(sw).sum() / sw.sum().clamp(min=1e-6)
             return alpha * mse + (1 - alpha) * dfl
         return dfl
     return loss_fn

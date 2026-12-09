@@ -1,0 +1,26 @@
+{
+ "d_model": 64,
+ "layers": 2,
+ "nhead": 4,
+ "ff_mult": 2,
+ "dropout": 0.0,
+ "wd": 0.1,
+ "lr": 0.001,
+ "epochs": 100,
+ "batch": 32,
+ "hist_days": 2,
+ "input_noise": 0.0,
+ "target_mode": "mean",
+ "zero_init": 1,
+ "model": "transformer",
+ "head": "today_linear",
+ "dec_layers": 1,
+ "dfl_tau": 5.0,
+ "loss": "dfl:spo",
+ "dfl_alpha": 0.5,
+ "dfl_eta": 0.95,
+ "name": "dfl_44__y7",
+ "today_channels": [
+  "y7"
+ ]
+}

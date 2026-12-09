@@ -1,0 +1,40 @@
+{
+ "source": "course test evaluator output pasted by the user on 2026-12-09 (two messages); leaderboard first-place totals as reported by the user",
+ "ours": {
+  "lossy": {
+   "net_revenue": 73447.5,
+   "energy_bought_mwh": 3337.35,
+   "energy_sold_mwh": 3016.71,
+   "end_energy_mwh": 0.0,
+   "time_budget_used": "0.1%",
+   "slowest_day_s": 0.163
+  },
+  "lossless": {
+   "net_revenue": 84434.28,
+   "energy_bought_mwh": 3752.5,
+   "energy_sold_mwh": 3757.5,
+   "end_energy_mwh": 0.0,
+   "time_budget_used": "0.0%",
+   "slowest_day_s": 0.184
+  }
+ },
+ "first_place": {
+  "lossy": 73618.79,
+  "lossless": 84738.91
+ },
+ "gap": {
+  "lossy": 171.29,
+  "lossless": 304.63,
+  "lossy_pct": 0.233,
+  "lossless_pct": 0.361
+ },
+ "inference": {
+  "D_days_from_lossless_energy": 367,
+  "D_days_from_lossy_energy": 352,
+  "revenue_per_mwh_bought_ratio_vs_2024_insample": {
+   "lossless": 0.697,
+   "lossy": 0.703
+  },
+  "note": "in-sample 2024 replay: lossless 10.21 MWh/day bought, 32.27 $/MWh; lossy 9.47 MWh/day, 31.31 $/MWh (results/96_check_schedules.npz settled at released prices)"
+ }
+}

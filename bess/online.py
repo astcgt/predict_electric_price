@@ -94,3 +94,290 @@ class OnlineFineTune:
             self._update()
         self.pending = obs_to_inputs(o, self.cfg["hist_days"], self.norm)
         return predict_obs(self.model, self.norm, self.cfg, obs_list, self.device)
+
+
+# ----------------------------------------------------------------------------- 150: stateful online wrappers
+# Every wrapper below sees, on day d, only the nine legal inputs of day d plus its own state from earlier calls of the same
+# run; the realised prices of day d-1 arrive through past_realized_da_prices[:, 0] on day d. State is per run (one object per
+# consecutive-day rollout); `reset()` empties it. All of them map a raw day-0 forecast p_hat (24,) to an adjusted one.
+def _ew_weights(n, half_life):
+    age = np.arange(n)[::-1]                                     # oldest pair first in the list -> largest age
+    return 0.5 ** (age / float(half_life))
+
+
+class OnlineBase:
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.pairs = []            # [(p_hat_raw (24,), y (24,))] for revealed days of this run, oldest first
+        self.pending = None        # raw forecast of the most recent day whose price is not revealed yet
+        self.last_date = None
+
+    def observe(self, o):
+        """Fold yesterday's realised price into the state (called at the start of every call)."""
+        if self.pending is not None:
+            y = np.asarray(o["past_realized_da_prices"], float)[:, 0]
+            self.pairs.append((self.pending, y))
+            self.pending = None
+        self.last_date = (int(o["month"]), int(o["day"]))
+
+    def adjust(self, p_hat):
+        return p_hat
+
+    def __call__(self, o, p_hat, **extra):
+        self.observe(o)
+        p = np.asarray(p_hat, float).copy()
+        out = self.adjust(p, **extra) if extra else self.adjust(p)
+        self.pending = p
+        return np.asarray(out, float)
+
+
+class HourBias(OnlineBase):
+    """W1 (stateful form): p' = p_hat - shrink x mean per-hour residual (p_hat - y) of the last m revealed days of this run."""
+    def __init__(self, shrink, m=5):
+        self.shrink, self.m = float(shrink), int(m); super().__init__()
+
+    def adjust(self, p):
+        if not self.pairs:
+            return p
+        r = np.mean([ph - y for ph, y in self.pairs[-self.m:]], 0)
+        return p - self.shrink * r
+
+
+class LevelCal(OnlineBase):
+    """W2: p' = p_hat - b, b = exponentially weighted mean (half-life in days) of the daily mean residual p_hat - y."""
+    def __init__(self, half_life):
+        self.h = float(half_life); super().__init__()
+
+    def adjust(self, p):
+        if not self.pairs:
+            return p
+        w = _ew_weights(len(self.pairs), self.h)
+        r = np.array([(ph - y).mean() for ph, y in self.pairs])
+        return p - float((w * r).sum() / w.sum())
+
+
+class LevelScaleCal(OnlineBase):
+    """W3: p' = mean(p_hat) - b + a (p_hat - mean(p_hat)); a = EW regression slope of the within-day deviations of y on those
+    of p_hat, clipped to [0.7, 1.5]; b as LevelCal."""
+    def __init__(self, half_life, a_lo=0.7, a_hi=1.5):
+        self.h, self.lo, self.hi = float(half_life), a_lo, a_hi; super().__init__()
+
+    def adjust(self, p):
+        if not self.pairs:
+            return p
+        w = _ew_weights(len(self.pairs), self.h)
+        r = np.array([(ph - y).mean() for ph, y in self.pairs]); b = float((w * r).sum() / w.sum())
+        num = den = 0.0
+        for wi, (ph, y) in zip(w, self.pairs):
+            dp, dy = ph - ph.mean(), y - y.mean()
+            num += wi * float(dp @ dy); den += wi * float(dp @ dp)
+        a = float(np.clip(num / den, self.lo, self.hi)) if den > 0 else 1.0
+        return p.mean() - b + a * (p - p.mean())
+
+
+class NegCal:
+    """W5 (stateless, fitted outside): p' = p_hat - c on hours with p_hat < thr."""
+    def __init__(self, c, thr=0.0):
+        self.c, self.thr = float(c), float(thr)
+
+    def __call__(self, o, p_hat):
+        p = np.asarray(p_hat, float).copy(); m = p < self.thr
+        p[m] -= self.c
+        return p
+
+
+class ExpertSelect(OnlineBase):
+    """W4: experts = named day-0 forecasts; each day score every expert by the counterfactual revenue its forecast would have
+    earned yesterday (schedule from yesterday's actual start SoC, settled at yesterday's realised prices); the exponentially
+    weighted score difference to the blend picks (mode 'ftl') or weights (mode 'hedge', softmax(score / tau)) today's forecast."""
+    def __init__(self, battery, half_life, mode="ftl", tau=20.0, time_limit=20.0):
+        from .solvers import solve_exact
+        from .battery import eta_of, project
+        self._solve, self._project, self.eta = solve_exact, project, eta_of(battery)
+        self.b, self.h, self.mode, self.tau, self.tl = battery, float(half_life), mode, float(tau), time_limit
+        super().__init__()
+
+    def reset(self):
+        super().reset()
+        self.scores = []            # per revealed day: {expert: revenue - revenue_blend}
+        self.pending_experts = None
+
+    def observe(self, o):
+        if self.pending_experts is not None:
+            y = np.asarray(o["past_realized_da_prices"], float)[:, 0]
+            fc, s0 = self.pending_experts
+            rev = {}
+            for k, p in fc.items():
+                r = self._solve(np.asarray(p, float), s0, self.b, terminal_value=0.0, time_limit=self.tl)
+                a = r["actions"][:24] if r.get("actions") is not None else np.zeros(24)
+                rev[k] = float(-(y * self._project(np.asarray(a, float), s0, self.eta)).sum())
+            self.scores.append({k: rev[k] - rev["blend"] for k in rev})
+            self.pending_experts = None
+        super().observe(o)
+
+    def __call__(self, o, p_hat, experts=None):
+        self.observe(o)
+        fc = {"blend": np.asarray(p_hat, float), **{k: np.asarray(v, float) for k, v in (experts or {}).items()}}
+        self.pending = fc["blend"]; self.pending_experts = (fc, float(o["initial_energy"]))
+        if not self.scores:
+            return fc["blend"].copy()
+        w = _ew_weights(len(self.scores), self.h)
+        S = {k: float(sum(wi * s.get(k, 0.0) for wi, s in zip(w, self.scores))) for k in fc}
+        if self.mode == "ftl":
+            best = max(S, key=lambda k: (S[k], k == "blend"))
+            return fc[best].copy()
+        z = np.array([S[k] / self.tau for k in fc]); z = np.exp(z - z.max()); z /= z.sum()
+        return sum(zi * fc[k] for zi, k in zip(z, fc))
+
+
+class GuardedFineTune:
+    """W6: a few AdamW steps per day on copies of the member networks, MSE on the normalised price of the revealed days of this
+    run (replay buffer), skipped on spike days (yesterday's max |price| above `guard` x the median of the previous 7 days'
+    maxima). forecast(obs_list) averages the (fine-tuned) members like ForecastEnsemble."""
+    def __init__(self, members, lr=1e-5, steps=3, guard=3.0, buffer=400, device="cpu"):
+        import copy
+        self.members = [(copy.deepcopy(m).to(device), n, c) for m, n, c in members]
+        for m, _, _ in self.members:
+            m.eval()
+        self.opts = [torch.optim.AdamW(m.parameters(), lr=lr, weight_decay=1e-4) for m, _, _ in self.members]
+        self.steps, self.guard, self.buffer_n, self.device = steps, float(guard), buffer, device
+        self.reset()
+
+    def reset(self):
+        self.buffer = []           # [(obs dict, y (24,))]
+        self.pending = None
+        self.n_updates = self.n_skipped = 0
+
+    def observe(self, o):
+        if self.pending is not None:
+            pp = np.asarray(o["past_realized_da_prices"], float)
+            y = pp[:, 0]
+            med = float(np.median(np.abs(pp[:, 1:]).max(0))) if pp.shape[1] > 1 else float(np.abs(y).max())
+            if np.abs(y).max() > self.guard * max(med, 1e-9):
+                self.n_skipped += 1
+            else:
+                self.buffer.append((self.pending, y)); self._update(); self.n_updates += 1
+            self.pending = None
+        self.pending = o
+
+    def _update(self):
+        buf = self.buffer[-self.buffer_n:]
+        if len(buf) < 2:
+            return
+        for (m, norm, cfg), opt in zip(self.members, self.opts):
+            X = stack_inputs([obs_to_inputs(ob, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip")) for ob, _ in buf])
+            yt = torch.as_tensor(np.stack([(y - norm["price_mean"]) / norm["price_std"] for _, y in buf]), dtype=torch.float32, device=self.device)
+            xt = to_torch(X, self.device)
+            m.train()
+            for _ in range(self.steps):
+                opt.zero_grad()
+                loss = nn.functional.mse_loss(m(xt)[:, 0, :, 0], yt)
+                loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step()
+            m.eval()
+
+    @torch.no_grad()
+    def forecast(self, obs_list):
+        return np.mean([predict_obs(m, n, c, obs_list, self.device) for m, n, c in self.members], 0)
+
+
+class StrategyHedge:
+    """170 (G2): W4 machinery over strategies: experts = the current outputs of W1 s0.25, W2 h7 and W3 h14 on the raw blend; the raw
+    blend is the 'blend' expert (W0). mode 'hedge' (softmax of EW counterfactual revenue / tau) or 'ftl'."""
+    pairs = []; pending = None
+
+    def __init__(self, battery, mode="hedge", tau=20.0, half_life=14):
+        self.inner = ExpertSelect(battery, half_life, mode, tau=tau); self.reset()
+
+    def reset(self):
+        self.inner.reset(); self.ws = {"W1": HourBias(0.25), "W2": LevelCal(7), "W3": LevelScaleCal(14)}
+        self.weight_log = []
+
+    def __call__(self, o, p_hat, **_):
+        e = {k: w(o, p_hat) for k, w in self.ws.items()}
+        out = self.inner(o, p_hat, experts=e)
+        if self.inner.scores:          # record today's weights / pick (same formula as ExpertSelect)
+            w = _ew_weights(len(self.inner.scores), self.inner.h); keys = ["blend", *e]
+            S = {k: float(sum(wi * s.get(k, 0.0) for wi, s in zip(w, self.inner.scores))) for k in keys}
+            if self.inner.mode == "ftl":
+                best = max(S, key=lambda k: (S[k], k == "blend")); self.weight_log.append({k: float(k == best) for k in keys})
+            else:
+                z = np.array([S[k] / self.inner.tau for k in keys]); z = np.exp(z - z.max()); z /= z.sum()
+                self.weight_log.append(dict(zip(keys, map(float, z))))
+        else:
+            self.weight_log.append({"blend": 1.0})
+        return out
+
+    def mean_weights(self):
+        keys = ["blend", "W1", "W2", "W3"]
+        return {k: float(np.mean([d.get(k, 0.0) for d in self.weight_log])) for k in keys}
+
+
+class SpoBias(OnlineBase):
+    """180 (R2): p' = p_hat + beta, beta (24,) in $/MWh learned online by one SPO+ subgradient step per revealed day:
+    beta <- clip(beta - lr x 2 (w*(y) - w*(2 (p_hat + beta) - y)), +-clip), with w* the exact schedule from that day's actual
+    start SoC (the same surrogate as the SPO+ training loss in bess.dfl, settled on the realised price). lr = 0 is W0."""
+    def __init__(self, battery, lr=0.2, clip=20.0, time_limit=20.0):
+        from .solvers import solve_exact
+        from .battery import eta_of, project
+        self._solve, self._project, self.eta = solve_exact, project, eta_of(battery)
+        self.b, self.lr, self.clip, self.tl = battery, float(lr), float(clip), time_limit
+        super().__init__()
+
+    def reset(self):
+        super().reset(); self.beta = np.zeros(24); self.pending_s0 = None; self.pending_beta = None; self.n_steps = 0
+
+    def _sched(self, c, s0):
+        r = self._solve(np.asarray(c, float), s0, self.b, terminal_value=0.0, time_limit=self.tl)
+        a = r["actions"][:24] if r.get("actions") is not None else np.zeros(24)
+        return self._project(np.asarray(a, float), s0, self.eta)
+
+    def observe(self, o):
+        if self.pending is not None and self.pending_s0 is not None:
+            y = np.asarray(o["past_realized_da_prices"], float)[:, 0]
+            c_hat = self.pending + self.pending_beta
+            grad = 2.0 * (self._sched(y, self.pending_s0) - self._sched(2.0 * c_hat - y, self.pending_s0))
+            self.beta = np.clip(self.beta - self.lr * grad, -self.clip, self.clip); self.n_steps += 1
+        super().observe(o)
+
+    def __call__(self, o, p_hat, **_):
+        self.observe(o)
+        p = np.asarray(p_hat, float).copy()
+        self.pending, self.pending_s0, self.pending_beta = p.copy(), float(o["initial_energy"]), self.beta.copy()
+        return p + self.beta
+
+
+class AnalogMember:
+    """190 A:grow as a blend member: K nearest days by the standardised 24-h net-load-forecast shape (RMS distance in sd units, +1 if
+    the weekend/weekday type differs); analog forecast = today's 7-day mean price profile + weighted mean of the neighbours'
+    (price - their own 7-day mean), w ~ 1/(d + 0.1); output = (1 - mix) x p_hat + mix x analog forecast. The library starts from the
+    stored training days (fc (n,24) net-load forecasts, weekend (n,), dev (n,24) price minus 7-day mean) and grows by one day per call
+    with the days revealed in this run; the standardisation constants stay those of the stored library."""
+    WEEKEND = (1, 7)
+
+    def __init__(self, fc, weekend, dev, K=15, mix=0.15):
+        self.fc0 = np.asarray(fc, float); self.we0 = np.asarray(weekend, float); self.dev0 = np.asarray(dev, float)
+        assert self.fc0.shape == self.dev0.shape and self.fc0.shape[1] == 24 and len(self.we0) == len(self.fc0)
+        self.mu, self.sd = self.fc0.mean(0), self.fc0.std(0) + 1e-9
+        self.K, self.mix = int(K), float(mix); self.reset()
+
+    def reset(self):
+        self.Z = [(f - self.mu) / self.sd for f in self.fc0]; self.we = list(self.we0); self.dev = list(self.dev0)
+        self.pend = None; self.pairs = []; self.pending = None
+
+    @staticmethod
+    def _key(o):
+        return np.asarray(o["net_load_forecast"], float).reshape(24), float(int(o["weekday"]) in AnalogMember.WEEKEND), np.asarray(o["past_realized_da_prices"], float).mean(1)
+
+    def __call__(self, o, p_hat, **_):
+        if self.pend is not None:                                  # yesterday's price is now revealed: add that day to the library
+            f, we, m7 = self.pend; y = np.asarray(o["past_realized_da_prices"], float)[:, 0]
+            self.Z.append((f - self.mu) / self.sd); self.we.append(we); self.dev.append(y - m7)
+        f, we, m7 = self._key(o); z = (f - self.mu) / self.sd
+        d = np.sqrt(((np.stack(self.Z) - z) ** 2).mean(1)) + np.array([0.0 if w == we else 1.0 for w in self.we])
+        nn_ = np.argsort(d)[:self.K]; w = 1.0 / (d[nn_] + 0.1); w /= w.sum()
+        x = m7 + sum(wi * self.dev[i] for wi, i in zip(w, nn_))
+        self.pend = (f, we, m7)
+        return (1 - self.mix) * np.asarray(p_hat, float) + self.mix * x
+

@@ -1,0 +1,49 @@
+{
+ "exp": "200_load",
+ "name": "e5fourier_dfl__inert",
+ "hash": "12b17f22",
+ "cfg": {
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:spo",
+  "dfl_alpha": 0.0,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0,
+  "fourier_hour": 1,
+  "name": "e5fourier_dfl__inert"
+ },
+ "folds": {
+  "dev_fold_0/0": {
+   "mae": 41.956982676660445,
+   "lossless": 10947.289285018309,
+   "lossy": 8961.89463607564,
+   "train_time_s": 12.247280359268188
+  }
+ },
+ "totals": {
+  "lossless": {
+   "seed_mean": 10947.289285018309,
+   "seed_sd": null,
+   "ens": null
+  },
+  "lossy": {
+   "seed_mean": 8961.89463607564,
+   "seed_sd": null,
+   "ens": null
+  },
+  "mae": {
+   "seed_mean": 41.956982676660445,
+   "seed_sd": null,
+   "ens": null
+  }
+ }
+}

@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from .battery import P_MAX, S_MAX, eta_of, project, validate
+from .battery import FEAS_TOL, P_MAX, S_MAX, eta_of, project, validate
 from .features import obs_to_inputs, stack_inputs, target_to_price
 from .models import build_model
 from .solvers import GridDP, solve_exact
@@ -57,7 +57,7 @@ def _manifest():
             mem = [load(p) for p in paths]
             fns[logical] = (lambda obs_list, mem=mem: np.stack([_forecast(mem, o) for o in obs_list])[:, :, :, None])
         hist = max(cfg["hist_days"] for paths in ent["members"].values() for _, _, cfg in [load(p) for p in paths]) if ent["members"] else 2
-        combos[b] = build(ent["spec"], Context(fns, hist_days=hist), b)
+        combos[b] = build(ent["spec"], Context(fns, hist_days=hist), b) + (fns,)
     return man, members, combos
 
 
@@ -108,54 +108,159 @@ def _policy_raw(members, o, battery):
     return np.mean(outs, 0)
 
 
-def _check_inputs(month, day, weekday, initial_energy, days_remaining, fc, pf, pl, pp):
-    if not (1 <= int(month) <= 12 and 1 <= int(day) <= 31 and 1 <= int(weekday) <= 7):
-        raise ValueError("bad calendar inputs")
-    if not np.isfinite(initial_energy) or not -1e-6 <= float(initial_energy) <= S_MAX + 1e-6:
-        raise ValueError("initial_energy outside [0,5]")
+def _scalar(x, name):
+    """Evaluator scalars may arrive as Python numbers, numpy scalars or 1-element arrays; anything else is an error."""
+    v = np.asarray(x, dtype=float).reshape(-1)
+    if v.size != 1 or not np.isfinite(v[0]):
+        raise ValueError(f"{name} must be one finite number, got {x!r}")
+    return float(v[0])
+
+
+def _check_inputs(month, day, weekday, initial_energy, fc, pf, pl, pp):
+    if not (1 <= month <= 12 and 1 <= day <= 31 and 1 <= weekday <= 7):
+        raise ValueError(f"bad calendar inputs month={month} day={day} weekday={weekday}")
+    if not -1e-6 <= initial_energy <= S_MAX + 1e-6:
+        raise ValueError(f"initial_energy {initial_energy} outside [0,5]")
     for name, arr, shape in (("net_load_forecast", fc, (24,)), ("past_net_load_forecasts", pf, (24, 7)),
                              ("past_realized_net_load", pl, (24, 7)), ("past_realized_da_prices", pp, (24, 7))):
         if arr.shape != shape or not np.isfinite(arr).all():
             raise ValueError(f"{name} must be finite with shape {shape}")
 
 
+# ----------------------------------------------------------------------------- 150: online adaptation inside one evaluation run
+# manifest "online" (or "online_lossless" / "online_lossy"): {"type": "hour_bias", "shrink": s, "m": 5} | {"type": "level",
+# "half_life": h} | {"type": "level_scale", "half_life": h} | {"type": "neg", "c": c, "thr": t} | {"type": "expert", "half_life": h,
+# "mode": "ftl"|"hedge", "tau": 20} | {"type": "strategy_hedge", "mode": "hedge"|"ftl", "tau": 20, "half_life": 14}
+# (170: hedge over the outputs of the W1 / W2 / W3 wrappers and the raw forecast) | {"type": "spo_bias", "lr": 0.2, "clip": 20}
+# (180: per-hour bias learned by SPO+ subgradient steps on the revealed days) | {"type": "analog_member", "K": 15, "mix": 0.15}
+# (190: analog-day forecast from a stored library of training days that grows with the revealed days, mixed into the blend). The wrapper keeps state across the calls of one run (allowed by the handout: the algorithm may
+# update its models with information supplied by the evaluator). The state is reset when the calls are not consecutive days
+# (date or days_remaining), a repeated call with the same date replays from the snapshot taken before the first one (so repeated
+# calls are deterministic), and any failure inside the wrapper falls back to the raw forecast and clears the state. Never zeros.
+_ONLINE = {}
+_MONTH_LEN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def _next_days(m, d):
+    """Possible (month, day) of the day after (m, d); both Feb 28 -> Feb 29 and Feb 28 -> Mar 1 are accepted."""
+    out = []
+    if d < _MONTH_LEN[m - 1]:
+        out.append((m, d + 1))
+    if d >= _MONTH_LEN[m - 1] or (m == 2 and d == 28):
+        out.append((m % 12 + 1, 1))
+    return out
+
+
+def _make_online(spec, battery):
+    from .online import ExpertSelect, HourBias, LevelCal, LevelScaleCal, NegCal, SpoBias, StrategyHedge
+    t = spec["type"]
+    if t == "hour_bias":
+        return HourBias(spec.get("shrink", 0.25), spec.get("m", 5))
+    if t == "level":
+        return LevelCal(spec.get("half_life", 7))
+    if t == "level_scale":
+        return LevelScaleCal(spec.get("half_life", 7))
+    if t == "neg":
+        return NegCal(spec["c"], spec.get("thr", 0.0))
+    if t == "expert":
+        return ExpertSelect(battery, spec.get("half_life", 14), spec.get("mode", "ftl"), spec.get("tau", 20.0))
+    if t == "strategy_hedge":
+        return StrategyHedge(battery, spec.get("mode", "hedge"), spec.get("tau", 20.0), spec.get("half_life", 14))
+    if t == "spo_bias":
+        return SpoBias(battery, spec.get("lr", 0.2), spec.get("clip", 20.0))
+    if t == "analog_member":
+        from .online import AnalogMember
+        lib = np.load(ROOT / spec.get("library", "saved_models/analog_library.npz"))
+        return AnalogMember(lib["fc"], lib["weekend"], lib["dev"], spec.get("K", 15), spec.get("mix", 0.15))
+    raise ValueError(f"unknown online type {t}")
+
+
+def _online_apply(battery, spec, o, p, fns):
+    import copy
+    key = (int(o["month"]), int(o["day"]), int(o["days_remaining"]))
+    st = _ONLINE.get(battery)
+    try:
+        if st is None:
+            st = _ONLINE[battery] = {"w": _make_online(spec, battery), "last": None, "snap": None}
+        w = st["w"]
+        if st["last"] is not None:
+            if key == st["last"] and st["snap"] is not None:
+                w = st["w"] = copy.deepcopy(st["snap"])                       # repeated call: replay from before the first one
+            elif not (key[2] == st["last"][2] - 1 and key[:2] in _next_days(*st["last"][:2])):
+                w.reset()                                                      # not the next day of the same run: new run
+        st["snap"] = copy.deepcopy(w)
+        if spec["type"] == "expert":
+            from .combo import daytype_fn, mean7_fn
+            ex = {"mean7": mean7_fn([o])[0, 0, :, 0], "daytype": daytype_fn([o])[0, 0, :, 0]}
+            for name, f in fns.items():
+                ex[name] = np.asarray(f([o])[0, 0, :, 0], dtype=float)
+            q = w(o, p, experts=ex)
+        else:
+            q = w(o, p)
+        st["last"] = key
+        q = np.asarray(q, dtype=float).reshape(-1)
+        if q.shape != (24,) or not np.isfinite(q).all():
+            raise FloatingPointError("online wrapper produced a bad forecast")
+        return q
+    except Exception:
+        _ONLINE.pop(battery, None)                                             # explicit fallback: raw forecast, state cleared
+        return np.asarray(p, dtype=float)
+
+
+def _solve(p, s0, battery, eta, man):
+    """Exact daily LP/MILP on the forecast p; if HiGHS returns no solution at all, the grid DP (always feasible) solves it instead."""
+    if not np.isfinite(p).all():
+        raise FloatingPointError(f"non-finite price forecast for the {battery} battery: {p}")
+    r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
+    if r.get("actions") is None:
+        r = GridDP(eta, 0.0125).solve(p, s0)
+    return np.asarray(r["actions"][:24], dtype=float)
+
+
 def schedule(battery, month, day, weekday, initial_energy, days_remaining, net_load_forecast,
              past_net_load_forecasts, past_realized_net_load, past_realized_da_prices):
+    """Nine official inputs -> feasible (24,1) schedule. Errors are raised, not hidden: a broken package or malformed input
+    fails visibly (the course Validator reports it) instead of silently trading zero."""
     eta = eta_of(battery)
-    s0 = float(np.clip(float(initial_energy), 0.0, S_MAX))
-    try:
-        fc = np.asarray(net_load_forecast, dtype=float).reshape(24)
-        pf = np.asarray(past_net_load_forecasts, dtype=float).reshape(24, 7)
-        pl = np.asarray(past_realized_net_load, dtype=float).reshape(24, 7)
-        pp = np.asarray(past_realized_da_prices, dtype=float).reshape(24, 7)
-        _check_inputs(month, day, weekday, initial_energy, days_remaining, fc, pf, pl, pp)
-        o = dict(month=int(month), day=int(day), weekday=int(weekday), initial_energy=s0,
-                 days_remaining=int(max(0, int(days_remaining))), net_load_forecast=fc.reshape(24, 1),
-                 past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
-        man, all_members, combos = _manifest()
-        members = all_members[battery]
-        if battery in combos:
-            kind, obj = combos[battery]
-            if kind == "scheduler":
-                a = np.asarray(obj(**o), dtype=float)
-            else:
-                p = obj([o])[0, 0, :, 0]
-                r = solve_exact(p, s0, battery, terminal_value=0.0, time_limit=float(man.get("time_limit_s", 10)))
-                if r.get("actions") is None:
-                    r = GridDP(eta, 0.0125).solve(p, s0)
-                a = np.asarray(r["actions"][:24], dtype=float)
-        elif man.get("kind") == "policy":
-            a = _policy_raw(members, o, battery)
+    month, day, weekday = (int(_scalar(v, n)) for v, n in ((month, "month"), (day, "day"), (weekday, "weekday")))
+    ie = _scalar(initial_energy, "initial_energy")
+    dr = int(_scalar(days_remaining, "days_remaining"))
+    fc = np.asarray(net_load_forecast, dtype=float).reshape(24)
+    pf = np.asarray(past_net_load_forecasts, dtype=float).reshape(24, 7)
+    pl = np.asarray(past_realized_net_load, dtype=float).reshape(24, 7)
+    pp = np.asarray(past_realized_da_prices, dtype=float).reshape(24, 7)
+    _check_inputs(month, day, weekday, ie, fc, pf, pl, pp)
+    s0 = float(np.clip(ie, 0.0, S_MAX))
+    o = dict(month=month, day=day, weekday=weekday, initial_energy=s0,
+             days_remaining=max(0, dr), net_load_forecast=fc.reshape(24, 1),
+             past_net_load_forecasts=pf, past_realized_net_load=pl, past_realized_da_prices=pp)
+    man, all_members, combos = _manifest()
+    members = all_members[battery]
+    if battery in combos:
+        kind, obj, fns = combos[battery]
+        if kind == "scheduler":
+            a = np.asarray(obj(**o), dtype=float)
         else:
-            p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
-            h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
-            tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
-            r = solve_exact(p[:h].reshape(-1), s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))
-            if r.get("actions") is None:
-                r = GridDP(eta, 0.0125).solve(p[:h].reshape(-1), s0)
-            a = np.asarray(r["actions"][:24], dtype=float)
-        a = project(a, s0, eta)
-        validate(a, s0, eta)
-        return a.reshape(24, 1)
-    except Exception:
-        return np.zeros((24, 1))
+            p = np.asarray(obj([o])[0, 0, :, 0], dtype=float)
+            spec = man.get(f"online_{battery}", man.get("online"))
+            if spec:
+                p = _online_apply(battery, spec, o, p, fns)
+            a = _solve(p, s0, battery, eta, man)
+    elif man.get("kind") == "policy":
+        a = _policy_raw(members, o, battery)
+    else:
+        p = _forecast_fn(members, man)([o])[0, :, :, 0]             # (H,24)
+        h = 1 if o["days_remaining"] == 0 else min(int(man.get("horizon_used", 1)), p.shape[0])
+        tv = float(man.get("terminal_value", 0.0)) if o["days_remaining"] > 0 else 0.0
+        pv = p[:h].reshape(-1)
+        if not np.isfinite(pv).all():
+            raise FloatingPointError(f"non-finite price forecast for the {battery} battery")
+        r = solve_exact(pv, s0, battery, terminal_value=tv, time_limit=float(man.get("time_limit_s", 10)))
+        if r.get("actions") is None:
+            r = GridDP(eta, 0.0125).solve(pv, s0)
+        a = np.asarray(r["actions"][:24], dtype=float)
+    if a.size < 24 or not np.isfinite(a[:24]).all():
+        raise FloatingPointError(f"{battery}: scheduler produced a non-finite or short schedule")
+    a = project(a.reshape(-1)[:24], s0, eta)        # sequential clip with a 1e-6 MWh interior margin
+    validate(a, s0, eta, tol=FEAS_TOL)              # official tolerance 1e-7 (course announcement)
+    return a.reshape(24, 1)

@@ -1,0 +1,12 @@
+{
+ "note": "366-day in-sample replay from a full battery (candidates/r2_schedules.npz from scripts/96_independent_check.py --save on the rebuilt candidates/r2.zip, 2026-12-09 13:24), settled at the released prices; descriptive only",
+ "r2_package": {
+  "lossless": 120482.9317380672,
+  "lossy": 108366.3973685254
+ },
+ "shipped_package": {
+  "lossless": 120595.75096751344,
+  "lossy": 108550.16498711416
+ },
+ "shipped_source": "results/96_check_schedules.npz (scripts/96_independent_check.py --zip submission_ready.zip --save, 2026-12-09)"
+}

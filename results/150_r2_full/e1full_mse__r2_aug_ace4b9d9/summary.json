@@ -1,0 +1,40 @@
+{
+ "exp": "150_r2_full",
+ "name": "e1full_mse__r2_aug",
+ "hash": "ace4b9d9",
+ "cfg": {
+  "model": "transformer",
+  "hist_days": 2,
+  "d_model": 128,
+  "nhead": 4,
+  "layers": 3,
+  "head": "today_linear",
+  "dec_layers": 1,
+  "dropout": 0.1,
+  "loss": "mse",
+  "wd": 0.01,
+  "lr": 0.0003,
+  "epochs": 100,
+  "batch": 32,
+  "today_channels": [
+   "m7",
+   "s7",
+   "med7",
+   "y1",
+   "fca",
+   "dt"
+  ],
+  "name": "e1full_mse__r2_aug",
+  "price_aug": {
+   "a": [
+    0.7,
+    1.5
+   ],
+   "c": [
+    0,
+    50
+   ]
+  }
+ },
+ "folds": {}
+}

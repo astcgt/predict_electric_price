@@ -1,0 +1,46 @@
+{
+ "stored_dir": "results/90c_hpsearch/dfl_44_ae0973a6",
+ "lossless": {
+  "ens2_total": 90252.42521992628,
+  "ens3_total": 90216.87255401189,
+  "ens3_minus_ens2": -35.55266591440159,
+  "per_fold": [
+   -6.505806129282064,
+   6.418566939621087,
+   -3.7446031756808225,
+   -1.1248259181211324,
+   52.657969508280075,
+   8.215191689940184,
+   -8.055992998939473,
+   -74.46177376217929,
+   -14.589999197720317,
+   5.638607129680167
+  ],
+  "folds_positive": 4,
+  "gate_ens2_vs_stored_ens_max_abs": 0.0,
+  "gate_pass": true,
+  "note": "stored /ens = seeds (0,1); the third seed was added later without recomputing the ensemble"
+ },
+ "lossy": {
+  "ens2_total": 81070.91319053264,
+  "ens3_total": 81051.64142661373,
+  "ens3_minus_ens2": -19.271763918894067,
+  "per_fold": [
+   -2.636937366831262,
+   -11.051479259333973,
+   -12.874302012300177,
+   4.94057263819559,
+   25.687678084427716,
+   14.873315929407909,
+   0.3538028209677577,
+   -44.14893703209782,
+   1.6175503563026723,
+   3.96697192236752
+  ],
+  "folds_positive": 6,
+  "gate_ens2_vs_stored_ens_max_abs": 0.0,
+  "gate_pass": true,
+  "note": "stored /ens = seeds (0,1); the third seed was added later without recomputing the ensemble"
+ },
+ "C3_condition_met": false
+}

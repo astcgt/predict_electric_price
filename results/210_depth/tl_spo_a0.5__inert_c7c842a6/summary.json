@@ -1,0 +1,48 @@
+{
+ "exp": "210_depth",
+ "name": "tl_spo_a0.5__inert",
+ "hash": "c7c842a6",
+ "cfg": {
+  "model": "transformer",
+  "nhead": 4,
+  "head": "today_linear",
+  "hist_days": 2,
+  "d_model": 128,
+  "layers": 3,
+  "dropout": 0.1,
+  "wd": 0.01,
+  "batch": 32,
+  "dec_layers": 1,
+  "loss": "dfl:spo",
+  "dfl_alpha": 0.5,
+  "lr": 0.0003,
+  "epochs": 100,
+  "dfl_tau": 5.0,
+  "name": "tl_spo_a0.5__inert"
+ },
+ "folds": {
+  "dev_fold_0/0": {
+   "mae": 21.32445072294644,
+   "lossless": 10929.687565437927,
+   "lossy": 9011.436335868782,
+   "train_time_s": 13.1516592502594
+  }
+ },
+ "totals": {
+  "lossless": {
+   "seed_mean": 10929.687565437927,
+   "seed_sd": null,
+   "ens": null
+  },
+  "lossy": {
+   "seed_mean": 9011.436335868782,
+   "seed_sd": null,
+   "ens": null
+  },
+  "mae": {
+   "seed_mean": 21.32445072294644,
+   "seed_sd": null,
+   "ens": null
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "dfl_44__ctrl": "results/130_info/dfl_44__ctrl_b3b7f370",
+ "dfl_44__nofc": "results/130_info/dfl_44__nofc_ae09a590",
+ "dfl_44__lag1": "results/130_info/dfl_44__lag1_36a50083",
+ "dfl_44__lag1_fc": "results/130_info/dfl_44__lag1_fc_ffcce9d4",
+ "dfl_44__y7": "results/130_info/dfl_44__y7_4f3bf6a8",
+ "e5fourier_dfl__ctrl": "results/130_info/e5fourier_dfl__ctrl_638b1ac3",
+ "e5fourier_dfl__nofc": "results/130_info/e5fourier_dfl__nofc_f4182490",
+ "e5fourier_dfl__lag1": "results/130_info/e5fourier_dfl__lag1_e6ed6f1a",
+ "e5fourier_dfl__lag1_fc": "results/130_info/e5fourier_dfl__lag1_fc_4e30fc54",
+ "e5fourier_dfl__y7": "results/130_info/e5fourier_dfl__y7_33eb997f",
+ "e1full_mse__ctrl": "results/130_info/e1full_mse__ctrl_a3c18cc7",
+ "e1full_mse__nofc": "results/130_info/e1full_mse__nofc_89761a7b",
+ "e1full_mse__lag1": "results/130_info/e1full_mse__lag1_13ee554a",
+ "e1full_mse__lag1_fc": "results/130_info/e1full_mse__lag1_fc_a7dd143b",
+ "e1full_mse__y7": "results/130_info/e1full_mse__y7_aa95e2f5"
+}

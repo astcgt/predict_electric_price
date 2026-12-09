@@ -1,0 +1,54 @@
+{
+ "exp": "210_depth",
+ "name": "e1full_mse__inert",
+ "hash": "adb57842",
+ "cfg": {
+  "model": "transformer",
+  "hist_days": 2,
+  "d_model": 128,
+  "nhead": 4,
+  "layers": 3,
+  "head": "today_linear",
+  "dec_layers": 1,
+  "dropout": 0.1,
+  "loss": "mse",
+  "wd": 0.01,
+  "lr": 0.0003,
+  "epochs": 100,
+  "batch": 32,
+  "today_channels": [
+   "m7",
+   "s7",
+   "med7",
+   "y1",
+   "fca",
+   "dt"
+  ],
+  "name": "e1full_mse__inert"
+ },
+ "folds": {
+  "dev_fold_0/0": {
+   "mae": 22.578834014643718,
+   "lossless": 10952.928317901778,
+   "lossy": 9018.804426732248,
+   "train_time_s": 7.578400373458862
+  }
+ },
+ "totals": {
+  "lossless": {
+   "seed_mean": 10952.928317901778,
+   "seed_sd": null,
+   "ens": null
+  },
+  "lossy": {
+   "seed_mean": 9018.804426732248,
+   "seed_sd": null,
+   "ens": null
+  },
+  "mae": {
+   "seed_mean": 22.578834014643718,
+   "seed_sd": null,
+   "ens": null
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "note": "post-hoc bug check of the standalone rolling ridge (library frozen, alpha 1): forecast RMSE ($/MWh) on interior dev folds against the 7-day mean and yesterday's price",
+ "dev_fold_4": {
+  "mean7": 10.04,
+  "yesterday": 9.86,
+  "L_frozen": 7.11
+ },
+ "dev_fold_7": {
+  "mean7": 20.52,
+  "yesterday": 9.2,
+  "L_frozen": 8.64
+ }
+}

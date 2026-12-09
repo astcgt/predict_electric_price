@@ -1,0 +1,198 @@
+{
+ "lossless": {
+  "charge_side_overpay_total": -12063.024956443849,
+  "regret_total": 2101.984573784631,
+  "share_top10pct_days_of_positive": 0.8098482393864262,
+  "share_top20pct_days_of_positive": 0.9557002304820323,
+  "days_positive": 126,
+  "days_negative": 132,
+  "share_from_negative_price_hours": -0.2043175486636881,
+  "negative_price_hours": 872,
+  "blend_charge_mwh_in_negative_hours": 579.9997819999999,
+  "oracle_charge_mwh_in_negative_hours": 719.999764,
+  "spearman_overpay_vs_regret": 0.035212310682925275,
+  "negative_hour_forecast": {
+   "true_negative_hours": 872,
+   "predicted_negative_hours": 762,
+   "recall": 0.8325688073394495,
+   "precision": 0.952755905511811,
+   "mae_on_negative_hours": 8.562796107210062,
+   "mae_on_other_hours": 8.985956778436202,
+   "mean_bias_on_negative_hours": 7.1130900249390825,
+   "blend_charge_share_of_negative_hours": 0.26605504587155965,
+   "oracle_charge_share_of_negative_hours": 0.3302752293577982
+  },
+  "mean_charge_price_blend": 21.555344933655423,
+  "mean_charge_price_oracle": 21.60098633084098,
+  "top10_days": [
+   {
+    "row": 111,
+    "month": 5,
+    "day": 19,
+    "overpay": 410.5,
+    "regret": 30.5
+   },
+   {
+    "row": 118,
+    "month": 5,
+    "day": 26,
+    "overpay": 193.5,
+    "regret": 3.0
+   },
+   {
+    "row": 108,
+    "month": 5,
+    "day": 16,
+    "overpay": 115.1,
+    "regret": 15.8
+   },
+   {
+    "row": 90,
+    "month": 4,
+    "day": 28,
+    "overpay": 113.3,
+    "regret": 25.5
+   },
+   {
+    "row": 85,
+    "month": 4,
+    "day": 23,
+    "overpay": 107.3,
+    "regret": 5.3
+   },
+   {
+    "row": 48,
+    "month": 2,
+    "day": 18,
+    "overpay": 106.4,
+    "regret": 0.8
+   },
+   {
+    "row": 125,
+    "month": 6,
+    "day": 2,
+    "overpay": 95.0,
+    "regret": 7.6
+   },
+   {
+    "row": 244,
+    "month": 10,
+    "day": 27,
+    "overpay": 94.9,
+    "regret": 1.5
+   },
+   {
+    "row": 113,
+    "month": 5,
+    "day": 21,
+    "overpay": 94.0,
+    "regret": 11.8
+   },
+   {
+    "row": 150,
+    "month": 6,
+    "day": 27,
+    "overpay": 92.8,
+    "regret": 0.2
+   }
+  ]
+ },
+ "lossy": {
+  "charge_side_overpay_total": 1740.9725347445362,
+  "regret_total": 2077.028625747379,
+  "share_top10pct_days_of_positive": 0.6590942139866872,
+  "share_top20pct_days_of_positive": 0.904171089333369,
+  "days_positive": 196,
+  "days_negative": 62,
+  "share_from_negative_price_hours": 1.5703413166203728,
+  "negative_price_hours": 872,
+  "blend_charge_mwh_in_negative_hours": 812.0427089196673,
+  "oracle_charge_mwh_in_negative_hours": 946.3848120775623,
+  "spearman_overpay_vs_regret": 0.34062224559991267,
+  "negative_hour_forecast": {
+   "true_negative_hours": 872,
+   "predicted_negative_hours": 786,
+   "recall": 0.8497706422018348,
+   "precision": 0.9427480916030534,
+   "mae_on_negative_hours": 7.158213362288675,
+   "mae_on_other_hours": 6.945923765833609,
+   "mean_bias_on_negative_hours": 2.6535357478180632,
+   "blend_charge_share_of_negative_hours": 0.4598623853211009,
+   "oracle_charge_share_of_negative_hours": 0.5172018348623854
+  },
+  "mean_charge_price_blend": 15.05927736515914,
+  "mean_charge_price_oracle": 13.326838902265928,
+  "top10_days": [
+   {
+    "row": 15,
+    "month": 1,
+    "day": 16,
+    "overpay": 504.7,
+    "regret": 42.3
+   },
+   {
+    "row": 13,
+    "month": 1,
+    "day": 14,
+    "overpay": 442.1,
+    "regret": 24.7
+   },
+   {
+    "row": 41,
+    "month": 2,
+    "day": 11,
+    "overpay": 220.6,
+    "regret": 18.1
+   },
+   {
+    "row": 90,
+    "month": 4,
+    "day": 28,
+    "overpay": 178.2,
+    "regret": 30.0
+   },
+   {
+    "row": 61,
+    "month": 3,
+    "day": 2,
+    "overpay": 163.1,
+    "regret": 17.1
+   },
+   {
+    "row": 111,
+    "month": 5,
+    "day": 19,
+    "overpay": 158.3,
+    "regret": 22.3
+   },
+   {
+    "row": 57,
+    "month": 2,
+    "day": 27,
+    "overpay": 156.7,
+    "regret": 80.6
+   },
+   {
+    "row": 117,
+    "month": 5,
+    "day": 25,
+    "overpay": 137.0,
+    "regret": 10.2
+   },
+   {
+    "row": 89,
+    "month": 4,
+    "day": 27,
+    "overpay": 132.9,
+    "regret": 14.0
+   },
+   {
+    "row": 128,
+    "month": 6,
+    "day": 5,
+    "overpay": 130.1,
+    "regret": 116.8
+   }
+  ]
+ }
+}
