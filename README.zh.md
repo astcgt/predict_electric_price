@@ -70,6 +70,8 @@
 
 最後幾次上傳是看過之前的測試分數才挑的，所以這些分數不是無偏的估計。細節見 [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md) 第十到十四節（第十三節：兩個 final2 為什麼能逆襲）。
 
+![開發資料的收益階梯，以及每次測試上傳和別組最好分數的差距](docs/img/results_overview.png)
+
 ## 有用的三件事
 
 只有這三件事穩定地贏過 7 天平均。
@@ -111,6 +113,27 @@
 | `results/` | 每個實驗的輸出、預先註冊與結論稽核（[英文翻譯](results/en/)） |
 | `report/` | 報告和圖 |
 | `data/` | 老師給的 `training_data.csv`、`initial_history.csv` |
+
+## 圖
+
+最終模型說明裡的圖，中英兩版（`scripts/build_findings_figures.py`、`scripts/build_model_figures.py` 加 `FIG_LANG=en` 產生英文版）。
+
+| 圖 | English | 中文 |
+|---|---|---|
+| 開發資料的收益階梯與測試排行榜 | [results_overview.png](docs/img/en/results_overview.png) | [results_overview.png](docs/img/results_overview.png) |
+| 2024 年 366 天怎麼切 | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
+| 兩種電池的混合流程 | [blend.png](docs/img/en/blend.png) | [blend.png](docs/img/blend.png) |
+| 混合權重搜尋與保留集第二次看 | [blend_weights.png](docs/img/en/blend_weights.png) | [blend_weights.png](docs/img/blend_weights.png) |
+| 架構：dfl_44 | [arch_dfl_44.png](docs/img/en/arch_dfl_44.png) | [arch_dfl_44.png](docs/img/arch_dfl_44.png) |
+| 架構：e5fourier_dfl | [arch_e5fourier_dfl.png](docs/img/en/arch_e5fourier_dfl.png) | [arch_e5fourier_dfl.png](docs/img/arch_e5fourier_dfl.png) |
+| 架構：e1full_mse | [arch_e1full_mse.png](docs/img/en/arch_e1full_mse.png) | [arch_e1full_mse.png](docs/img/arch_e1full_mse.png) |
+| 架構：tl_spo_a0.5（基本款） | [arch_tl_spo_a0.5.png](docs/img/en/arch_tl_spo_a0.5.png) | [arch_tl_spo_a0.5.png](docs/img/arch_tl_spo_a0.5.png) |
+| 同類型日均價 | [daytype.png](docs/img/en/daytype.png) | [daytype.png](docs/img/daytype.png) |
+| SPO+ 訓練的一步 | [spo_training.png](docs/img/en/spo_training.png) | [spo_training.png](docs/img/spo_training.png) |
+| 猜得準不等於賺得多 | [finding_mae_vs_revenue.png](docs/img/en/finding_mae_vs_revenue.png) | [finding_mae_vs_revenue.png](docs/img/finding_mae_vs_revenue.png) |
+| 哪個輸入最值錢 | [finding_information.png](docs/img/en/finding_information.png) | [finding_information.png](docs/img/finding_information.png) |
+| 無損只看形狀，有損也看水準 | [finding_level.png](docs/img/en/finding_level.png) | [finding_level.png](docs/img/finding_level.png) |
+| 重要廢案 | [dead_ends.png](docs/img/en/dead_ends.png) | [dead_ends.png](docs/img/dead_ends.png) |
 
 ## 文件
 

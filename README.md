@@ -70,6 +70,8 @@ Share of perfect-foresight revenue (lossless / lossy). Compare rows within a col
 
 The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.en.md](docs/FINAL_MODELS.en.md), sections 10–14 (section 13: why the two final2 uploads overtook first place).
 
+![Dev-data revenue ladder and the gap to the best other team at each test upload](docs/img/en/results_overview.png)
+
 ## What worked
 
 Only these three things beat the 7-day average consistently.
@@ -111,6 +113,27 @@ Whether to switch is a team decision; the reasons and numbers are in the [team b
 | `results/` | Per-experiment outputs, preregistrations and conclusion audits ([English translations](results/en/)) |
 | `report/` | Reports and figures |
 | `data/` | `training_data.csv`, `initial_history.csv` from the course |
+
+## Figures
+
+The figures of the final-models doc, in both languages. Running `scripts/build_findings_figures.py` and `scripts/build_model_figures.py` with `FIG_LANG=en` makes the English set.
+
+| Figure | English | 中文 |
+|---|---|---|
+| Dev-data revenue ladder and the test leaderboard | [results_overview.png](docs/img/en/results_overview.png) | [results_overview.png](docs/img/results_overview.png) |
+| How the 366 days of 2024 are split | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
+| The blend on each battery | [blend.png](docs/img/en/blend.png) | [blend.png](docs/img/blend.png) |
+| Blend-weight search and the hold-out second look | [blend_weights.png](docs/img/en/blend_weights.png) | [blend_weights.png](docs/img/blend_weights.png) |
+| Architecture: dfl_44 | [arch_dfl_44.png](docs/img/en/arch_dfl_44.png) | [arch_dfl_44.png](docs/img/arch_dfl_44.png) |
+| Architecture: e5fourier_dfl | [arch_e5fourier_dfl.png](docs/img/en/arch_e5fourier_dfl.png) | [arch_e5fourier_dfl.png](docs/img/arch_e5fourier_dfl.png) |
+| Architecture: e1full_mse | [arch_e1full_mse.png](docs/img/en/arch_e1full_mse.png) | [arch_e1full_mse.png](docs/img/arch_e1full_mse.png) |
+| Architecture: tl_spo_a0.5 (the basic model) | [arch_tl_spo_a0.5.png](docs/img/en/arch_tl_spo_a0.5.png) | [arch_tl_spo_a0.5.png](docs/img/arch_tl_spo_a0.5.png) |
+| Day-type average | [daytype.png](docs/img/en/daytype.png) | [daytype.png](docs/img/daytype.png) |
+| One SPO+ training step | [spo_training.png](docs/img/en/spo_training.png) | [spo_training.png](docs/img/spo_training.png) |
+| More accurate ≠ more revenue | [finding_mae_vs_revenue.png](docs/img/en/finding_mae_vs_revenue.png) | [finding_mae_vs_revenue.png](docs/img/finding_mae_vs_revenue.png) |
+| Which input is worth the most | [finding_information.png](docs/img/en/finding_information.png) | [finding_information.png](docs/img/finding_information.png) |
+| Lossless sees only shape, lossy also level | [finding_level.png](docs/img/en/finding_level.png) | [finding_level.png](docs/img/finding_level.png) |
+| Key dead ends | [dead_ends.png](docs/img/en/dead_ends.png) | [dead_ends.png](docs/img/dead_ends.png) |
 
 ## Documents
 
