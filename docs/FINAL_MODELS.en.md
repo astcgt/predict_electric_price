@@ -794,7 +794,7 @@ Text version (one batch B = 32 days; `w` is the energy bought from the grid each
 - Instead we use dynamic programming: cut the stored energy into a grid of states and work out the best decision backwards from the last hour.
 - Lossless: grid step 0.5 MWh (0 to 5 MWh, 11 states in total).
 - Lossy: grid step 0.0625 MWh (81 states in total), because charging and discharging have a 0.95 loss factor, so the grid needs to be finer.
-- The starting energy of each training sample is drawn at random: 0 MWh (60%), 2.5 MWh (20%), 5 MWh (20%). This makes the model learn under all kinds of starting states.
+- The starting energy of each training sample is drawn at random: 0 MWh (60%), 2.5 MWh (20%), 5 MWh (20%). These shares were set by hand, not derived from the data. In deployment the battery is emptied by the end of every day, so every day except the first (5 MWh) starts at 0. Experiment 270 retrained with "always 0" and with the deployment share (0 for 365/366, 5 MWh for 1/366): the final pipelines changed by +24 / +14 and +53 / +8 dollars on the dev data, inside the noise scale (about 110 / 100), with the two seeds pointing in opposite directions, so the original setting stays (section 16).
 
 **Combining it with plain error**
 
@@ -1343,6 +1343,7 @@ Why it helps on the test but is invisible on the training data: we have not veri
 | Low-pass cut of the load curve (200) | Remove noise, keep only the shape | 722 / 236 lower | The 0.8% of variance that was cut held price information the models used |
 | Changing the positional encoding (140) | Help the model understand time better | `dfl_44` with rotary encoding is 165 / 91 lower | The existing 24 hour markers are already enough |
 | Three-layer members cut to two or one layer (210) | Little data, so a smaller model memorizes less | 57 / 45 and 126 / 80 lower | Two layers: no difference; one layer: slightly worse; depth is not the bottleneck |
+| SPO+ training start energy set to the deployment distribution (270) | 60/20/20 was set by hand; in deployment almost every day starts at 0, so training should match | Always 0: 24 / 14 higher; deployment share: 53 / 8 higher; all within noise | The two seeds point in opposite directions and the days that start at 5 MWh do not change either; only the best schedule of some SPO+ samples changes, an effect about as large as a new seed |
 | Adversarial training FGSM (190A) | Make the model more robust to input noise | 945 / 205 lower | The inputs are published forecasts, not malicious perturbations; guarding against the worst case cost everyday accuracy |
 | GAN generating fake data (190A) | Too little data, so make more days | 25% fake data is 254 / 87 lower | The fake days "look like an average day, not diverse enough"; mixing them in pulls training toward the average |
 | Spike scarcity channel (220) | Help the model recognize high-price days | 260 / 119 lower | High-price days were already scheduled above 98%, so there was little to add |

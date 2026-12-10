@@ -96,6 +96,7 @@ Only these three things beat the 7-day average consistently.
 - Reinforcement learning (about $4,000 less than the 7-day average), a network that outputs the schedule directly, diffusion-model price scenarios.
 - Planning two days at a time, a value for the energy left at midnight, conservative (robust) scheduling, daily retraining.
 - A supply curve fitted on the past 7 days, using forecast confidence to trade less, and re-selecting the blend from all members.
+- Changing the hand-set starting energy drawn during SPO+ training (0 / 2.5 / 5 MWh = 60 / 20 / 20%) to always 0, or to the share seen in deployment (experiment 270): every difference within noise (+24 / +14 and +53 / +8 dollars); the original setting stays.
 
 Why so little room: the 7-day average already reaches about 95%, the battery is too small to move prices
 (1,000 MW more net load raises the price by only about $2.6/MWh on average), so the only lever is a better forecast,

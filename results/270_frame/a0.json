@@ -1,0 +1,34 @@
+{
+ "lossless|mean7": {
+  "n_days": 366,
+  "first_day_soc": 5.0,
+  "share_zero_after_day1": 1.0,
+  "share_5_all": 0.00273224043715847,
+  "share_between_all": 0.0,
+  "total": 118688.90773660489
+ },
+ "lossless|oracle": {
+  "n_days": 366,
+  "first_day_soc": 5.0,
+  "share_zero_after_day1": 1.0,
+  "share_5_all": 0.00273224043715847,
+  "share_between_all": 0.0,
+  "total": 122820.63593547318
+ },
+ "lossy|mean7": {
+  "n_days": 366,
+  "first_day_soc": 5.0,
+  "share_zero_after_day1": 1.0,
+  "share_5_all": 0.00273224043715847,
+  "share_between_all": 0.0,
+  "total": 106285.52032476164
+ },
+ "lossy|oracle": {
+  "n_days": 366,
+  "first_day_soc": 5.0,
+  "share_zero_after_day1": 1.0,
+  "share_5_all": 0.00273224043715847,
+  "share_between_all": 0.0,
+  "total": 110992.8537423039
+ }
+}

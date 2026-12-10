@@ -65,10 +65,12 @@ class TorchGridDP:
         return -g                                                     # expected actions (B,T)
 
 
-def sample_s0(B, device, gen=None):
+def sample_s0(B, device, gen=None, cum=(0.6, 0.8)):
+    """Training start SoC: 0 if u < cum[0], 2.5 if u < cum[1], else 5 MWh (default 60/20/20). One uniform draw per sample
+    whatever the thresholds, so runs that differ only in `cum` see the same random stream (270 ablation)."""
     u = torch.rand(B, device=device, generator=gen)
-    return torch.where(u < 0.6, torch.zeros(B, device=device),
-                       torch.where(u < 0.8, torch.full((B,), 2.5, device=device), torch.full((B,), 5.0, device=device)))
+    return torch.where(u < cum[0], torch.zeros(B, device=device),
+                       torch.where(u < cum[1], torch.full((B,), 2.5, device=device), torch.full((B,), 5.0, device=device)))
 
 
 class _SPOPlus(torch.autograd.Function):
@@ -128,6 +130,7 @@ def make_dfl_loss(cfg, norm, device):
     tau = float(cfg.get("dfl_tau", 5.0))
     sigma = float(cfg.get("dfl_sigma", 5.0))
     scale = norm["price_std"] * 5.0            # ~ $ of one 5 MWh trade at one sd of price
+    s0_cum = tuple(float(x) for x in cfg.get("s0_cum", (0.6, 0.8)))   # cumulative P(s0=0), P(s0<=2.5); see sample_s0
     gen = torch.Generator(device=device); gen.manual_seed(int(cfg.get("seed", 0)) + 99)
 
     assert cfg.get("target_mode", "mean") != "asinh", "DFL losses de-normalise linearly; use MSE backbones for asinh targets"
@@ -139,7 +142,7 @@ def make_dfl_loss(cfg, norm, device):
         shift = xb["base"] if cfg_.get("target_mode", "mean") == "resid_mean7" else norm["price_mean"]
         c_hat = pred_n * norm["price_std"] + shift
         c = yb[:, 0] * norm["price_std"] + shift
-        s0 = sample_s0(len(c), c.device, gen)
+        s0 = sample_s0(len(c), c.device, gen, s0_cum)
         if kind in ("nce", "ltr_pair", "ltr_list"):
             # 090-G2 (Tang & Khalil 2022, PyEPO): solution pool = true-optimal schedules of the batch (one shared s0 so every
             # pool solution is feasible for every sample); cost(c_hat, w) = sum(c_hat * w) (charging at high price = high cost)
