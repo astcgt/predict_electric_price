@@ -1,0 +1,8 @@
+{
+ "gate": "new code with clip=1e308 vs uploaded hour-bias package (candidates/w1lossless_schedules.npz), 366-day schedules",
+ "bit_identical": {
+  "lossless_acts": true,
+  "lossy_acts": true
+ },
+ "replay_total": 120575.44237906745
+}

@@ -119,6 +119,16 @@ def today_extra(o, norm, channels):
             wk = [((o["weekday"] - 1 - j - off) % 7) + 1 for j in range(1, 8)]    # weekday code of past day j (1 = Sunday)
             same = [j for j in range(7) if (wk[j] in (1, 7)) == (o["weekday"] in (1, 7))]
             cols.append(pp[:, same].mean(1) if same else pp.mean(1))
+        elif ch == "px7":                                                         # 220: per-hour maximum price of the past 7 days
+            cols.append(pp.max(1))
+        elif ch == "fx7":                                                         # 220: forecast minus the per-hour maximum of the 7 past forecasts
+            cols.append(fc - pf.max(1))
+        elif ch == "er1":                                                         # 220: yesterday's realised net load minus yesterday's forecast
+            cols.append((np.asarray(o["past_realized_net_load"], dtype=float)[:, 0] - np.asarray(o["past_net_load_forecasts"], dtype=float)[:, 0]) / norm["fc_std"])
+        elif ch == "fpk":                                                         # 220: today's forecast peak minus the highest forecast peak of the past 7 days (constant over the day)
+            cols.append(np.full(24, fc.max() - pf.max()))
+        elif ch == "ppk":                                                         # 220: yesterday's price peak minus the median daily price peak of the past 7 days (constant over the day)
+            cols.append(np.full(24, pp[:, 0].max() - np.median(pp.max(0))))
         elif _load_channel(ch, o, norm, fc, pf) is not None:                      # 200: net-load shape / spectrum / regularity channels
             cols.append(_load_channel(ch, o, norm, fc, pf))
         else:

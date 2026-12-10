@@ -1,0 +1,61 @@
+G3 {"lossless": {"max_abs_daily_diff": 0.0, "package_total": 120381.66186925903, "harness_total": 120381.66186925903, "max_day_s": 1.749609790975228, "runtime_s": 570.3131389415357}}
+96 rc 0 l,
+    "name": "dfl_44",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_02.pt": {
+    "seed": null,
+    "name": "dfl_44",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_03.pt": {
+    "seed": null,
+    "name": "e5fourier_dfl",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_04.pt": {
+    "seed": null,
+    "name": "e5fourier_dfl",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_05.pt": {
+    "seed": null,
+    "name": "e5fourier_dfl",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_06.pt": {
+    "seed": null,
+    "name": "e1full_mse",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_07.pt": {
+    "seed": null,
+    "name": "e1full_mse",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_08.pt": {
+    "seed": null,
+    "name": "e1full_mse",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_09.pt": {
+    "seed": null,
+    "name": "tl_spo_a0.5",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_10.pt": {
+    "seed": null,
+    "name": "tl_spo_a0.5",
+    "max_norm_diff": 0.0
+   },
+   "saved_models/member_11.pt": {
+    "seed": null,
+    "name": "tl_spo_a0.5",
+    "max_norm_diff": 0.0
+   }
+  },
+  "fails": []
+ }
+}
+INDEPENDENT CHECK PASS
+

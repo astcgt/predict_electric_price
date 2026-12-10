@@ -109,6 +109,10 @@ def train_forecaster(cfg, market, train_days, device="cuda", seed=0, ckpt=None, 
     hl = cfg.get("recency_half_life")
     td = np.asarray(train_days, dtype=float)
     sw = (0.5 ** ((td.max() - td) / float(hl))) if hl else np.ones(len(td))
+    spk = cfg.get("spike_w")                   # 220: {"q": 0.9, "k": 3.0}: training days whose realised daily maximum price is at or above the q-quantile of the training days get weight k
+    if spk:
+        dmax = np.asarray(market.price)[np.asarray(train_days, dtype=int) + 7].max(1)
+        sw = sw * np.where(dmax >= np.quantile(dmax, float(spk["q"])), float(spk["k"]), 1.0)
     X["sw"] = (sw / sw.mean()).astype(np.float32)
     swt = torch.as_tensor(X["sw"], device=device)
     aug = cfg.get("price_aug")                 # 100-R2: {"a": [lo, hi], "c": [lo, hi]} random affine price-level augmentation per batch

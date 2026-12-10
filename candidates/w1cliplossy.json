@@ -1,0 +1,30 @@
+{
+ "name": "w1cliplossy",
+ "online": {
+  "online_lossy": {
+   "type": "hour_bias",
+   "shrink": 0.25,
+   "m": 5,
+   "clip": 17.838400490197756
+  }
+ },
+ "member_src": {},
+ "extra": {},
+ "zip": "candidates/w1cliplossy.zip",
+ "zip_bytes": 15009929,
+ "g3": {
+  "lossy": {
+   "max_abs_daily_diff": 0.0,
+   "package_total": 108525.26595175322,
+   "harness_total": 108525.26595175322,
+   "max_day_s": 0.13941141683608294,
+   "runtime_s": 9.807660847669467
+  }
+ },
+ "check96": {
+  "rc": 0,
+  "time_s": 21.38572406768799,
+  "tail": "\n   \"1x1_arrays\": true,\n   \"float_calendar\": true\n  },\n  \"deterministic\": true,\n  \"stress\": {\n   \"x10\": {\n    \"ok\": true,\n    \"abs_sum\": 22.5\n   },\n   \"negative\": {\n    \"ok\": true,\n    \"abs_sum\": 22.5\n   },\n   \"spike\": {\n    \"ok\": true,\n    \"abs_sum\": 22.5\n   },\n   \"flat\": {\n    \"ok\": true,\n    \"abs_sum\": 22.5\n   }\n  }\n },\n \"lossy\": {\n  \"full_year\": {\n   \"days\": 366,\n   \"total_usd\": 108525.27,\n   \"wall_s\": 9.38,\n   \"max_day_s\": 0.043,\n   \"mean_day_s\": 0.0254,\n   \"zero_days\": 0,\n   \"min_soc\": 1e-06,\n   \"max_soc\": 5.0,\n   \"max_charge\": 2.5,\n   \"max_discharge\": -2.5\n  },\n  \"start_soc_3day_totals_usd\": {\n   \"first_action\": {\n    \"0.0\": -0.0,\n    \"1.3\": -1.235,\n    \"2.5\": -2.375,\n    \"4.9\": -2.5,\n    \"5.0\": -2.5\n   },\n   \"0.0\": [\n    439.74,\n    767.48,\n    771.55,\n    409.14\n   ],\n   \"1.3\": [\n    499.52,\n    805.42,\n    836.84,\n    449.72\n   ],\n   \"2.5\": [\n    555.81,\n    840.45,\n    897.11,\n    487.17\n   ],\n   \"4.9\": [\n    661.29,\n    913.64,\n    1004.21,\n    565.29\n   ],\n   \"5.0\": [\n    665.66,\n    916.72,\n    1008.64,\n    568.55\n   ]\n  },\n  \"input_variants\": {\n   \"fc_flat\": true,\n   \"lists\": true,\n   \"np_scalars\": true,\n   \"0d_arrays\": true,\n   \"1x1_arrays\": true,\n   \"float_calendar\": true\n  },\n  \"deterministic\": true,\n  \"stress\": {\n   \"x10\": {\n    \"ok\": true,\n    \"abs_sum\": 26.407\n   },\n   \"negative\": {\n    \"ok\": true,\n    \"abs_sum\": 40.932\n   },\n   \"spike\": {\n    \"ok\": true,\n    \"abs_sum\": 22.151\n   },\n   \"flat\": {\n    \"ok\": true,\n    \"abs_sum\": 12.652\n   }\n  }\n },\n \"cuda_initialized\": false,\n \"torch_threads\": 2,\n \"peak_rss_mb\": 502.1,\n \"fails\": [],\n \"n_fails\": 0,\n \"pinned_cpus\": \"0-3\",\n \"parent\": {\n  \"norm_check\": {\n   \"saved_models/member_00.pt\": {\n    \"seed\": null,\n    \"name\": \"dfl_44\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_01.pt\": {\n    \"seed\": null,\n    \"name\": \"dfl_44\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_02.pt\": {\n    \"seed\": null,\n    \"name\": \"dfl_44\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_03.pt\": {\n    \"seed\": null,\n    \"name\": \"e5fourier_dfl\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_04.pt\": {\n    \"seed\": null,\n    \"name\": \"e5fourier_dfl\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_05.pt\": {\n    \"seed\": null,\n    \"name\": \"e5fourier_dfl\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_06.pt\": {\n    \"seed\": null,\n    \"name\": \"e1full_mse\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_07.pt\": {\n    \"seed\": null,\n    \"name\": \"e1full_mse\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_08.pt\": {\n    \"seed\": null,\n    \"name\": \"e1full_mse\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_09.pt\": {\n    \"seed\": null,\n    \"name\": \"tl_spo_a0.5\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_10.pt\": {\n    \"seed\": null,\n    \"name\": \"tl_spo_a0.5\",\n    \"max_norm_diff\": 0.0\n   },\n   \"saved_models/member_11.pt\": {\n    \"seed\": null,\n    \"name\": \"tl_spo_a0.5\",\n    \"max_norm_diff\": 0.0\n   }\n  },\n  \"fails\": []\n }\n}\nINDEPENDENT CHECK PASS\n",
+  "stderr_tail": ""
+ }
+}

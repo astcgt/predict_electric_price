@@ -145,6 +145,38 @@ class HourBias(OnlineBase):
         return p - self.shrink * r
 
 
+class HourBiasPlus(HourBias):
+    """230: the hour-bias correction with optional increments. clip: every revealed residual is clipped per hour to [-clip, clip]
+    before averaging. analog: an AnalogMember; order 'after' adds its increment mix x (analog forecast - p_hat) to the corrected forecast
+    (the correction still learns from the residuals of p_hat alone), order 'before' corrects the mixed forecast instead. With clip None
+    and analog None this is HourBias."""
+    def __init__(self, shrink=0.25, m=5, clip=None, analog=None, order="after"):
+        assert order in ("after", "before")
+        self.clip = None if clip is None else float(clip); self.analog = analog; self.order = order; super().__init__(shrink, m)
+
+    def reset(self):
+        super().reset()
+        if self.analog is not None:
+            self.analog.reset()
+
+    def adjust(self, p):
+        if not self.pairs:
+            return p
+        res = [ph - y for ph, y in self.pairs[-self.m:]]
+        if self.clip is not None:
+            res = [np.clip(r, -self.clip, self.clip) for r in res]
+        return p - self.shrink * np.mean(res, 0)
+
+    def __call__(self, o, p_hat, **extra):
+        p = np.asarray(p_hat, float)
+        if self.analog is None:
+            return super().__call__(o, p)
+        mixed = np.asarray(self.analog(o, p), float)             # (1 - mix) p + mix x; the analog library grows inside this call
+        if self.order == "before":
+            return super().__call__(o, mixed)
+        return super().__call__(o, p) + (mixed - p)
+
+
 class LevelCal(OnlineBase):
     """W2: p' = p_hat - b, b = exponentially weighted mean (half-life in days) of the daily mean residual p_hat - y."""
     def __init__(self, half_life):
@@ -381,3 +413,119 @@ class AnalogMember:
         self.pend = (f, we, m7)
         return (1 - self.mix) * np.asarray(p_hat, float) + self.mix * x
 
+
+
+# ----------------------------------------------------------------------------- 250: in-run decision-focused fine-tuning (deployable)
+_DFL_SURROGATE = {"lossless": (1.0, 0.5), "lossy": (0.95, 0.0625)}        # (eta, grid step) of the SPO+ dispatch surrogate, as in training
+
+
+class SpoFineTuneBlend:
+    """In-run fine-tuning of the blend's member networks with the SPO+ loss, followed by an inner forecast wrapper (the hour-bias
+    correction). Every day: the day revealed since the last call (its nine inputs, its realised price, its actual start SoC) joins
+    a replay buffer (skipped when its peak |price| exceeds `guard` x the median peak of the six days before it), then `steps`
+    AdamW steps on the last `buffer` days are taken on private copies of every member, the blend is recomputed on the tuned
+    members and passed to `inner`. members: {alias: [(model, norm, cfg), ...]}; make_blend(members) -> f(obs) -> (24,) forecast.
+    reset() restores the shipped weights, fresh optimisers and the seeded dropout stream, so a new run never inherits an old one.
+    Updates run on one thread and consume a private torch RNG stream (kept in the object, so a snapshot copy replays exactly).
+    minibatch: each step uses that many buffer days; the buffer is shuffled once a day and the steps take consecutive, non-overlapping
+    slices of the shuffle (the same days for every member); with fewer buffer days than that, all of them (full batch).
+    every: update on every k-th buffered day only. tune: aliases whose members are tuned (default all).
+    time_guard = (share, total_seconds): no update on a day when the cumulative update time already exceeds
+    share x total_seconds x (days seen / days of the run); the days of the run come from days_remaining at the first call.
+    If an update fails, the object goes back to the shipped weights and stops tuning; the inner wrapper keeps running on the
+    forecast it is handed. freeze_after: no updates after that many run days."""
+    pairs = []; pending = None
+
+    def __init__(self, members, make_blend, battery, inner=None, lr=1e-4, steps=3, guard=3.0, buffer=100, freeze_after=None, seed=0,
+                 time_guard=None, minibatch=None, every=1, tune=None):
+        import copy
+        from .dfl import TorchGridDP
+        self.members = {a: [(copy.deepcopy(m), n, c) for m, n, c in mem] for a, mem in members.items()}
+        for mem in self.members.values():
+            for m, _, _ in mem:
+                m.eval()
+                for p in m.parameters():
+                    p.requires_grad_(True)
+        self.pristine = {a: [copy.deepcopy(m.state_dict()) for m, _, _ in mem] for a, mem in self.members.items()}
+        eta, step = _DFL_SURROGATE[battery]; self.dp = TorchGridDP(eta, step, torch.device("cpu"))
+        self.blend = make_blend(self.members); self.inner = inner
+        self.lr, self.steps, self.guard, self.buffer_n, self.seed = float(lr), int(steps), float(guard), int(buffer), int(seed)
+        self.freeze_after = None if freeze_after is None else int(freeze_after); self.time_guard = time_guard
+        self.minibatch = None if minibatch is None else int(minibatch); self.every = max(1, int(every)); self.tune = list(self.members) if tune is None else list(tune)
+        self.reset()
+
+    def reset(self):
+        for a, mem in self.members.items():
+            for (m, _, _), sd in zip(mem, self.pristine[a]):
+                m.load_state_dict(sd); m.eval()
+        self.opts = {a: [torch.optim.AdamW(m.parameters(), lr=self.lr, weight_decay=1e-4) for m, _, _ in mem] for a, mem in self.members.items()}
+        keep = torch.get_rng_state(); torch.manual_seed(self.seed); self.rng_state = torch.get_rng_state(); torch.set_rng_state(keep)
+        self.buffer = []; self.s0s = []; self.prev = None          # prev = the obs of the latest call, waiting for its price
+        self.n_days = self.n_updates = self.n_skipped = self.n_time_skips = self.n_failed = self.n_steps_days = 0
+        self.update_s = 0.0; self.dead = False; self.run_days = None
+        if self.inner is not None and hasattr(self.inner, "reset"):
+            self.inner.reset()
+
+    def gap(self):
+        """Harness only: the next call is not the next calendar day. Weights and buffer stay; the unmatched day is dropped."""
+        self.prev = None
+        if self.inner is not None:
+            self.inner.pending = None
+
+    def _observe(self, o):
+        if self.run_days is None:
+            self.run_days = int(o["days_remaining"]) + 1
+        if self.prev is not None:
+            pp = np.asarray(o["past_realized_da_prices"], float); y = pp[:, 0]
+            med = float(np.median(np.abs(pp[:, 1:]).max(0))) if pp.shape[1] > 1 else float(np.abs(y).max())
+            if np.abs(y).max() > self.guard * max(med, 1e-9):
+                self.n_skipped += 1
+            else:
+                self.buffer.append((self.prev, y)); self.s0s.append(float(self.prev["initial_energy"]))
+                self.buffer = self.buffer[-self.buffer_n:]; self.s0s = self.s0s[-self.buffer_n:]
+                self._update(); self.n_updates += 1
+        self.prev = o; self.n_days += 1
+
+    def _update(self):
+        import time
+        from .dfl import spo_plus
+        if self.dead or self.steps <= 0 or len(self.buffer) < 2 or (self.freeze_after is not None and self.n_days >= self.freeze_after):
+            return
+        if self.n_updates % self.every != 0:                       # n_updates counts the buffered days so far (this one not yet)
+            return
+        if self.time_guard is not None and self.update_s > float(self.time_guard[0]) * float(self.time_guard[1]) * max(self.n_days, 1) / max(self.run_days or 1, 1):
+            self.n_time_skips += 1
+            return
+        t0 = time.perf_counter(); threads = torch.get_num_threads(); keep = torch.get_rng_state()
+        try:
+            torch.set_num_threads(1); torch.set_rng_state(self.rng_state)
+            buf = self.buffer; s0t = torch.as_tensor(self.s0s, dtype=torch.float32)
+            c = torch.as_tensor(np.stack([y for _, y in buf]), dtype=torch.float32); n = len(buf); mb = self.minibatch
+            idx = None
+            if mb is not None and n > mb:
+                perm = torch.randperm(n); idx = [perm[torch.arange(k * mb, (k + 1) * mb) % n] for k in range(self.steps)]
+            for a in self.tune:
+                for (m, norm, cfg), opt in zip(self.members[a], self.opts[a]):
+                    X = stack_inputs([obs_to_inputs(ob, cfg["hist_days"], norm, today_channels=cfg.get("today_channels"), hist_clip=cfg.get("hist_clip")) for ob, _ in buf])
+                    xt = to_torch(X, "cpu"); scale = float(norm["price_std"]) * 5.0
+                    m.train()
+                    for k in range(self.steps):
+                        opt.zero_grad()
+                        xb, cb, sb = (xt, c, s0t) if idx is None else ({kk: v[idx[k]] for kk, v in xt.items()}, c[idx[k]], s0t[idx[k]])
+                        c_hat = m(xb)[:, 0, :, 0] * float(norm["price_std"]) + float(norm["price_mean"])
+                        loss = spo_plus(c_hat, cb, sb, self.dp).mean() / scale
+                        loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), 1.0); opt.step()
+                    m.eval()
+            self.rng_state = torch.get_rng_state(); self.n_steps_days += 1
+        except Exception:
+            self.n_failed += 1; self.dead = True
+            for a, mem in self.members.items():
+                for (m, _, _), sd in zip(mem, self.pristine[a]):
+                    m.load_state_dict(sd); m.eval()
+        finally:
+            torch.set_rng_state(keep); torch.set_num_threads(threads); self.update_s += time.perf_counter() - t0
+
+    def __call__(self, o, p_hat, **_):
+        self._observe(o)
+        p = np.asarray(p_hat, float) if self.dead else np.asarray(self.blend(o), float)
+        return p if self.inner is None else np.asarray(self.inner(o, p), float)

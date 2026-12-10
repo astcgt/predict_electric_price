@@ -1,0 +1,10 @@
+{
+ "mode": "harness",
+ "pkg": "candidates/ft4lossless",
+ "tag": "a",
+ "transform": "identity",
+ "days": 366,
+ "total": 120381.66186925903,
+ "n_updates": 359,
+ "n_failed": 0
+}

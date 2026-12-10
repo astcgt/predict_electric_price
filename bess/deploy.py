@@ -12,6 +12,7 @@ Each member file: {"state": state_dict, "norm": {...}, "cfg": {...}}.
 from __future__ import annotations
 
 import json
+import os
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -133,11 +134,15 @@ def _check_inputs(month, day, weekday, initial_energy, fc, pf, pl, pp):
 # "mode": "ftl"|"hedge", "tau": 20} | {"type": "strategy_hedge", "mode": "hedge"|"ftl", "tau": 20, "half_life": 14}
 # (170: hedge over the outputs of the W1 / W2 / W3 wrappers and the raw forecast) | {"type": "spo_bias", "lr": 0.2, "clip": 20}
 # (180: per-hour bias learned by SPO+ subgradient steps on the revealed days) | {"type": "analog_member", "K": 15, "mix": 0.15}
-# (190: analog-day forecast from a stored library of training days that grows with the revealed days, mixed into the blend). The wrapper keeps state across the calls of one run (allowed by the handout: the algorithm may
+# (190: analog-day forecast from a stored library of training days that grows with the revealed days, mixed into the blend) |
+# {"type": "spo_finetune", "lr": 1e-4, "steps": 3, "guard": 3.0, "buffer": 100, "minibatch": 25, "freeze_after": null, "time_guard": [0.4, 2400],
+# "inner": {"type": "hour_bias", ...}} (250: SPO+ fine-tuning of private copies of the member networks on the revealed days; the
+# inner wrapper runs on the tuned blend). The wrapper keeps state across the calls of one run (allowed by the handout: the algorithm may
 # update its models with information supplied by the evaluator). The state is reset when the calls are not consecutive days
 # (date or days_remaining), a repeated call with the same date replays from the snapshot taken before the first one (so repeated
 # calls are deterministic), and any failure inside the wrapper falls back to the raw forecast and clears the state. Never zeros.
 _ONLINE = {}
+_ONLINE_FALLBACKS = {}
 _MONTH_LEN = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
@@ -155,6 +160,9 @@ def _make_online(spec, battery):
     from .online import ExpertSelect, HourBias, LevelCal, LevelScaleCal, NegCal, SpoBias, StrategyHedge
     t = spec["type"]
     if t == "hour_bias":
+        if spec.get("clip") is not None:                                       # 230: residuals clipped per hour to [-clip, clip] before averaging
+            from .online import HourBiasPlus
+            return HourBiasPlus(spec.get("shrink", 0.25), spec.get("m", 5), clip=float(spec["clip"]))
         return HourBias(spec.get("shrink", 0.25), spec.get("m", 5))
     if t == "level":
         return LevelCal(spec.get("half_life", 7))
@@ -172,6 +180,25 @@ def _make_online(spec, battery):
         from .online import AnalogMember
         lib = np.load(ROOT / spec.get("library", "saved_models/analog_library.npz"))
         return AnalogMember(lib["fc"], lib["weekend"], lib["dev"], spec.get("K", 15), spec.get("mix", 0.15))
+    if t == "spo_finetune":                                                    # 250: in-run SPO+ fine-tuning of private member copies
+        from .combo import Context, build
+        from .online import SpoFineTuneBlend
+        man = _manifest()[0]; ent = man["combo"][battery]
+        members = {logical: [_load_member(ROOT / p) for p in paths] for logical, paths in ent["members"].items()}   # fresh copies, not the cached ones
+
+        def make_blend(mem):
+            fns = {a: (lambda obs_list, m=m: np.stack([_forecast(m, o) for o in obs_list])[:, :, :, None]) for a, m in mem.items()}
+            hist = max(cfg["hist_days"] for m in mem.values() for _, _, cfg in m)
+            kind, obj = build(ent["spec"], Context(fns, hist_days=hist), battery)
+            if kind != "forecast":
+                raise ValueError("spo_finetune needs a forecast combo")
+            return lambda o: np.asarray(obj([o])[0, 0, :, 0], dtype=float)
+        inner = _make_online(spec["inner"], battery) if spec.get("inner") else None
+        tg = spec.get("time_guard")
+        return SpoFineTuneBlend(members, make_blend, battery, inner=inner, lr=spec.get("lr", 1e-4), steps=spec.get("steps", 3), guard=spec.get("guard", 3.0),
+                                buffer=spec.get("buffer", 100), freeze_after=spec.get("freeze_after"), seed=spec.get("seed", 0),
+                                time_guard=None if tg is None else (float(tg[0]), float(tg[1])), minibatch=spec.get("minibatch"),
+                                every=spec.get("every", 1), tune=spec.get("tune"))
     raise ValueError(f"unknown online type {t}")
 
 
@@ -204,6 +231,9 @@ def _online_apply(battery, spec, o, p, fns):
         return q
     except Exception:
         _ONLINE.pop(battery, None)                                             # explicit fallback: raw forecast, state cleared
+        _ONLINE_FALLBACKS[battery] = _ONLINE_FALLBACKS.get(battery, 0) + 1     # counted so that a check can require zero
+        if os.environ.get("BESS_ONLINE_STRICT"):                               # checks only: fail loudly instead of falling back
+            raise
         return np.asarray(p, dtype=float)
 
 
