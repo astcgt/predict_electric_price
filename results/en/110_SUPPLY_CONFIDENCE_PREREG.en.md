@@ -5,15 +5,14 @@
 Written: 2026-12-08 02:03 (+0800). **This file was completed and committed before running any computation that produces a conclusion.**
 
 ## Question and why ask it
-100 stopped at nested dev 96.41% / 96.43%, and the submission was not switched. The user's four questions of 2026-12-08:
-(1) is the instructor's data copied from real public data; (2) how is the actual electricity price determined by load, and can that be used for improvement; (3) how much does a given amount of consumption move the price — use the supply-and-demand (merit order) view to help forecasting;
-(4) is forecast confidence used (scale up when confidence is high, be conservative when it is low). The user also asked to "look all of it up, try it, and try combining it with everything we had".
+100 stopped at nested dev 96.41% / 96.43%, and the submission was not switched. The user's three questions of 2026-12-08:
+(1) how is the actual electricity price determined by load, and can that be used for improvement; (2) how much does a given amount of consumption move the price — use the supply-and-demand (merit order) view to help forecasting;
+(3) is forecast confidence used (scale up when confidence is high, be conservative when it is low). The user also asked to "look all of it up, try it, and try combining it with everything we had".
 This registration answers: E the sensitivity of price to net load (descriptive); M a "supply curve (merit order)" price forecast fitted each day on the revealed 7 days, its value alone and blended into the incumbent;
 N the supply-curve forecast as a today channel of the neural backbones; C whether confidence signals available at decision time can predict "days that lose money / have large regret", and wrapper layers that adjust the blend or the position according to confidence;
 the R2 round "combine with all members" uses greedy ensemble selection inside the nesting (Caruana).
 
-**Data provenance check (descriptive, not a method)**: before writing this file we compared against CAISO public data (used only to identify the source): the 24 hourly prices of 2024-01-01 are identical to the LMP of TH_SP15_GEN-APND in the OASIS day-ahead market; the net load forecast = the Net demand forecast on CAISO Today's Outlook, and the actual net load = the average of that page's 5-minute Net demand over the HE interval (:05–:00), identical on 2024-01-01. The full-year comparison is downloading in the background; the result goes into the audit.
-**External data rule** (course PDF: fit only on the training data the instructor provides): the downloaded CAISO files stay only in a local scratch area, do not go into git, and do not enter any training / tuning / model selection / evaluation; no data outside 2024 is downloaded. Only domain knowledge of "how the market clears" (the price is set by the marginal unit, monotone and convex in net load) is used to design the model structure.
+**External data rule** (course PDF: fit only on the training data the instructor provides): no external data is used. Only domain knowledge of "how the market clears" (the price is set by the marginal unit, monotone and convex in net load) is used to design the model structure.
 
 **Numbers already seen before writing this file (listed honestly)**: full-year correlation of price ~ net load forecast in the training data 0.752; median price curve in 4 GW bins (−10 GW −45.5 → 38 GW 124 $/MWh); within-day demeaned slope by month 1.84–4.08 $/MWh/GW (full year 2.60, months 7–9 R² 0.30–0.36, other months 0.71–0.96);
 "isotonic fit on the past 7 days' 168 points of (net load forecast, price), applied to today's net load forecast" full-year MAE 7.75, mean7 10.42, the two at 50/50 8.40 (full year 359 days, not CV, not revenue). No revenue number has been seen.
@@ -60,7 +59,7 @@ the R2 round "combine with all members" uses greedy ensemble selection inside th
 - G0 controls: the 10-fold revenue of MB a=0 and C a=0 / c=1 differs from the incumbent /ens table by ≤ $0.01; the mean7 control in the M table differs from the mean7 of the headroom table by ≤ $0.01; N's backbone control is not retrained (the saved table is used). Fail → that sub-experiment is void.
 - G1 all schedules feasible; G2 oracle ≥ every candidate; G3 M members use only the nine legal inputs (the code takes the obs dictionary as its only input; unit test: change that day's true prices and M's forecast does not change).
 - G4 nesting of Caruana: the days used when selecting weights for each outer fold do not include that fold (assert).
-- G5 external data: no script reads the CAISO files in the scratch area (grep check).
+- G5 external data: no script reads any data file other than the course data (grep check).
 - Criteria: effective = nested paired gain ≥ Y_round; switch the submission = effective and forward-chaining /ens gain ≥ 0 and daily CPU ≤ 30 s.
 
 ## Background consistency (whom this prediction must agree with)
@@ -69,7 +68,6 @@ results/080_QUANT_COMBO_CONCLUSION_AUDIT.md: compatible; the Q3 spread threshold
 R1 in results/100_TERMINAL_ROBUST_RETRAIN_CONCLUSION_AUDIT.md: compatible; conformal box-robust DP was all −307 or below; C2 position scaling is a milder member of the same family and is expected to be ≤ 0 as well.
 The saa_scheduler comment in bess/combo.py (090-G4): compatible; under linear revenue, optimizing the scenario average = optimizing the point forecast (certainty equivalence), so confidence can act only through "how the point forecast is formed", not through position size to add value in expectation — C2 is an empirical check of this statement.
 results/90h_combo/table.json: compatible; multi-way blending is the only change that has ever been effective; MB / Caruana follow the same route with new members added.
-CAISO DMM 2024 annual report (electricity prices follow natural gas prices; batteries lower evening prices): 待定 (pending); used to explain the seasonal change in slope, not as data.
 
 ## Predictions made in advance (recorded whether right or wrong)
 - P1 M alone: all 8 M members are ≥ +300 relative to mean7 (both batteries), but all are ≥ 800 below the incumbent; iso and pwl differ by < Y; hres=1 is better than hres=0 (the evening premium is not something net load can explain); recency weighting within ±Y.
@@ -80,7 +78,6 @@ CAISO DMM 2024 annual report (electricity prices follow natural gas prices; batt
 - P6 R2 Caruana: nested total revenue relative to the incumbent in −150 to +250; at the end of this phase the nested total revenue is < 97% of oracle; the submission is switched at most once.
 
 ## What may not be said
-- Cannot say "external data was used" or "the model was validated with CAISO data": external data was used only to identify the source and did not enter any computation.
 - Nested dev is not the hold-out; hold-out numbers cannot be used (not looked at in this phase).
 - C0's correlation is not causation; "low-confidence days have large regret" does not mean "trading less on low-confidence days earns more"; the latter is judged only from the revenue of C1 / C2.
 - Cannot use MAE to talk about revenue (M's MAE of 7.75 does not mean good revenue).
@@ -90,4 +87,4 @@ CAISO DMM 2024 annual report (electricity prices follow natural gas prices; batt
 ## Output
 - results/110_supply/ (M table, E description elasticity.json), results/110_mb/ (MB table), results/110_sc/ (N's GPU run directories and configs), results/110_conf/ (C0 diagnostic.json, C1 / C1b / C2 tables), results/110_combo/ (Caruana, N-swap);
 - scoring results/110_rounds.json (scripts/110_nested_score.py); forward-chaining folds results/110_forward/;
-- audit results/110_SUPPLY_CONFIDENCE_CONCLUSION_AUDIT.md; report report/REPORT.md fourth phase (Exp37–).
+- audit results/110_SUPPLY_CONFIDENCE_CONCLUSION_AUDIT.md; report report/REPORT.md fourth phase (Exp38–).

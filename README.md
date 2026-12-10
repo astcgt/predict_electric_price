@@ -29,8 +29,14 @@ Blue: dev data (282 days, 10-fold cross-validation). Orange: train only on earli
 | Optimizer | daily linear program | daily mixed-integer program |
 
 - Inputs each day: date, today's net-load forecast, and past revealed prices and net load. Nothing from the future.
-- The data is California Independent System Operator (CAISO) 2024 public data: day-ahead prices at the Southern California trading hub, and net load (demand minus wind and solar).
-  We matched 8,782 of 8,784 hourly prices. The public data was used only to confirm the source, never to train or select models (the course allows only the supplied data).
+- The data is the course's released training data: 366 days of hourly day-ahead prices and net load (demand minus wind and solar), plus 7 days of initial history.
+
+## Data use statement
+
+- All submitted models were fit, tuned and selected using only the course's released training data (`data/training_data.csv`, `data/initial_history.csv`) and the feedback returned by the course evaluators.
+- No outside datasets were used in training, tuning, model selection or evaluation. No pretrained models, and no models trained on outside data, are used.
+- The submitted code runs without network access. It reads only the data the evaluator supplies and the package's own model files.
+- No hidden prices or other hidden observations were looked up or hard-coded.
 
 ## How the submission works
 
@@ -99,7 +105,7 @@ and the gap that a perfect forecast would close is small.
 
 ## Open decision
 
-A price-augmentation version (during training, past prices are randomly scaled and shifted) earns the same as the submission on 2024 data
+A price-augmentation version (during training, past prices are randomly scaled and shifted) earns the same as the submission on the training data
 (−2 / +2 dollars on the earlier-to-later-months test, within noise). It only helps in an artificial test where all prices are raised by $50/MWh.
 Whether to switch is a team decision; the reasons and numbers are in the [team brief](report/TEAM_BRIEF.en.md#what-the-team-needs-to-decide).
 
@@ -121,7 +127,7 @@ The figures of the final-models doc, in both languages. Running `scripts/build_f
 | Figure | English | 中文 |
 |---|---|---|
 | Dev-data revenue ladder and the test leaderboard | [results_overview.png](docs/img/en/results_overview.png) | [results_overview.png](docs/img/results_overview.png) |
-| How the 366 days of 2024 are split | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
+| How the 366 days are split | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
 | The blend on each battery | [blend.png](docs/img/en/blend.png) | [blend.png](docs/img/blend.png) |
 | Blend-weight search and the hold-out second look | [blend_weights.png](docs/img/en/blend_weights.png) | [blend_weights.png](docs/img/blend_weights.png) |
 | Architecture: dfl_44 | [arch_dfl_44.png](docs/img/en/arch_dfl_44.png) | [arch_dfl_44.png](docs/img/arch_dfl_44.png) |

@@ -202,7 +202,7 @@ txt = f'''# 000_STUDY_DESIGN 結論稽核（全研究最終稽核）
 - 不能說「hold-out 結果等於老師隱藏測試集的表現」：隱藏集可能是不同年度；070 的仿射壓力測試只是代理。
 - 不能用 MAE 的高低宣稱策略收益的高低（060 稽核：MAE 與收益脫鉤；tl_spo 的 MAE 是 tf_03 的 2 倍卻收益更高）。
 - 不能把 dev CV 的數字當成最終比較；最終比較只用 hold-out，而 hold-out 只有 84 天，CI 寬度約 ±1–2%。
-- 不能宣稱「某策略在所有市況下較好」；只能說在 2024 這三段 hold-out 期間。
+- 不能宣稱「某策略在所有市況下較好」；只能說在這三段 hold-out 期間。
 - 不能說「S4 的分布資訊沒有價值」——只能說在風險中立、單日決策、本資料上沒測到。
 - 不能說「學習型模型在 hold-out 上優於持續性基準」：「昨天電價餵 LP」在 hold-out 為 {L["yesterday_lp"]:,}／{Y["yesterday_lp"]:,}，lossless 高於 tf_03 與組員參考模型，lossy 低 {abs(Y["holdout_teammate_ref_minus_yesterday"])}；只有 dev 282 天（{sign(L["G4_dev_diff"])}／{sign(Y["G4_dev_diff"])}）支持這句話。
 - 不能說最終提交「顯著優於 mean7」：相對 mean7 的 CI {L["final_ci_mean7"]}／{Y["final_ci_mean7"]}，幅度 {L["final_vs_mean7_pct"]}%／{Y["final_vs_mean7_pct"]}%，低於 000 的 2% 門檻。

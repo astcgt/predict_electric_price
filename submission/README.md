@@ -220,7 +220,7 @@ The method is predict-then-optimize with a small forecast combination. A rule fi
 
 Every neural member is a 3-seed ensemble retrained on all 366 days. The blend weights were frozen on the dev folds and never fitted on the hold-out.
 
-**Local evidence.** On 2024 data, the 84 hold-out days were never used for tuning; this was the second and last look.
+**Local evidence.** On the training data, the 84 hold-out days were never used for tuning; this was the second and last look.
 
 | Comparison | Lossless | Lossy |
 |---|---|---|

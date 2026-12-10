@@ -21,7 +21,7 @@
 ## 二、資料
 
 - 樣本數：n = 10 個 dev 折（282 天，13 個 28 天區塊中的 10 塊）；每候選 2 個種子（top-8 超參數設定 3 個）；候選池 R1 127、R2 413、R3 3,226 組；hold-out 第二次看 84 天（3 塊）、3 種子 ensemble。
-- 覆蓋度：2024 年全年 366 天切成 13 塊；dev 10 塊涵蓋各季（results/00_headroom/split.json）；hold-out 3 塊 {3, 7, 11}。所有候選只在 dev 上訓練與選擇；hold-out 只在最後看一次。
+- 覆蓋度：全年 366 天切成 13 塊；dev 10 塊涵蓋各季（results/00_headroom/split.json）；hold-out 3 塊 {3, 7, 11}。所有候選只在 dev 上訓練與選擇；hold-out 只在最後看一次。
 - 分母／虛無的分布形狀：逐折「最佳組合 − 現任」差值（seed-mean，美元）：results/90r3_refine/best_vs_incumbent_per_fold.json——lossless [15.8, −11.3, −10.4, −5.4, 22.4, 4.4, 31.5, 53.1, 68.7, 3.5]（和 +172；10 折中 7 折為正），lossy [49.2, 17.8, −12.3, 94.5, 73.1, 19.8, 26.2, 40.4, 47.8, 33.2]（和 +390；9 折為正）。雜訊尺 Y_round = max(100, 2×|seed0−seed1| 中位數) = 176.8／170.8（R1）、100／100（R2、R3；組合把種子雜訊平均掉，中位數 19–45）。
 - 退化檢查：lossless sd = 27.1，最大相鄰間隔 = 21.6，主群 sd = 15.68；lossy sd = 29.95，最大相鄰間隔 = 30.1，主群 sd = 25.38
 - 多峰判定：否（postflight shape，數字存 results/90r3_refine/shape_check.json：lossless 最大間隔 ÷ 主群 sd = 1.38 < 臨界值 3.22；lossy 1.19 < 3.22；n = 10 的檢定力界限：兩群相距 < 約 4 個主群 sd 時判否不等於確定單峰）

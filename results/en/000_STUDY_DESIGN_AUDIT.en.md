@@ -56,7 +56,7 @@ The five strategy families (S1 PTO, S2 DFL, S3 direct policy, S4 diffusion scena
 - Cannot say "the hold-out result equals performance on the instructor's hidden test set": the hidden set may be a different year; 070's affine stress test is only a proxy.
 - Cannot use higher or lower MAE to claim higher or lower strategy revenue (060 audit: MAE is decoupled from revenue; tl_spo's MAE is 2 times that of tf_03 yet it earns more).
 - Cannot treat dev CV numbers as the final comparison; the final comparison uses only the hold-out, and the hold-out has only 84 days, with a CI width of about ±1–2%.
-- Cannot claim "a strategy is better under all market conditions"; only during these three 2024 hold-out periods.
+- Cannot claim "a strategy is better under all market conditions"; only during these three hold-out periods.
 - Cannot say "S4's distributional information has no value"; only that it was not detected under risk neutrality, single-day decisions, and this data.
 - Cannot say "learned models beat the persistence baseline on the hold-out": "yesterday's price fed to the LP" is 31,411 / 28,571 on the hold-out; on lossless it is above tf_03 and the team members' reference model, on lossy it is 65 lower; only the 282 dev days (+2,044 / +2,065) support that statement.
 - Cannot say the final submission is "significantly better than mean7": the CI relative to mean7 is [-1450, 132] / [-1187, 211], the magnitude -1.27% / -0.94%, below 000's 2% threshold.

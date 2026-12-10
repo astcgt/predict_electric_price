@@ -3,7 +3,7 @@ Every cell rolls out W0 (blend), W1 (HourBias 0.25, m 5), A (analog member on W0
   K1 A+       W1 + 0.15 x (analog forecast - p_hat)          K2 CLIP    W1 with residuals clipped at +-c
   K3 A+CLIP   both                                           K4 A>W1    analog mixed in before W1 (descriptive)
 on dev 10 folds and forward 7 folds x {identity, x0.7} and on the five 190 testbed runs. The analog library is the member set's training
-days at the 2024 price scale (the deploy condition). c = 0.95 quantile of the lossy blend's absolute dev out-of-fold residual (one constant).
+days at the training-data price scale (the deploy condition). c = 0.95 quantile of the lossy blend's absolute dev out-of-fold residual (one constant).
 Stages: run (CPU), score. Writes results/230_last/raw.json, table.json.   usage: python scripts/230_last.py --stage run|score [--procs 16]
 """
 from __future__ import annotations

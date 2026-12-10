@@ -169,7 +169,7 @@ The three shipped lossless members, all 21 weightings on the 1/8 grid (dev data,
 
 ### 4.3 Each member's score on its own
 
-2024 dev data, 282 days, cross-validation. In the dev phase each member was trained only twice, with seeds 0 and 1, and the average forecast of the two models was used for scheduling (the shipped package uses 3 seeds).
+dev data, 282 days, cross-validation. In the dev phase each member was trained only twice, with seeds 0 and 1, and the average forecast of the two models was used for scheduling (the shipped package uses 3 seeds).
 
 | Forecast method | Lossless profit | Share of perfect forecast | Lossy profit | Share of perfect forecast | Mean absolute error ($/MWh) |
 |---|---|---|---|---|---|
@@ -808,9 +808,9 @@ Text version (one batch B = 32 days; `w` is the energy bought from the grid each
 
 ### 8.1 How the data is split: training, validation, hold-out, test
 
-![How the 2024 data is split](img/en/data_split.png)
+![How the data is split](img/en/data_split.png)
 
-**In one sentence**: 2024 is cut into 13 consecutive blocks. 10 blocks are used to choose models (taking turns as the exam), 3 blocks are locked away for the final check; after the choice is made, the recipe stays fixed and all 366 days are used to retrain; the real score comes from another, unpublished period on the leaderboard.
+**In one sentence**: the training year is cut into 13 consecutive blocks. 10 blocks are used to choose models (taking turns as the exam), 3 blocks are locked away for the final check; after the choice is made, the recipe stays fixed and all 366 days are used to retrain; the real score comes from another, unpublished period on the leaderboard.
 
 **How it is split**
 
@@ -822,7 +822,7 @@ Text version (one batch B = 32 days; `w` is the energy bought from the grid each
 | external test | Tester leaderboard | about 367 (estimated) | the real score |
 
 - Each block is 28 days; the last block (12/2–12/31) is 30 days.
-- We also read the last 7 days of 2023 at the very start, as history for features like "average of the past 7 days".
+- We also read the 7 days before the training data (the initial history) at the very start, as history for features like "average of the past 7 days".
 - Code: `bess/data.py` (`BLOCK_LEN`, `HOLDOUT_BLOCKS`, `cv_folds`).
 
 **Three kinds of validation, each answering one question**
@@ -861,16 +861,16 @@ Text version (one batch B = 32 days; `w` is the energy bought from the grid each
 - What we validated is "this recipe", not "these 12 model files".
 - The recipe's score: dev data nested cross-validation 96.35% / 96.47%, hold-out 97.5% (Section 14; the denominators differ, see the note in that section).
 - The 12 model files themselves have no unseen data to be tested on locally.
-- The score from replaying all of 2024 with them is a test on questions they have already seen. It only shows the code runs; it cannot count as a score.
+- The score from replaying the full training year with them is a test on questions they have already seen. It only shows the code runs; it cannot count as a score.
 - Their real exam is the Tester leaderboard. The 84,434 / 73,447 in Section 14 are the scores of **these 12 retrained model files** on unseen data.
-- The price spread in the test period is only about 0.7 times that of 2024 (estimated from leaderboard scores), so a test score lower than the 2024 numbers does not mean the model got worse.
-- The course Validator uses a different dataset according to the handout, so it also counts as an external exam. But a local check run on 2024 data does not count.
+- The price spread in the test period is only about 0.7 times that of the training data (estimated from leaderboard scores), so a test score lower than the training-data numbers does not mean the model got worse.
+- The course Validator uses a different dataset according to the handout, so it also counts as an external exam. But a local check run on the training data does not count.
 
 ### 8.2 Training settings (shared by all four members)
 
 | Item | Setting |
 |---|---|
-| Training data | all 366 days of 2024, one sample per day |
+| Training data | all 366 days, one sample per day |
 | Target of each sample | the actual prices for the 24 hours of that day |
 | Training epochs | 100, fixed |
 | Batch | 32 days |
@@ -907,7 +907,7 @@ Why we chose it:
 | lossy | +64 | 0.81 | 0.07 |
 
 - This is a rule for "which one to upload", not proof that it works.
-- On 2024 cross-validation, its difference is within the noise.
+- On cross-validation, its difference is within the noise.
 
 Actual test results:
 
@@ -953,7 +953,7 @@ The idea:
 
 How:
 
-- c = 17.84 $/MWh. This is the 95th percentile of the absolute out-of-fold error of the lossy blend on 2024 dev data (282 days × 24 hours).
+- c = 17.84 $/MWh. This is the 95th percentile of the absolute out-of-fold error of the lossy blend on dev data (282 days × 24 hours).
 - c is a fixed constant, written down in advance, with no parameter sweep.
 - It differs from the original correction only when "some error in the last 5 days exceeds 17.84".
 
@@ -977,8 +977,8 @@ How often it differs:
 
 | Data | Days that differ from the original correction |
 |---|---|
-| 2024 dev data (out-of-fold) | 14 / 282 days, about 5% |
-| 2024 full-year replay (in-sample) | 11 / 366 days |
+| dev data (out-of-fold) | 14 / 282 days, about 5% |
+| full-year replay (in-sample) | 11 / 366 days |
 
 ### 11.3 How it was chosen (method)
 
@@ -991,8 +991,8 @@ We wrote the preregistration first, then compared three candidates "stacked on t
 | analog + clipping | add both | −62.6 |
 | analog blended first, then corrected (descriptive only) | blend in the analog first, then apply the online correction | −90.9 |
 
-- Where it was compared: 2024 dev 10 folds and rolling-forward 7 folds, each run with original prices and with "prices × 0.7"; plus 5 long runs.
-- "× 0.7" because the test year's price spread is about 0.7 times that of 2024.
+- Where it was compared: dev 10 folds and rolling-forward 7 folds, each run with original prices and with "prices × 0.7"; plus 5 long runs.
+- "× 0.7" because the test year's price spread is about 0.7 times that of the training data.
 - Each 28-day block is pooled into one value, 10 in total; then converted to the test's number of days and price-spread scale.
 
 Four pass conditions written down in advance:
@@ -1024,7 +1024,7 @@ Four pass conditions written down in advance:
 | Daily difference between the packaged code's replay and the rolling code used for evaluation | 0.0 |
 | Independent check (`scripts/96_independent_check.py`) | pass |
 | Is the lossless schedule in the zip the same as the shipped package? | same |
-| 2024 full-year replay (in-sample, not a score) | 108,525.27 (originally 108,455.04) |
+| full-year replay (in-sample, not a score) | 108,525.27 (originally 108,455.04) |
 | Longest time for a single day | 0.14 seconds |
 
 ### 11.6 Other improvement ideas we considered
@@ -1037,8 +1037,8 @@ Tried, not adopted:
 
 Considered, not done (only ideas, not verified):
 
-- The clipping threshold 17.84 was computed from 2024's price spread. The test year's spread is about 0.7 times, which makes the threshold relatively wider. Shrinking the threshold to the test year's scale might be closer to the original intent.
-- The threshold could also be estimated from the errors already revealed in the current evaluation run, instead of a 2024 constant.
+- The clipping threshold 17.84 was computed from the training data's price spread. The test year's spread is about 0.7 times, which makes the threshold relatively wider. Shrinking the threshold to the test year's scale might be closer to the original intent.
+- The threshold could also be estimated from the errors already revealed in the current evaluation run, instead of a constant from the training data.
 - Both would need another upload to test, but lossy has no slots left.
 
 Details: preregistration `results/230_LOSSY_LAST_UPLOAD_PREREGISTRATION.md`, conclusion audit `results/230_LOSSY_LAST_UPLOAD_CONCLUSION_AUDIT.md`.
@@ -1084,7 +1084,7 @@ We explored first, then let rules written in advance pick the settings:
 ### 12.4 What we could expect (written before the upload, honestly)
 
 - **We cannot tell locally.** Whether the test period counts as "very stale" for our models is something we cannot measure locally.
-- When the model is not stale it is negative; on the full 2024 replay (in-sample) it is also 194 below `lossless_final.zip`.
+- When the model is not stale it is negative; on the full-year replay (in-sample) it is also 194 below `lossless_final.zip`.
 - Because the score takes the best upload, a negative outcome would not lose us points, so it was still worth uploading.
 
 **Result**: 84,967.97, 399.23 above `lossless_final.zip` and 229.06 above the previous first place, currently first on lossless. The stale long run reading, converted to the test scale, is +226 (the five long runs individually +161 to +347; the reading that pools dev folds, forward folds and long runs is about −1). The test result is higher than every local average, but within the range of a single block (−210 to +770). This is consistent with "the test period is stale for the model", but it is a single result, and the upload was picked after seeing test scores, so it cannot count as validation.
@@ -1102,7 +1102,7 @@ We explored first, then let rules written in advance pick the settings:
 | Fallbacks to the original forecast, failed updates | 0, 0 |
 | Peak memory | 1.7 GB |
 | Independent check (`scripts/96_independent_check.py`) | Passed |
-| Full 2024 replay (in-sample, not a score) | 120,381.66 (`lossless_final.zip` is 120,575.44) |
+| Full-year replay (in-sample, not a score) | 120,381.66 (`lossless_final.zip` is 120,575.44) |
 
 ### 12.6 Other improvement ideas we considered
 
@@ -1117,7 +1117,7 @@ Details: preregistration `results/250_LOSSLESS_FINETUNE_SHOT_PREREGISTRATION.md`
 
 ## 13. Why both final2 uploads overtook first place: what changed, and the intuition
 
-**In one sentence**: not one of the models, blend weights or scheduler was changed. Everything both final2 uploads add is of one kind: "during the evaluation run, use the prices already revealed in the test period to make the forecast adjust to the test period". Our reading: the test is a different period, and models trained on 2024 have systematic biases there; only things that learn during the evaluation run can fix them, which is why it does not show on the 2024 dev data.
+**In one sentence**: not one of the models, blend weights or scheduler was changed. Everything both final2 uploads add is of one kind: "during the evaluation run, use the prices already revealed in the test period to make the forecast adjust to the test period". Our reading: the test is a different period, and models trained on the training data have systematic biases there; only things that learn during the evaluation run can fix them, which is why it does not show on the dev data.
 
 ![Gap to the best score of the other teams at each step, both tracks](img/en/results_overview.png)
 
@@ -1134,11 +1134,11 @@ Details: preregistration `results/250_LOSSLESS_FINETUNE_SHOT_PREREGISTRATION.md`
 - Except for the last lossless step, which added clipping and fine-tuning together, each row adds just one change and everything else is the same: the same model files, the same blend weights, the same solver, the same inputs.
 - On lossless, clipping and fine-tuning were uploaded together, so they cannot be separated on the test. Local readings: clipping alone on lossless is negative (−66); stacked on fine-tuning it adds +3.4 per 28 days (Section 12). So we read the +399 as coming mainly from fine-tuning, but that is inferred from local readings; it was not measured separately on the test.
 
-### 13.2 The shared intuition: the models are from 2024, the exam is a different period
+### 13.2 The shared intuition: the models are from the training year, the exam is a different period
 
-- All models have only seen 2024. The test is a different, unpublished period (about 367 days; from the scores, the price spread is only about 0.7 times 2024's; which year it is has not been announced).
+- All models have only seen the training data. The test is a different, unpublished period (about 367 days; from the scores, the price spread is only about 0.7 times the training data's; which year it is has not been announced).
 - In the test period, the models will make some "same mistake every day": certain hours always guessed too high, peak hours always guessed wrong in certain situations.
-- This kind of mistake barely exists on the 2024 dev data: dev data and training data are from the same year, and the models have already learned the neighbouring weeks. That is why after phase 3, every attempt to "make the model better on 2024" stayed within noise (Sections 15 and 16).
+- This kind of mistake barely exists on the dev data: dev data and training data are from the same year, and the models have already learned the neighbouring weeks. That is why after phase 3, every attempt to "make the model better on the training data" stayed within noise (Sections 15 and 16).
 - Only things that can see the test period's data during the evaluation run can fix this kind of mistake. The course rules allow it: during the evaluation run, the model may be updated with the data the evaluation program provides. All three changes in the two final2 uploads are of this kind.
 
 ### 13.3 The intuition behind each of the three changes
@@ -1163,14 +1163,14 @@ Details: preregistration `results/250_LOSSLESS_FINETUNE_SHOT_PREREGISTRATION.md`
 - Fine-tuning lets the network itself learn a few more steps on the test period's data, so the correction can change with the day's inputs.
 - The lossless schedule only cares about which hours are cheapest and which are most expensive (adding a constant to the whole day, or multiplying the whole day by a factor, leaves the schedule unchanged). So the only way fine-tuning can help lossless is by getting the "high-low order of the hours" more right.
 - The local evidence agrees with this intuition:
-  - The staler the model, the more fine-tuning earns (same block: +3, +31, +30, +44, +60 dollars / 28 days); on the 2024 dev folds, where the model is not stale, it is negative, because there is nothing new to learn and it only gets pulled off by single days.
+  - The staler the model, the more fine-tuning earns (same block: +3, +31, +30, +44, +60 dollars / 28 days); on the dev folds, where the model is not stale, it is negative, because there is nothing new to learn and it only gets pulled off by single days.
   - The direction of the fine-tuning change and the direction of the bias correction correlate at +0.43: part of the errors they fix overlap. On dev folds the two substitute for each other (stacking them is no better than either alone); on stale long runs they add up (phase 240). We read this as "fine-tuning also fixes a part the constant cannot", but this is a reading, not measured directly.
   - The gain is concentrated on a few days: fine-tuning changes the schedule on about 70% of days, but most days go up and down and cancel out; the gain on the first 10 days is 1.5 times the total gain.
 - On the test +399.23, larger than any local average (the stale long run reading converted to the test scale is +226). This is consistent with "the test period is very stale for the model", but it is a single result, not validation.
 
 ### 13.4 Why it did not show before, and why it went in later
 
-- On the 2024 dev data none of the three changes stood out: the bias correction was +10 / −80, within noise, and did not become a candidate in phase 150; fine-tuning was negative on dev folds and was listed as a dead end in phases 150 and 180 (the dead-end table in Section 16).
+- On the dev data none of the three changes stood out: the bias correction was +10 / −80, within noise, and did not become a candidate in phase 150; fine-tuning was negative on dev folds and was listed as a dead end in phases 150 and 180 (the dead-end table in Section 16).
 - We also built a testbed that "simulates the test period": the models are trained on only some of the blocks, then run for 84 days in a row on blocks far from the training data (phases 170 and 190). Here the models are "stale", which may be closer to the test situation.
 - Two readings were used when picking uploads: the "pooled reading" combines dev folds, forward folds and these long runs, one value per 28 days; the "stale long run reading" looks only at the long runs.
 
@@ -1184,13 +1184,13 @@ Details: preregistration `results/250_LOSSLESS_FINETUNE_SHOT_PREREGISTRATION.md`
 - The pooled reading got the direction right the first three times; the fourth time it said "no difference", and the result was +399.
 - The stale long run reading got the direction right both times, but the size was once overestimated by a factor of two (bias correction +273 vs. +134) and once underestimated (fine-tuning +226 vs. +399).
 - So neither reading is calibrated; they can only be used for ranking. And every time, the pick was made after seeing the earlier test scores, so it cannot count as evidence that either reading has been validated.
-- What really let the last shot go in was the rule: the score is the best of five uploads. The last upload did not have to fear the case "fine-tuning gets worse when the model is not stale", which is the only reason we dared to upload something with a pooled reading of 0 that is negative on 2024.
+- What really let the last shot go in was the rule: the score is the best of five uploads. The last upload did not have to fear the case "fine-tuning gets worse when the model is not stale", which is the only reason we dared to upload something with a pooled reading of 0 that is negative on the training data.
 
 ### 13.5 What we cannot say
 
 - We cannot say "our models are better than the other teams'": the winning margins on the two tracks are +229.06 and +28.14, only 0.27% and 0.04% of the score. The 28 dollars on lossy is smaller than any difference we can tell apart locally.
 - We cannot say "in-run fine-tuning always helps": on data where the model is not stale it is negative. That it helped this time is consistent with "the test period is stale enough for the model", but it has not been proven.
-- We cannot say "why" the test period differs from 2024: we only know the scores; from the scores we can infer a price spread of about 0.7×, and nothing else has been verified.
+- We cannot say "why" the test period differs from the training data: we only know the scores; from the scores we can infer a price spread of about 0.7×, and nothing else has been verified.
 - The three "intuition" parts above are after-the-fact readings. The numbers all have sources; the explanations are mostly not verified separately.
 
 Details: `results/150_LOSSY_GAP_CONCLUSION_AUDIT.md`, `results/190_FRAME_SHIFT_COUPLING_CONCLUSION_AUDIT.md`, `results/230_LOSSY_LAST_UPLOAD_CONCLUSION_AUDIT.md`, `results/240_LOSSLESS_LAST_UPLOAD_CONCLUSION_AUDIT.md`, `results/250_LOSSLESS_FINETUNE_SHOT_CONCLUSION_AUDIT.md`.
@@ -1210,7 +1210,7 @@ Details: `results/150_LOSSY_GAP_CONCLUSION_AUDIT.md`, `results/190_FRAME_SHIFT_C
 | Best score of the other teams (Earth, Wind & Wire) | 84,738.91 | 73,618.79 |
 | Gap between our best upload and the best of the other teams | **+229.06** (currently first) | **+28.14** (currently first) |
 
-**2024 dev data** (282 days, share of "perfect foresight (the oracle)" revenue)
+**dev data** (282 days, share of "perfect foresight (the oracle)" revenue)
 
 | Forecast method | Lossless | Lossy |
 |---|---|---|
@@ -1227,12 +1227,12 @@ Details: `results/150_LOSSY_GAP_CONCLUSION_AUDIT.md`, `results/190_FRAME_SHIFT_C
 - The single-member row is "the best one picked after the fact", with no deduction for the optimism of picking; the blend row has that deduction. So on lossless the two look about the same, but that does not mean the blend is useless. Compared with the first version under the same nested procedure: +41 / +323 (4.2, step 4).
 - Phase 3 added 79 more candidates; the nested score became 96.41% / 96.43%, and the shipped package did not change (`results/100_TERMINAL_ROBUST_RETRAIN_CONCLUSION_AUDIT.md`).
 - Almost all of our gap to the ceiling comes from price forecast error (Section 15, Finding 6).
-- The test price spread is about 0.7 times 2024's, so dollar amounts on the test cannot be compared directly with 2024.
+- The test price spread is about 0.7 times the training data's, so dollar amounts on the test cannot be compared directly with the training data.
 - The last two lossy uploads and the last two lossless uploads were all picked after seeing test scores; those scores are not unbiased estimates.
 
 ## 15. Key findings (experiments and intuition)
 
-Each one comes with its source (the conclusion audits under `results/`). Numbers are from the 282 days of 2024 dev data, given as "lossless / lossy".
+Each one comes with its source (the conclusion audits under `results/`). Numbers are from the 282 days of dev data, given as "lossless / lossy".
 
 ### Finding 1: Forecasting more accurately does not mean earning more
 
@@ -1313,15 +1313,15 @@ Intuition: the battery does roughly two charge/discharge cycles a day (lossless 
 
 Intuition: on a spike day, even a very bad forecast knows "tonight is the most expensive". What cannot be earned is "tomorrow will spike", and that information is not in the inputs.
 
-### Finding 8: The online hour-bias correction is invisible on 2024 but helps on the test
+### Finding 8: The online hour-bias correction is invisible on the training data but helps on the test
 
-- On the 2024 dev data: the correction at strength 0.25 gives +10 / −80, within noise.
+- On the dev data: the correction at strength 0.25 gives +10 / −80, within noise.
 - On the test leaderboard: lossless +134.46, lossy +157.28; adding clipping, lossy gains another +42.15.
 - The direction estimated from 28-day blocks before uploading was right all three times, and the size was in the same order of magnitude (Sections 10 and 11).
-- In-run fine-tuning is the same: negative on the 2024 dev folds, positive only on the stale long runs; on the test, lossless gained another +399.23 (Section 12).
+- In-run fine-tuning is the same: negative on the dev folds, positive only on the stale long runs; on the test, lossless gained another +399.23 (Section 12).
 - Source: `results/150_LOSSY_GAP_CONCLUSION_AUDIT.md`, `results/230_LOSSY_LAST_UPLOAD_CONCLUSION_AUDIT.md`, `results/250_LOSSLESS_FINETUNE_SHOT_CONCLUSION_AUDIT.md`.
 
-Why it helps on the test but is invisible on 2024: we have not verified any explanation. One guess: the dev data is from the same year as the training data, so the model's bias is small; the test is a different period, where the bias may be larger. The exploration of in-run fine-tuning supports this direction: its gain tracks "how far the model's training data is from the days being tested", and its gain on the test is larger than any local average. But this is still only consistent with the guess, not a verification.
+Why it helps on the test but is invisible on the training data: we have not verified any explanation. One guess: the dev data is from the same year as the training data, so the model's bias is small; the test is a different period, where the bias may be larger. The exploration of in-run fine-tuning supports this direction: its gain tracks "how far the model's training data is from the days being tested", and its gain on the test is larger than any local average. But this is still only consistent with the guess, not a verification.
 
 ## 16. Main dead ends (tried but not adopted)
 
@@ -1347,7 +1347,7 @@ Why it helps on the test but is invisible on 2024: we have not verified any expl
 | GAN generating fake data (190A) | Too little data, so make more days | 25% fake data is 254 / 87 lower | The fake days "look like an average day, not diverse enough"; mixing them in pulls training toward the average |
 | Spike scarcity channel (220) | Help the model recognize high-price days | 260 / 119 lower | High-price days were already scheduled above 98%, so there was little to add |
 | Online correction at strength 0.5 (150) | Correct more, track faster | 321 / 318 lower | Too sensitive; it treats a day or two of noise as a trend |
-| Fine-tuning the model during evaluation (150) | Learn while being tested | lr 1e-4 is 294 / 47 lower | On 2024 the model is not stale, so there is little to learn, and fine-tuning just gets pulled off course by single days. **Later overturned**: positive on the stale long runs; as the final lossless upload, stacked on the online correction, it gained +399.23 on the test (Section 12) |
+| Fine-tuning the model during evaluation (150) | Learn while being tested | lr 1e-4 is 294 / 47 lower | On the training data the model is not stale, so there is little to learn, and fine-tuning just gets pulled off course by single days. **Later overturned**: positive on the stale long runs; as the final lossless upload, stacked on the online correction, it gained +399.23 on the test (Section 12) |
 | Different forecasts for buying and selling (190) | Use the most accurate member for buy points and for sell points separately | The best pairing is 703 / 641 lower | Nested selection picked the original blend in all 10 folds |
 | Others: CNN, mixture of experts, ranking loss, reinforcement learning (090), different output heads (100), other positional encodings (140) | Change the architecture or the loss | All within noise or worse | Single models have already been squeezed dry by the same data (Finding 5) |
 | Preprocessing that compresses the price distribution (100) | asinh and trimming so extreme prices do not dominate training | MSE models 450 to 1,542 lower | Extreme prices are exactly the hours scheduling cares about most |

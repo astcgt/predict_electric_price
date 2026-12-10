@@ -60,7 +60,7 @@ def main():
         same = {n: zs.read(n) == zd.read(n) for n in zs.namelist() if n.startswith(bfz.RUNTIME_PREFIXES)}
         assert all(same.values()) and set(same) == {n for n in zd.namelist() if n.startswith(bfz.RUNTIME_PREFIXES)}
     rec = {"battery": B, "source": str(SRC.relative_to(ROOT)), "source_sha256": hashlib.sha256(SRC.read_bytes()).hexdigest(), "zip": str(DST.relative_to(ROOT)), "sha256": hashlib.sha256(DST.read_bytes()).hexdigest(),
-           "bytes": DST.stat().st_size, "files_before": len(before), "files_after": len(after), "added": ADD, "runtime_files_identical": len(same), "clip": clip, "replay_2024_in_sample": replay}
+           "bytes": DST.stat().st_size, "files_before": len(before), "files_after": len(after), "added": ADD, "runtime_files_identical": len(same), "clip": clip, "replay_in_sample": replay}
     (DST.parent / "build_record_lossy_final2.json").write_text(json.dumps(rec, indent=1)); print(json.dumps(rec))
 
 

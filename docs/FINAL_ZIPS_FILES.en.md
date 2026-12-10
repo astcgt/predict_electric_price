@@ -175,9 +175,9 @@ The other 104 files are bit-identical.
 | Full-year 366-day schedules on both tracks exactly match the source zip | Yes | Yes |
 | Independent check `96_independent_check.py` | Pass | Pass |
 | Clean environment `89_cleanenv_check.py` | Pass | Pass |
-| 2024 full-year replay revenue (lossless / lossy) | 120,575.44 / 108,550.16 | 120,595.75 / 108,455.04 |
+| full-year replay revenue (lossless / lossy) | 120,575.44 / 108,550.16 | 120,595.75 / 108,455.04 |
 | Full-year runtime (corrected track) | 5.5 seconds | 9.4 seconds |
 | Peak memory | 0.5 GB | 0.5 GB |
 
-- The 2024 replay is on data the models were trained on; it does not represent the test score.
+- The full-year replay is on data the models were trained on; it does not represent the test score.
 - Before uploading to the Tester, both zips must first pass the two Validators.

@@ -31,10 +31,10 @@
  "inference": {
   "D_days_from_lossless_energy": 367,
   "D_days_from_lossy_energy": 352,
-  "revenue_per_mwh_bought_ratio_vs_2024_insample": {
+  "revenue_per_mwh_bought_ratio_vs_insample": {
    "lossless": 0.697,
    "lossy": 0.703
   },
-  "note": "in-sample 2024 replay: lossless 10.21 MWh/day bought, 32.27 $/MWh; lossy 9.47 MWh/day, 31.31 $/MWh (results/96_check_schedules.npz settled at released prices)"
+  "note": "in-sample full-year replay: lossless 10.21 MWh/day bought, 32.27 $/MWh; lossy 9.47 MWh/day, 31.31 $/MWh (results/96_check_schedules.npz settled at released prices)"
  }
 }

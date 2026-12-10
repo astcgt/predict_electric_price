@@ -47,7 +47,7 @@ The English labels in the figures and the text below use the same descriptive na
 - Both are solved exactly, in under 0.2 seconds per day.
 
 ### How the data is split
-- The 366 days of 2024 are cut into 13 blocks of about 28 days each.
+- The 366 days are cut into 13 blocks of about 28 days each.
 - **Dev data**: 10 of the blocks, 282 days in total. Each time one block is held out for testing and the other 9 are used for training, rotating 10 times. Used to choose models.
 - **Hold-out data**: the other 3 blocks, 84 days in total. Looked at only twice, for confirmation.
 - **Time-ordered test**: train only on earlier blocks and test on later blocks, 198 days in total. The closest thing to "train on this year, test on next year".

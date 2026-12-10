@@ -12,7 +12,7 @@ S3 direct policy / RL, S4 generative scenario forecasting, S5 multi-day rolling 
 and how much room is left relative to the perfect-foresight upper bound.
 
 ## Data and construction (fixed in advance)
-- Use only the instructor-provided `data/training_data.csv` (366 days, 2024 1/1–12/31, 24 hours per day) and `data/initial_history.csv` (the preceding 7 days). No external data and no pretrained models.
+- Use only the instructor-provided `data/training_data.csv` (366 days, 1/1–12/31, 24 hours per day) and `data/initial_history.csv` (the preceding 7 days). No external data and no pretrained models.
 - Split day index 0..365 into 13 consecutive blocks: b=0..11 is [28b, 28b+28), b=12 is [336, 366) (30 days).
 - **Reserved blocks (hold-out; no tuning may touch them)**: b ∈ {3, 7, 11} (Mar 25–Apr 21, Jul 15–Aug 11, Nov 4–Dec 1; 84 days in total).
 - **Development blocks (dev)**: the other 10 blocks (282 days). Tuning uses leave-one-block-out 10-fold CV: train on 9 blocks, do a continuous multi-day rollout on the held-out block.
@@ -62,7 +62,7 @@ and how much room is left relative to the perfect-foresight upper bound.
 - May not say "the hold-out result equals performance on the instructor's hidden test set": the hidden set may be a different year, with year-to-year distribution drift.
 - May not use higher or lower MAE to claim higher or lower strategy revenue.
 - May not treat dev CV numbers as the final comparison; the final comparison uses only the hold-out.
-- May not claim "a strategy is better under all market conditions"; only during these three 2024 hold-out periods.
+- May not claim "a strategy is better under all market conditions"; only during these three hold-out periods.
 - May not say "S4's distributional information has no value"; only that it was not detected under risk neutrality, single-day decisions, and this data.
 
 ## Outputs

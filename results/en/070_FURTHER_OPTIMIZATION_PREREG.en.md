@@ -13,7 +13,7 @@ and then put into the **same batch** of hold-out runs together with each family'
   This file adds no new computation; per the 000 rules the dev best of 21_s2b automatically becomes the hold-out representative of the S2 family.
 - **O2 stateless online bias recalibration**: 051 (results/51_s5_online/online.json) on the two-seed tf_03 ensemble: the dev total revenue of BiasCorrected(shrink=0.25) is
   +254 (lossless, positive in 7 of 10 folds) / +204 (lossy, positive in 8 folds), smaller than the 2× seed noise ruler of 508 → dev verdict 無差異 (no difference); shrink 0.5 gives +99 / +194, 1.0 gives −810 / −702,
-  OnlineFineTune gives +15 / −795 (the lossy −795 comes from a single day: fold 6 day 24, the 614-dollar spike day 2024-09-05, −833).
+  OnlineFineTune gives +15 / −795 (the lossy −795 comes from a single day: fold 6 day 24, the 614-dollar spike day 9/5, −833).
   On the hold-out O2 tests the wrapper with a **fixed** shrink=0.25 (shrink is not chosen on the hold-out), applied to every forecast-type hold-out candidate.
 - **O3 robustness to price-level shifts → mean7 blend**: tf_03 uses global (training-set) price standardization, and the hidden test set may be a different year (000).
   First run a dev stress test: apply an affine transform T ∈ {×0.7, ×1.5, +20, +50 $/MWh} to the prices of both the inputs and the ground truth, and compare the tf_03 ensemble, mean7,

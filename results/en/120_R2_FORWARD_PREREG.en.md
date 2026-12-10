@@ -70,7 +70,7 @@ if R2 is below the incumbent by more than Y_fwd and by more than 1/3 of the incu
 - P4: of the three R2 members' forward differences relative to their originals, at least one has the opposite direction from dev (the effect of augmentation on a small training set is unstable).
 
 ## What may not be said
-- May not say the R2 version is better or worse on "another year" or on "the hidden test data": the forward folds are 2024 dev days, and A5 is an artificial price shift.
+- May not say the R2 version is better or worse on "another year" or on "the hidden test data": the forward folds are dev days, and A5 is an artificial price shift.
 - May not say anything using the hold-out (this registration did not look at it).
 - The 198 days of the forward folds are dev days: the incumbent's weights were selected on the dev OOF that includes these days, and the R2 version reuses the same weights, so the comparison slightly favors the incumbent; "no difference" may not be stated as "R2 has been proven equally good".
 - May not say "the instructor said this is a gray area": the PDF has no such wording.

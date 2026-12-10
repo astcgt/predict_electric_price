@@ -29,8 +29,14 @@
 | 最佳化程式 | 每日線性規劃 | 每日混合整數規劃 |
 
 - 每天能用的輸入：日期、今天的淨負載預測、過去已公布的電價和淨負載。不能用任何未來的資料。
-- 資料是加州獨立電網調度中心（CAISO）2024 年的公開資料：南加州交易點的日前市場電價，以及淨負載（用電量減掉風力和太陽能發電）。
-  全年 8,784 小時的電價有 8,782 小時對得上。公開資料只拿來確認來源，沒有拿來訓練或挑模型（課程規定只能用老師給的資料）。
+- 資料是課程發的訓練資料：366 天的每小時日前市場電價和淨負載（用電量減掉風力和太陽能發電），外加 7 天初始歷史。
+
+## 資料使用聲明
+
+- 提交的所有模型，只用課程發的訓練資料（`data/training_data.csv`、`data/initial_history.csv`）和課程評測器回傳的回饋來擬合、調參和挑選。
+- 訓練、調參、選模和評估都沒有使用任何外部資料集；也沒有使用預訓練模型，或用外部資料訓練的模型。
+- 提交的程式不需要網路，只讀評測器提供的資料和套件自己的模型檔。
+- 沒有查詢或寫死任何隱藏的電價或其他隱藏觀測值。
 
 ## 提交的方法怎麼運作
 
@@ -99,7 +105,7 @@
 
 ## 需要組裡決定的事
 
-價格擴增版本（訓練時把歷史電價隨機放大或加價）在 2024 年資料上和提交賺得一樣
+價格擴增版本（訓練時把歷史電價隨機放大或加價）在訓練資料上和提交賺得一樣
 （用較早月份訓練的檢驗上差 −2 / +2 美元，在雜訊內）。只有在「電價整體加 50 美元/兆瓦時」的人造測試裡才比較好。
 要不要換由組裡決定；理由和數字見[一頁說明](report/TEAM_BRIEF.md#需要組裡決定的事)。
 
@@ -121,7 +127,7 @@
 | 圖 | English | 中文 |
 |---|---|---|
 | 開發資料的收益階梯與測試排行榜 | [results_overview.png](docs/img/en/results_overview.png) | [results_overview.png](docs/img/results_overview.png) |
-| 2024 年 366 天怎麼切 | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
+| 366 天怎麼切 | [data_split.png](docs/img/en/data_split.png) | [data_split.png](docs/img/data_split.png) |
 | 兩種電池的混合流程 | [blend.png](docs/img/en/blend.png) | [blend.png](docs/img/blend.png) |
 | 混合權重搜尋與保留集第二次看 | [blend_weights.png](docs/img/en/blend_weights.png) | [blend_weights.png](docs/img/blend_weights.png) |
 | 架構：dfl_44 | [arch_dfl_44.png](docs/img/en/arch_dfl_44.png) | [arch_dfl_44.png](docs/img/arch_dfl_44.png) |

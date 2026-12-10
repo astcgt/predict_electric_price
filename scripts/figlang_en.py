@@ -3,10 +3,10 @@ WHOLE: exact strings. PHRASES: pieces of strings built with f-strings (replaced 
 
 WHOLE = {
     # ---------------------------------------------------------------- build_findings_figures.py
-    "2024 年 366 天怎麼切（每格 = 一個 28 天區塊，最後一塊 30 天）": "How the 366 days of 2024 are split (each cell = one 28-day block; the last block has 30 days)",
-    "2024 開發資料 282 天：每一步拿到全知收益的幾 %（神經網路：兩種子各自排程的平均）": "2024 dev data (282 days): share of perfect-foresight revenue (neural nets: mean of 2 seeds)",
+    "366 天怎麼切（每格 = 一個 28 天區塊，最後一塊 30 天）": "How the 366 days are split (each cell = one 28-day block; the last block has 30 days)",
+    "開發資料 282 天：每一步拿到全知收益的幾 %（神經網路：兩種子各自排程的平均）": "dev data (282 days): share of perfect-foresight revenue (neural nets: mean of 2 seeds)",
     "D（開發第一）：3 個成員 0.375/0.375/0.25": "D (best on dev): 3 members 0.375/0.375/0.25",
-    "Tester 排行榜：另一段沒公開的期間（推算約 367 天，價差約 2024 的 0.7 倍）": "Tester leaderboard: another, unpublished period (about 367 days by inference, price spread about 0.7× 2024)",
+    "Tester 排行榜：另一段沒公開的期間（推算約 367 天，價差約訓練資料的 0.7 倍）": "Tester leaderboard: another, unpublished period (about 367 days by inference, price spread about 0.7× the training data)",
     "tf_03（MSE 最好）": "tf_03 (best MSE)",
     "佔全知收益（%，全知 = 事後知道全年價格的最佳排程）": "Share of perfect-foresight revenue (%; perfect foresight = best schedule knowing all prices in hindsight)",
     "保留": "Hold-out",
@@ -48,7 +48,7 @@ WHOLE = {
     "猜得準 ≠ 賺得多：第一階段的模型大多比「過去 7 天平均」準，收益卻比較低": "More accurate ≠ more revenue: most stage-1 models beat the 7-day average on accuracy but earn less",
     "用途": "Use",
     "目標日的淨負載預測是最值錢的輸入：收益差距的 84%（無損）／92%（有損）來自它，最新一天的價格只佔 16%／8%": "The target-day net-load forecast is the most valuable input: 84% (lossless) / 92% (lossy) of the revenue gap comes from it; the latest day's prices only 16% / 8%",
-    "相對對照多賺（＋）或少賺（－），美元，2024 開發資料": "Gain (+) or loss (−) against the control, USD, 2024 dev data",
+    "相對對照多賺（＋）或少賺（－），美元，開發資料": "Gain (+) or loss (−) against the control, USD, dev data",
     "穩健與保守": "Robust and conservative",
     "第一階段 98 個一般誤差模型（Transformer、MLP、N-BEATS、ridge、LightGBM）": "Stage 1: 98 plain-error models (Transformer, MLP, N-BEATS, ridge, LightGBM)",
     "第一階段：選": "Stage 1: select",
@@ -63,7 +63,7 @@ WHOLE = {
     "過去 7 天平均：誤差 10.6": "7-day average: error 10.6",
     "選完後才看，共看過兩次": "Looked at only after selection, twice in total",
     "配方不動，366 天全部拿來訓練": "Same recipe, trained on all 366 days",
-    "重要廢案：沒有一個方向在 2024 開發資料上贏過對照（列名第二行：對照｜實驗編號）": "Key dead ends: no direction beat its control on the 2024 dev data (second line of each label: control | phase)",
+    "重要廢案：沒有一個方向在開發資料上贏過對照（列名第二行：對照｜實驗編號）": "Key dead ends: no direction beat its control on the dev data (second line of each label: control | phase)",
     "開發": "Dev",
     "開發交叉驗證：10 折，每折拿 1 個開發區塊當考題、其他 9 個訓練（保留區塊完全不碰）": "Dev cross-validation: 10 folds, each tests on 1 dev block and trains on the other 9 (hold-out blocks never touched)",
     "開發資料收益（282 天）": "Dev revenue (282 days)",

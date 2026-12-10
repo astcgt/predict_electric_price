@@ -11,7 +11,7 @@ S1–S5 的 dev 比較已做完（010／020／040／060 稽核通過；030／050
   本檔不加新運算；21_s2b 的 dev 最佳依 000 規則自動成為 S2 家族的 hold-out 代表。
 - **O2 無狀態線上偏差重校正**：051（results/51_s5_online/online.json）在 tf_03 兩種子 ensemble 上，BiasCorrected(shrink=0.25) 的 dev 總收益
   +254（lossless，10 折中 7 折為正）／+204（lossy，8 折為正），小於 2 倍種子雜訊尺 508 → dev 判「無差異」；shrink 0.5 為 +99／+194，1.0 為 −810／−702，
-  OnlineFineTune 為 +15／−795（lossy 的 −795 來自單一天：fold 6 第 24 天、2024-09-05 的 614 美元尖峰日，−833）。
+  OnlineFineTune 為 +15／−795（lossy 的 −795 來自單一天：fold 6 第 24 天、9/5 的 614 美元尖峰日，−833）。
   O2 在 hold-out 上測的是**固定** shrink=0.25 的包裝（不在 hold-out 上挑 shrink），套在每個 forecast 類 hold-out 候選上。
 - **O3 價格水準移動的穩健性 → mean7 混合**：tf_03 用全域（訓練集）價格標準化，隱藏測試集可能是另一年（000）。
   先做 dev 壓力測試：對輸入與真值的電價同時做仿射變換 T ∈ {×0.7, ×1.5, +20, +50 美元/MWh}，比較 tf_03 ensemble、mean7、

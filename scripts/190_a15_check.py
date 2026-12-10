@@ -1,4 +1,4 @@
-"""190 packaging check for the analog member (a15lossy): the packaged library stays at the 2024 price scale while the test run is at
+"""190 packaging check for the analog member (a15lossy): the packaged library stays at the training-data price scale while the test run is at
 about 0.7x; 190_inrun scaled the library together with the run in its x0.7 cells. Rolls out dev 10 + forward 7 folds at x0.7 and identity
 with the library built from the untransformed market (deploy condition) and from the transformed market, next to W1 and the G2 hedge.
 Writes results/190_frame/raw_a15_scale_check.json. usage: python scripts/190_a15_check.py
@@ -22,7 +22,7 @@ def cell(task):
     kind, fi, b, tn = task; fs = FoldSet(kind); fid, fname, days = fs.folds[fi]; mk = transformed(fs.market, tn); spec = fs.specs[b]
     fn, _ = blend_fns(spec, fs.load_members(b, fname), b); raw = lambda o: day0(fn, o); lib = L.library_days(kind, fname)
     out = {"kind": kind, "fold": int(fid), "battery": b, "transform": tn, "W0": float(rollout(mk, days, b, raw)[0])}
-    out["A_fixed_library"] = float(rollout(mk, days, b, raw, AnalogMember(*arrays(fs.market, lib), K=15, mix=0.15))[0])      # library at the 2024 scale (deploy condition)
+    out["A_fixed_library"] = float(rollout(mk, days, b, raw, AnalogMember(*arrays(fs.market, lib), K=15, mix=0.15))[0])      # library at the training-data scale (deploy condition)
     out["A_scaled_library"] = float(rollout(mk, days, b, raw, AnalogMember(*arrays(mk, lib), K=15, mix=0.15))[0])           # library transformed with the run (as read in 190_inrun)
     out["W1"] = float(rollout(mk, days, b, raw, HourBias(0.25, 5))[0]); out["G2"] = float(rollout(mk, days, b, raw, StrategyHedge(b, "hedge", 20.0, 14))[0])
     return out

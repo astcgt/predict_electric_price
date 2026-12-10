@@ -23,7 +23,7 @@ CVaR 規則在 lossless 上比 mean 規則高 460 美元（+0.5%，為種子雜�
 - 覆蓋度：dev 10 個區塊涵蓋 1 月到 12 月（扣除 3 個 hold-out 區塊），每個區塊都被評過
 - 分母／虛無的分布形狀：最佳設定種子平均相對 mean7 的逐折差（美元）：lossless（diff_resid_mean7_h2_cvar_16a8ead2）[−751, −239, −49, −104, −63, −232, −245, −219, −24, −146]、lossy（diff_resid_mean7_h2_median_67952570）[−832, −156, 6, −91, −97, −217, −95, −90, 92, −60]（results/40_s4/audit_stats.json 對 results/00_headroom/headroom.json 的 mean7）
 - 退化檢查：sd = 208.8（lossless）／252.3（lossy），最大相鄰間隔 = 505.9／615.0，主群 sd = 89.36／88.34
-- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 5.66 > 臨界值 3.22，lossless；lossy 6.96 > 3.22）。孤立的那個值都是 fold 0（2024 年 1 月，資料開頭的價格水準轉換；該折情境平均 MAE 25 vs 其他折 5–7），其餘 9 折為主群。多峰時 sd 不是尺度：依預先註冊，尺度改用「種子雜訊尺」（同設定兩種子總收益差的中位數：223 美元 lossless／348 美元 lossy，results/40_s4/audit_stats.json）與「mean7–oracle 差距」；而且 lossless 10 折全負、lossy 8 折負，判定不依賴 sd。
+- 多峰判定：是（postflight shape：最大間隔 ÷ 主群 sd = 5.66 > 臨界值 3.22，lossless；lossy 6.96 > 3.22）。孤立的那個值都是 fold 0（1 月，資料開頭的價格水準轉換；該折情境平均 MAE 25 vs 其他折 5–7），其餘 9 折為主群。多峰時 sd 不是尺度：依預先註冊，尺度改用「種子雜訊尺」（同設定兩種子總收益差的中位數：223 美元 lossless／348 美元 lossy，results/40_s4/audit_stats.json）與「mean7–oracle 差距」；而且 lossless 10 折全負、lossy 8 折負，判定不依賴 sd。
 
 ## 三、背景
 

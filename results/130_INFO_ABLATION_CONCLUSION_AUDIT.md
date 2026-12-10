@@ -21,7 +21,7 @@
 ## 二、資料
 
 - 樣本數：n = 10 個 dev 折（281 天；第 0 天去掉）；15 組 × 2 種子 × 10 折 = 300 次訓練（gpusched 工作 info130_*，15 件 status ok）；B 為 282 天 × 2 電池。hold-out 沒有使用。
-- 覆蓋度：dev 10 塊涵蓋 2024 年各季（results/00_headroom/split.json）；lag 格只在第 0 天退回 lag 0（results/130_info/table.json 的 info_fallback_days = [0]），該天已從所有格去掉。
+- 覆蓋度：dev 10 塊涵蓋各季（results/00_headroom/split.json）；lag 格只在第 0 天退回 lag 0（results/130_info/table.json 的 info_fallback_days = [0]），該天已從所有格去掉。
 - 分母／虛無的分布形狀：逐折「格 − 對照」差（seed-mean，美元）存於 results/130_info/table.json 各格的 per_fold_delta；24 條的 postflight shape 讀數存於 results/130_info/shape_check.json。雜訊尺 Y = max(100, 2 × 15 組 |seed0 − seed1| 中位數) = 232.7／314.3（table.json 的 Y、seed_abs_diffs）。
 - 退化檢查：e1full_mse__lag1 lossless：sd = 77.2，最大相鄰間隔 = 59.6，主群 sd = 57.9；e1full_mse__lag1 lossy：sd = 89.1，最大相鄰間隔 = 89.7，主群 sd = 63.1；e1full_mse__nofc lossless：sd = 54.7，最大相鄰間隔 = 41.7，主群 sd = 45.5；e1full_mse__nofc lossy：sd = 61.8，最大相鄰間隔 = 103.3，主群 sd = 39.4（主結論 12 格的逐折差 sd 39～89、最大相鄰間隔 ÷ 主群 sd 0.86～2.71，e5fourier_dfl__nofc lossless 3.96 例外，見下；全部 24 格存於 results/130_info/shape_check.json）
 - 多峰判定：否（主結論 12 格 nofc／lag1 × 3 骨幹 × 2 電池中 11 格：postflight shape 最大間隔 ÷ 主群 sd = 0.86～2.71 < 臨界值 3.22）；例外與附屬格：e5fourier_dfl__nofc lossless 是（3.96 > 3.22：第 2 折 −264、其餘 −47～−138，十折全負）；lag1_fc 的 e5fourier_dfl 兩電池是（5.73／5.35：第 5、6 折 −80／−94、−66／−84，其餘 ±17）、其餘 4 格否（e1full_mse lossless 3.15 貼近臨界）；y7 的 dfl_44 兩電池是（6.9／10.6：第 0 折 −273／−324、其餘 ±60）、其餘 4 格否。判多峰的格一律不用折間 sd 當尺度，判定只用事先寫死的 Y 與十折符號數（results/130_info/shape_check.json、table.json 的 folds_positive）。

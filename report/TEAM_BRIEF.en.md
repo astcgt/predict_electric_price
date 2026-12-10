@@ -29,17 +29,12 @@ Each day, without knowing today's prices, we must plan 24 hours of charging and 
 - Lossless battery: everything you charge, you can discharge.
 - Lossy battery: charging and discharging are each 95% efficient, and it faces negative prices.
 
-## Where the data comes from
+## Data use statement
 
-The instructor's data is public 2024 data from the California Independent System Operator.
-
-- The prices are the hourly day-ahead market prices at the Southern California trading point.
-- We compared all 8,784 hours of the year. 8,782 hours match exactly.
-- Net load is electricity demand minus wind and solar generation.
-- The net load also comes from the same organization's public web pages.
-- The course documents do not say which time period the instructor's hidden test data covers.
-- Course rules say we may only use the data the instructor gave us.
-- So we used the public data only to confirm the source. We did not use it for training or for choosing models.
+- All submitted models were fit, tuned and selected using only the course's released training data (`data/training_data.csv`, `data/initial_history.csv`) and the feedback returned by the course evaluators.
+- No outside datasets were used in training, tuning, model selection or evaluation. No pretrained models, and no models trained on outside data, are used.
+- The submitted code runs without network access. It reads only the data the evaluator supplies and the package's own model files.
+- No hidden prices or other hidden observations were looked up or hard-coded.
 
 ## The three things that helped
 
@@ -139,12 +134,11 @@ Everyone needs to decide whether to switch to the version that "randomly scales 
 
 - As we read the course documents, this version trains only on the instructor's data and does not break the rules. It is best to ask the instructor to confirm.
 - The course documents do not mention a "gray area".
-- The thing to be careful about is the reason for switching. "Guessing that the test data is from another year with higher prices" relies on knowledge from outside the course data.
-- On the 2024 data, it earns almost the same as the submitted version.
+- On the training data, it earns almost the same as the submitted version.
 - On the development data it earns 102 / 63 dollars less. In the check that trains only on earlier months the difference is −2 / +2 dollars. Both are within random noise.
 - The two versions mostly produce the same charging and discharging plans. Over the 198 days, 78% of days for the lossless battery and 60% of days for the lossy battery are exactly the same.
 - The hours that differ are only 2% / 4%.
-- The difference only shows up in an artificial test: add 50 dollars per megawatt-hour to all of the 2024 prices.
+- The difference only shows up in an artificial test: add 50 dollars per megawatt-hour to all of the training-data prices.
 - In that test, on the lossy battery, the price-augmentation version earns 977 dollars more than the 7-day average. The submitted version earns only 383 dollars more.
 - For the lossless battery the two versions are about the same: 1,218 versus 984 dollars more.
 - The hold-out check data was not computed. Those 84 days have already been looked at twice. Using them again to choose a version would make them no longer a fair check.

@@ -1,4 +1,4 @@
-"""110-E (descriptive, no candidate): how much does net load move the day-ahead price in the course data (2024, 366 days)?
+"""110-E (descriptive, no candidate): how much does net load move the day-ahead price in the course data (366 days)?
 (1) 2-GW binned price curve vs the net-load forecast; (2) within-day slope (day-demeaned price on day-demeaned net-load forecast) by month;
 (3) local slope of the 7-day monotone PWL supply curve at today's forecast, by net-load level; (4) the battery's own price impact
 under these slopes (2.5 MW). Writes results/110_supply/elasticity.json and report/figures/fig18_supply_curve.png.
@@ -56,7 +56,7 @@ fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 ax[0].scatter(F.ravel(), P.ravel(), s=2, alpha=0.15, color="#4a6fa5", label="hourly (forecast GW, price)")
 c = np.array([[r["lo_gw"] + 1, r["median"], r["p10"], r["p90"]] for r in out["binned"]])
 ax[0].plot(c[:, 0], c[:, 1], color="#c0392b", lw=2, label="median per 2 GW bin"); ax[0].fill_between(c[:, 0], c[:, 2], c[:, 3], color="#c0392b", alpha=0.15, label="10-90 %")
-ax[0].set_ylim(-80, 250); ax[0].set_xlabel("day-ahead net-load forecast (GW)"); ax[0].set_ylabel("day-ahead price ($/MWh)"); ax[0].legend(fontsize=8); ax[0].set_title("Price vs net load (2024)")
+ax[0].set_ylim(-80, 250); ax[0].set_xlabel("day-ahead net-load forecast (GW)"); ax[0].set_ylabel("day-ahead price ($/MWh)"); ax[0].legend(fontsize=8); ax[0].set_title("Price vs net load")
 mm = out["within_day_slope_by_month"]
 ax[1].bar(range(1, 13), [mm[m]["slope_usd_per_mwh_per_gw"] for m in range(1, 13)], color="#4a6fa5")
 for m in range(1, 13):

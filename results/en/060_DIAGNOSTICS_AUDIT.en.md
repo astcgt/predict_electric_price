@@ -54,7 +54,7 @@ Conclusion: the mechanism behind "low MAE does not mean high revenue" is "gettin
 
 ## VI. What cannot be claimed
 
-- This mechanism cannot be extrapolated to all markets: it was measured only on this data (2024, a single node), with a 24h LP, under the s0=0 myopic protocol.
+- This mechanism cannot be extrapolated to all markets: it was measured only on this data (a single year, a single node), with a 24h LP, under the s0=0 myopic protocol.
 - Cannot say "getting the ranking right always earns money": the correlation of Spearman ρ with regret is only 0.40–0.60; a large amount of regret still comes from spread magnitude and SoC carry-over.
 - Cannot say the today_linear head has a higher hit rate: tf_03 was not included in this diagnosis; it is only an inference compatible with the 010 results.
 - The regret numbers here (myopic, s0=0) cannot be mapped directly onto rollout revenue (carry-over, s0=5); the two protocols differ.

@@ -21,7 +21,7 @@
 ## 二、資料
 
 - 樣本數：n = 10 個 dev 折（282 天）；GPU 17 組 × 2 種子 × 10 折 = 340 次訓練（gpusched 工作 info140_*，17 件 status ok）；CPU：A 13 個變體（含 ctrl24）、D 7 個變體（含 m=0／k=1）、C0／C1 各 282 天 × 2 電池。hold-out 沒有使用。
-- 覆蓋度：dev 10 塊涵蓋 2024 年各季（results/00_headroom/split.json）；A 的明天預測取自 130 的 lag1_fc／lag1 格（第 0 天退回 lag 0，該天的「明天預測」仍存在，不影響本輪）；區塊最後一天終端 0。
+- 覆蓋度：dev 10 塊涵蓋各季（results/00_headroom/split.json）；A 的明天預測取自 130 的 lag1_fc／lag1 格（第 0 天退回 lag 0，該天的「明天預測」仍存在，不影響本輪）；區塊最後一天終端 0。
 - 分母／虛無的分布形狀：逐折差（美元）存於 results/140_pe/table.json（per_fold_delta）、results/140_chain/ceiling.json（variants.*.per_fold_delta）、results/140_cycles/table.json（per_fold_delta）、results/140_hit/c1.json（per_fold）；全部 70 條（A 26、B／C2 30、D 12、C1 2）的 postflight shape 讀數存於 results/140_pe/shape_check.json（排程完全不變的 17 條記為 degenerate_all_zero）。雜訊尺 Y_B = max(100, 2 × 14 格 |seed0 − seed1| 中位數) = 138.0／157.9（table.json 的 Y_B、seed_abs_diffs；C2 不進中位數）；Y_cpu = 110.8／100（現任 2×種子差）。
 - 退化檢查：pe:e5fourier_dfl__noday lossless：sd = 79.7，最大相鄰間隔 = 247.6，主群 sd = 6.2；pe:dfl_44__t2v lossless：sd = 39.7，最大相鄰間隔 = 41.7，主群 sd = 17.6；chain:H48:lag lossless：sd = 40.2，最大相鄰間隔 = 31.2，主群 sd = 24.5；cycles:D2:m0.5 lossy：sd = 22.3，最大相鄰間隔 = 18.3，主群 sd = 19.7
 - 多峰判定：否（非零 53 條裡 42 條：dfl_44 與 e1full_mse 的 20 格、A 非零 14 條裡 10 條、D 非零 9 條、C1 2 條、e5fourier_dfl rope lossy：postflight shape 最大間隔 ÷ 主群 sd = 0.93～3.08 < 臨界值 3.22）；是的有三類（11 條）：(a) e5fourier_dfl 的 B 格 8 條裡 7 條（3.51～40.09；rope lossy 2.97 否）——第 6 折 seed 0 單獨掉約 490，這些格的判定不用折間 sd，只用事先寫死的 Y_B 與 /ens 對照；(b) chain:T:true_l0.5 兩電池（主群 sd = 0、比值 inf：只有第 0 折非零）；(c) chain:T:true_l1 與 H48:true 的 lossless（3.54：第 0 折 −671、其餘 −263～+59）。(a)(b)(c) 都只描述、不判「高於對照」。

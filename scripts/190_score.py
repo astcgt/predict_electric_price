@@ -151,7 +151,7 @@ def main():
                                "candidates": {k.split("|")[2]: {x: dep[k][x] for x in ("mean_test", "sd_test", "p_gt_0", "p_gt_gap", "pos", "n_blocks")} for k in dep},
                                "note": "selection rule for the upload list only; not an effectiveness claim"}
     chk = OUT / "raw_a15_scale_check.json"
-    if chk.exists():                                        # packaging check of the analog member under its deploy condition (library at the 2024 scale)
+    if chk.exists():                                        # packaging check of the analog member under its deploy condition (library at the training-data scale)
         rs = json.load(open(chk)); T["a15_scale_check"] = {}
         for b in B:
             for tn in ("x0.7", "identity"):

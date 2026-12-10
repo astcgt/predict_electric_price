@@ -25,7 +25,7 @@ from .online import BiasCorrected, past_day_obs
 from .solvers import solve_exact
 from .train import ForecastEnsemble
 
-WEEKEND = (1, 7)        # data convention: 1 = Sunday ... 7 = Saturday (2024-01-01, a Monday, is coded 2)
+WEEKEND = (1, 7)        # data convention: 1 = Sunday ... 7 = Saturday (1/1, a Monday, is coded 2)
 
 
 # --------------------------------------------------------------------------- member loading

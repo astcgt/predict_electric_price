@@ -21,7 +21,7 @@
 ## 二、資料
 
 - 樣本數：n = 10 個 dev 折、7 個前向折、4 條長程 run；候選 R1 2 個 lr（identity 與 +50；長程只 identity）、R2 2 個 lr、R3 seed 0（全變換）與 seed 1（identity），成分 W1、W3、G2 重算；hold-out 沒有使用。
-- 覆蓋度：dev 10 塊涵蓋 2024 各季；前向與長程成員只用更早區塊訓練；R1 的成員複本每折重建；所有有狀態候選 run 開始 assert 狀態為空。
+- 覆蓋度：dev 10 塊涵蓋各季；前向與長程成員只用更早區塊訓練；R1 的成員複本每折重建；所有有狀態候選 run 開始 assert 狀態為空。
 - 分母／虛無的分布形狀：逐折差存於 results/180_rl/table.json；dev／前向 identity、×0.7、+50 的 148 條 postflight shape 讀數存於 results/180_rl/shape_check.json；長程 4 條 run 不做形狀判定。雜訊尺 dev 110.8／100、前向 260／211、Y_long 310／251（事先寫死）。
 - 退化檢查：dev:identity|lossy|R1:spo_lr1e-5：sd = 5.7，最大相鄰間隔 = 5.1，主群 sd = 3.6；fwd:identity|lossless|R1:spo_lr1e-4：sd = 23.0，最大相鄰間隔 = 23.1，主群 sd = 8.7；dev:+50|lossy|R2:lr0.2：sd = 51.7，最大相鄰間隔 = 29.0，主群 sd = 24.0；fwd:identity|lossy|R3:exp3：sd = 6.2，最大相鄰間隔 = 6.1，主群 sd = 4.5
 - 多峰判定：否（結論 1～3 引用的主要格裡非多峰的：所有非多峰格的最大間隔 ÷ 主群 sd = 0.74～4.61，都低於各自的臨界值 3.22（n=10）／4.79（n=7））；是的格另列、只用 Y 與同向折數判：dev identity 無損 R1 lr1e-4（3.93，第 7 折單獨 −95）、R1 lr1e-5（5.04，第 8 折單獨 +29）、R3、有損 R2 lr0.2（3.39）、G2 hedge；dev ×0.7 無損 R3；dev +50 無損 G2、R2 lr0.2、R3；前向 identity 無損 W1 s0.25（5.16）、R2 lr0.2 對 best、R3 seed1、有損 R2 lr0.2 對 best；前向 ×0.7 無損 G2、R2 lr1.0；前向 +50 無損 W1 s0.25、有損 R1 lr1e-4（5.00，折 3～6 +90～+121 對折 0～2 −4～+17）。共 17 格（對 best 的重複不另計），全列在 results/180_rl/shape_check.json。

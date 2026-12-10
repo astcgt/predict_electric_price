@@ -72,7 +72,7 @@ def fig_split():
     dev_ids = [i for i in range(len(bl)) if i not in HOLDOUT_BLOCKS]
     fig, ax = plt.subplots(figsize=(14, 9.6))
     ax.set_xlim(-3.2, 13.2); ax.set_ylim(-3.2, 25.5); ax.axis("off")
-    ax.text(5, 25.0, "2024 年 366 天怎麼切（每格 = 一個 28 天區塊，最後一塊 30 天）", ha="center", fontsize=15, weight="bold")
+    ax.text(5, 25.0, "366 天怎麼切（每格 = 一個 28 天區塊，最後一塊 30 天）", ha="center", fontsize=15, weight="bold")
 
     def row(y, label, colors, texts=None, note=None):
         ax.text(-0.15, y + 0.4, label, ha="right", va="center", fontsize=10.5, color=TXT)
@@ -112,7 +112,7 @@ def fig_split():
     row(y3 - 2.0, "最終模型", ["#5a5a5a"] * 13, ["訓"] * 13, "配方不動，366 天全部拿來訓練")
     ax.text(-0.15, y3 - 3.0, "外部考試", ha="right", fontsize=11.5, weight="bold", color=TXT)
     ax.add_patch(Rectangle((0.04, y3 - 4.2), 12.92, 0.8, facecolor="white", edgecolor=DK, linewidth=1.2, linestyle="--"))
-    ax.text(6.5, y3 - 3.8, "Tester 排行榜：另一段沒公開的期間（推算約 367 天，價差約 2024 的 0.7 倍）", ha="center", va="center", fontsize=9.5,
+    ax.text(6.5, y3 - 3.8, "Tester 排行榜：另一段沒公開的期間（推算約 367 天，價差約訓練資料的 0.7 倍）", ha="center", va="center", fontsize=9.5,
             color=TXT)
     save(fig, "data_split.png")
 
@@ -143,7 +143,7 @@ def fig_results():
     ax.set_yticks(yy); ax.set_yticklabels([r[0] for r in rows], fontsize=9.5)
     ax.set_xlim(94, 100); ax.set_xlabel("佔全知收益（%，全知 = 事後知道全年價格的最佳排程）")
     ax.legend(frameon=False, fontsize=9, loc="upper right")
-    ax.set_title("2024 開發資料 282 天：每一步拿到全知收益的幾 %（神經網路：兩種子各自排程的平均）", fontsize=11, loc="left")
+    ax.set_title("開發資料 282 天：每一步拿到全知收益的幾 %（神經網路：兩種子各自排程的平均）", fontsize=11, loc="left")
     # test leaderboard: distance to first place (user-reported scores, 2026-12-10)
     lead = {"無損": 84738.91, "有損": 73618.79}                        # best score of the other teams
     ups = [("無損", "出貨版", 84434.28, GR), ("無損", "+ 線上偏差修正（lossless_final）", 84568.74, LL),
@@ -298,10 +298,10 @@ def fig_dead():
     ax.axvline(0, color=DK, linewidth=1)
     ax.set_yticks([t for t, _ in ticks]); ax.set_yticklabels([l for _, l in ticks], fontsize=8.2)
     ax.set_xlim(-2900, 300); ax.set_ylim(y, -1.4)
-    ax.set_xlabel("相對對照多賺（＋）或少賺（－），美元，2024 開發資料")
+    ax.set_xlabel("相對對照多賺（＋）或少賺（－），美元，開發資料")
     ax.legend(handles=[Rectangle((0, 0), 1, 1, color=LL), Rectangle((0, 0), 1, 1, color=LY)], labels=["無損", "有損"],
               frameon=False, loc="lower left", fontsize=9)
-    ax.set_title("重要廢案：沒有一個方向在 2024 開發資料上贏過對照（列名第二行：對照｜實驗編號）", fontsize=12, loc="left")
+    ax.set_title("重要廢案：沒有一個方向在開發資料上贏過對照（列名第二行：對照｜實驗編號）", fontsize=12, loc="left")
     save(fig, "dead_ends.png")
 
 

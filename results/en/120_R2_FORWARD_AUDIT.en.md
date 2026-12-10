@@ -10,7 +10,7 @@
 
 1. Replacing the three neural members of the submission blend with their price-augmentation-trained versions (weights unchanged), the /ens total revenue on the 7 forward-chaining folds (198 dev days, trained only on earlier months) is 59,500 / 53,848 dollars versus 59,502 / 53,846 for the submission version, a difference of −2 / +2 dollars, within the noise ruler of 260 / 211 → no difference; both are 96.10% / 96.55% of the forward-fold oracle, and +600 / +872 relative to the 7-day average price (submission +602 / +869).
 2. Why the difference is so small: for the lossless battery the two blend forecasts differ mainly by an overall level (per-fold mean difference +8.7 to +15.8 $/MWh), while the shape after removing each day's mean differs by only 0.6 to 1.4 $/MWh, and the daily LP is almost unaffected by the overall level; for the lossy battery the two blend forecasts differ by 1.2 to 2.0 $/MWh per hour on average. Daily actions of the two versions in their own rollouts: of the 198 days, the schedule is completely identical on 78.3% (lossless) and 60.1% (lossy) of days, and hours whose action differs by more than 0.01 MWh are only 2.0% / 3.8% (action_diff in results/120_r2_forward/diag.json).
-3. Readouts that already existed (not computed by this registration): dev /ens 90,362 / 81,181 (submission 90,464 / 81,244, −102 / −63, within Y_round 152); in the artificial stress test that adds 50 $/MWh to all 2024 prices, +1,218 / +977 relative to the 7-day average (submission +984 / +383). The hold-out was not looked at.
+3. Readouts that already existed (not computed by this registration): dev /ens 90,362 / 81,181 (submission 90,464 / 81,244, −102 / −63, within Y_round 152); in the artificial stress test that adds 50 $/MWh to all training-data prices, +1,218 / +977 relative to the 7-day average (submission +984 / +383). The hold-out was not looked at.
 
 ## I. Method
 
@@ -22,7 +22,7 @@
 ## II. Data
 
 - Sample size: n = 7 forward folds (198 days); two seeds per version; R2 members 3 × 7 folds × 2 seeds = 42 trainings (gpusched job fwd120_r2, status ok). The hold-out was not used.
-- Coverage: dev blocks 4–10, covering the dev blocks of every season of 2024 (results/00_headroom/split.json); the first 3 blocks serve only as training.
+- Coverage: dev blocks 4–10, covering the dev blocks of every season (results/00_headroom/split.json); the first 3 blocks serve only as training.
 - Shape of the denominator / null distribution: per-fold "R2 − submission" differences (/ens, dollars), summary.*.per_fold_delta in results/120_r2_forward/forward.json: lossless [−29.72, 24.43, 18.76, −20.95, −4.51, 13.90, −4.31] (sum −2); lossy [27.38, −10.33, 15.33, −9.90, −10.59, −5.93, −3.76] (sum +2).
 - Degeneracy check: lossless sd = 20.42, largest adjacent gap = 18.21, main-group sd = 12.6; lossy sd = 15, largest adjacent gap = 19.09, main-group sd = 3.08
 - Multimodality check (多峰判定): 是 (yes) (lossy: postflight shape largest gap ÷ main-group sd = 6.2 > critical value 4.79; the first forward fold is +27.4 and the other six folds −10.6 to +15.3; this fold has only 84 days of training; lossless 否 (no), 1.45 < 4.79; values stored in shape_check of results/120_r2_forward/diag.json). When multimodal, the between-fold sd is not a meaningful scale, so the verdict does not use the between-fold sd: the noise ruler is the Y_fwd fixed in advance = max(100, 2 × submission forward |seed0 − seed1|) = 260 / 211; for lossy, dropping that fold, the other six folds sum to −25, still within 211; the verdict does not change.
@@ -52,7 +52,7 @@
 
 ## VI. What cannot be claimed
 
-- Cannot say the R2 version is better on another year or on the instructor's hidden test data: the forward folds are 2024 dev days, and +50 $/MWh is a stress test that artificially shifts the 2024 prices.
+- Cannot say the R2 version is better on another year or on the instructor's hidden test data: the forward folds are dev days, and +50 $/MWh is a stress test that artificially shifts the training-data prices.
 - Cannot say anything using the hold-out: this registration did not look at the hold-out.
 - Cannot say "R2 has been proven equally good": the 198 forward days are dev days, the submission's weights were selected on the dev OOF that includes these days, and R2 reuses the same weights, so the comparison slightly favors the submission; moreover, differences within ±260 cannot be seen on lossless.
 - Cannot say "the instructor said this is a gray area": the course PDF has no such wording; the term comes from our own team brief.
