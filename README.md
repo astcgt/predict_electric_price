@@ -68,7 +68,7 @@ Share of perfect-foresight revenue (lossless / lossy). Compare rows within a col
 | Lossless | `lossless_final2.zip`: hour-bias correction with clipped residuals + in-run fine-tuning | **84,967.97** | 84,738.91 |
 | Lossy | `lossy_final2.zip`: hour-bias correction with clipped residuals | **73,646.93** | 73,618.79 |
 
-The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md), sections 10–14 (section 13: why the two final2 uploads overtook first place).
+The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.en.md](docs/FINAL_MODELS.en.md), sections 10–14 (section 13: why the two final2 uploads overtook first place).
 
 ## What worked
 
@@ -119,6 +119,8 @@ Whether to switch is a team decision; the reasons and numbers are in the [team b
 | One-page overview for teammates | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md) ([PDF](report/TEAM_BRIEF.en.pdf)) | [TEAM_BRIEF.md](report/TEAM_BRIEF.md) ([PDF](report/TEAM_BRIEF.pdf)) |
 | Plain-language summary of every experiment | [TEAM_SUMMARY.en.md](report/TEAM_SUMMARY.en.md) | [TEAM_SUMMARY.md](report/TEAM_SUMMARY.md) |
 | Full experiment record (Exp10–Exp43) | [REPORT.en.md](report/REPORT.en.md) | [REPORT.md](report/REPORT.md) |
+| Final models, the last uploads and why they took first place | [FINAL_MODELS.en.md](docs/FINAL_MODELS.en.md) | [FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md) |
+| Final upload zips and their files | [FINAL_ZIPS_FILES.en.md](docs/FINAL_ZIPS_FILES.en.md) | [FINAL_ZIPS_FILES.zh.md](docs/FINAL_ZIPS_FILES.zh.md) |
 | Submission package | [README.md](submission/README.md) | [README.zh.md](submission/README.zh.md) |
 | Preregistrations and conclusion audits | [results/en/](results/en/) | `results/*_PREREGISTRATION.md`, `results/*_CONCLUSION_AUDIT.md` |
 

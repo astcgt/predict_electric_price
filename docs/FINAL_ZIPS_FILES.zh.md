@@ -1,5 +1,7 @@
 # 最終上傳 zip 與檔案說明
 
+[English](FINAL_ZIPS_FILES.en.md) | **中文**
+
 適用：The Grateful Grid 組員。說明最後要上傳哪兩個 zip、裡面每個檔案在做什麼、刪掉了哪些檔案。
 
 ## 〇、最終狀態（2026-12-10 更新）

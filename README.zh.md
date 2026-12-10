@@ -119,6 +119,8 @@
 | 一頁說明（給組員） | [TEAM_BRIEF.en.md](report/TEAM_BRIEF.en.md)（[PDF](report/TEAM_BRIEF.en.pdf)） | [TEAM_BRIEF.md](report/TEAM_BRIEF.md)（[PDF](report/TEAM_BRIEF.pdf)） |
 | 每個實驗的白話說明 | [TEAM_SUMMARY.en.md](report/TEAM_SUMMARY.en.md) | [TEAM_SUMMARY.md](report/TEAM_SUMMARY.md) |
 | 完整實驗紀錄（Exp10–Exp43） | [REPORT.en.md](report/REPORT.en.md) | [REPORT.md](report/REPORT.md) |
+| 最終模型、最後幾次上傳、為什麼拿到第一 | [FINAL_MODELS.en.md](docs/FINAL_MODELS.en.md) | [FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md) |
+| 最終上傳 zip 與檔案說明 | [FINAL_ZIPS_FILES.en.md](docs/FINAL_ZIPS_FILES.en.md) | [FINAL_ZIPS_FILES.zh.md](docs/FINAL_ZIPS_FILES.zh.md) |
 | 提交套件說明 | [README.md](submission/README.md) | [README.zh.md](submission/README.zh.md) |
 | 預先註冊與結論稽核 | [results/en/](results/en/) | `results/*_PREREGISTRATION.md`、`results/*_CONCLUSION_AUDIT.md` |
 
