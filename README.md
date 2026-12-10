@@ -61,6 +61,15 @@ Share of perfect-foresight revenue (lossless / lossy). Compare rows within a col
 
 ![Hold-out dollars over the 7-day average with 95% intervals](report/figures/team5_holdout.png)
 
+**Test leaderboard** (course Tester, an unreleased period; best of five uploads per track): first on both tracks.
+
+| Track | Our best upload | Score | Best other team |
+|---|---|---|---|
+| Lossless | `lossless_final2.zip`: hour-bias correction with clipped residuals + in-run fine-tuning | **84,967.97** | 84,738.91 |
+| Lossy | `lossy_final2.zip`: hour-bias correction with clipped residuals | **73,646.93** | 73,618.79 |
+
+The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md), sections 10–13.
+
 ## What worked
 
 Only these three things beat the 7-day average consistently.
