@@ -53,7 +53,7 @@ The evaluation program calls our function once per day with 9 inputs, and we ret
 | `tl_spo_a0.5` | Basic Transformer, half scheduling loss and half plain error loss | not used | 0.125 |
 | Day-type average | Not a neural network, a simple average | 0.125 | 0.25 |
 
-![The blend flow on both tracks](img/blend.png)
+![The blend flow on both tracks](img/en/blend.png)
 
 - Lossless uses 3 members, lossy uses 4.
 - `dfl_44` is shared by both tracks; it is the same set of model files.
@@ -65,7 +65,7 @@ The evaluation program calls our function once per day with 9 inputs, and we ret
 
 **In one sentence**: first try every combination of the "8 candidate members" on a 1/4 grid, then fine-tune in steps of 1/8 around the combinations that were effective; at every step, use the nested score to keep "the selection itself" from inflating the result; at the end, use the hold-out once, with a fixed rule, to choose between a few candidates.
 
-![Weight search: the lossless ternary plot and the second look at the hold-out](img/blend_weights.png)
+![Weight search: the lossless ternary plot and the second look at the hold-out](img/en/blend_weights.png)
 
 **Step 1: the candidate pool (8)**
 
@@ -393,7 +393,7 @@ The extra test is computed by `scripts/member_diversity.py` as well, and the res
 
 **Architecture figure**
 
-![dfl_44 architecture figure](img/arch_dfl_44.png)
+![dfl_44 architecture figure](img/en/arch_dfl_44.png)
 
 **Matrix shapes and parameters**
 
@@ -470,7 +470,7 @@ The extra test is computed by `scripts/member_diversity.py` as well, and the res
 
 **Architecture diagram**
 
-![e5fourier_dfl architecture diagram](img/arch_e5fourier_dfl.png)
+![e5fourier_dfl architecture diagram](img/en/arch_e5fourier_dfl.png)
 
 **Matrix shapes and parameters**
 
@@ -550,7 +550,7 @@ The extra test is computed by `scripts/member_diversity.py` as well, and the res
 
 **Architecture diagram**
 
-![e1full_mse architecture diagram](img/arch_e1full_mse.png)
+![e1full_mse architecture diagram](img/en/arch_e1full_mse.png)
 
 **Matrix shapes and parameters**
 
@@ -634,7 +634,7 @@ The other members' today tokens carry only 1 number (the net load forecast). Thi
 
 **Architecture diagram**
 
-![tl_spo_a0.5 architecture diagram](img/arch_tl_spo_a0.5.png)
+![tl_spo_a0.5 architecture diagram](img/en/arch_tl_spo_a0.5.png)
 
 **Matrix shapes and parameters**
 
@@ -701,7 +701,7 @@ The other members' today tokens carry only 1 number (the net load forecast). Thi
 
 **Architecture diagram**
 
-![Day-type average](img/daytype.png)
+![Day-type average](img/en/daytype.png)
 
 
 - If today is a weekday, take the "weekday" days among the past 7 days and average the price at each hour.
@@ -724,7 +724,7 @@ The other members' today tokens carry only 1 number (the net load forecast). Thi
 
 **Training flow diagram**
 
-![SPO+ training flow](img/spo_training.png)
+![SPO+ training flow](img/en/spo_training.png)
 
 Text version (one batch B = 32 days; `w` is the energy bought from the grid each hour, positive = charge, negative = discharge):
 
@@ -808,7 +808,7 @@ Text version (one batch B = 32 days; `w` is the energy bought from the grid each
 
 ### 8.1 How the data is split: training, validation, hold-out, test
 
-![How the 2024 data is split](img/data_split.png)
+![How the 2024 data is split](img/en/data_split.png)
 
 **In one sentence**: 2024 is cut into 13 consecutive blocks. 10 blocks are used to choose models (taking turns as the exam), 3 blocks are locked away for the final check; after the choice is made, the recipe stays fixed and all 366 days are used to retrain; the real score comes from another, unpublished period on the leaderboard.
 
@@ -1119,7 +1119,7 @@ Details: preregistration `results/250_LOSSLESS_FINETUNE_SHOT_PREREGISTRATION.md`
 
 **In one sentence**: not one of the models, blend weights or scheduler was changed. Everything both final2 uploads add is of one kind: "during the evaluation run, use the prices already revealed in the test period to make the forecast adjust to the test period". Our reading: the test is a different period, and models trained on 2024 have systematic biases there; only things that learn during the evaluation run can fix them, which is why it does not show on the 2024 dev data.
 
-![Gap to the best score of the other teams at each step, both tracks](img/results_overview.png)
+![Gap to the best score of the other teams at each step, both tracks](img/en/results_overview.png)
 
 ### 13.1 What each step changed and how much it earned
 
@@ -1197,7 +1197,7 @@ Details: `results/150_LOSSY_GAP_CONCLUSION_AUDIT.md`, `results/190_FRAME_SHIFT_C
 
 ## 14. Results
 
-![Revenue ladder on the dev data and the test leaderboard](img/results_overview.png)
+![Revenue ladder on the dev data and the test leaderboard](img/en/results_overview.png)
 
 **Test leaderboard** (a different, unpublished period; scores reported by teammates)
 
@@ -1236,7 +1236,7 @@ Each one comes with its source (the conclusion audits under `results/`). Numbers
 
 ### Finding 1: Forecasting more accurately does not mean earning more
 
-![Price error and revenue](img/finding_mae_vs_revenue.png)
+![Price error and revenue](img/en/finding_mae_vs_revenue.png)
 
 - In phase one, 95 of the 98 models trained with the plain error loss forecast more accurately than "the average of the past 7 days" (error below 10.6).
 - But 87 of them earned less lossless revenue than the past-7-day average.
@@ -1260,7 +1260,7 @@ Intuition: students learn whatever the exam tests. Test price error, and the mod
 
 ### Finding 3: The most valuable input is "the target day's net load forecast"
 
-![Loss after removing one kind of information](img/finding_information.png)
+![Loss after removing one kind of information](img/en/finding_information.png)
 
 - Three members each ran three ablations, to see how much revenue drops.
 - Remove the target day's net load forecast: down 834 to 1,227.
@@ -1273,7 +1273,7 @@ Intuition: electricity prices follow net load (correlation 0.75). The target day
 
 ### Finding 4: Lossless looks only at shape, lossy also looks at level
 
-![Level test for e5fourier_dfl](img/finding_level.png)
+![Level test for e5fourier_dfl](img/en/finding_level.png)
 
 - Add 7.43 (its average bias) to `e5fourier_dfl`'s forecast for the whole day: lossless revenue does not change at all, lossy drops by 30.
 - Replace each day's level with the true price level (only known afterwards, just a test): lossless still unchanged, lossy up 269.
@@ -1325,7 +1325,7 @@ Why it helps on the test but is invisible on 2024: we have not verified any expl
 
 ## 16. Main dead ends (tried but not adopted)
 
-![Main dead ends](img/dead_ends.png)
+![Main dead ends](img/en/dead_ends.png)
 
 - Each row: compared with its control, how much more (+) or less (−) it earns. Blue = lossless, orange = lossy.
 - Below each row name is the control and the phase number. The conclusion audits are in `results/<number>_*_CONCLUSION_AUDIT.md`.

@@ -2,7 +2,7 @@
 
 Where a number exists in a results file it is read from that file; the remaining numbers are copied from the conclusion audits
 (results/*_CONCLUSION_AUDIT.md, all passing postflight --check) and each one names its audit next to it. Writes docs/img/*.png.
-usage: python scripts/build_findings_figures.py
+usage: python scripts/build_findings_figures.py         (FIG_LANG=en: English labels into docs/img/en/, see scripts/figlang.py)
 """
 import json
 import sys
@@ -19,13 +19,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from bess.data import HOLDOUT_BLOCKS, blocks, load_market  # noqa: E402
 
-OUT = ROOT / "docs/img"
+sys.path.insert(0, str(ROOT / "scripts"))
+import figlang  # noqa: E402
+OUT = figlang.out_dir(ROOT / "docs/img")
 for f in [str(p) for p in Path.home().glob(".local/share/fonts/**/*.otf")] + font_manager.findSystemFonts():
     if "NotoSansTC" in f:
         font_manager.fontManager.addfont(f)
 plt.rcParams.update({"font.family": ["Noto Sans TC", "DejaVu Sans"], "axes.unicode_minus": False, "axes.spines.top": False,
                      "axes.spines.right": False, "axes.edgecolor": "#9a9a9a", "axes.labelcolor": "#333333",
                      "xtick.color": "#555555", "ytick.color": "#555555", "axes.grid": False})
+figlang.install()
 LL, LY = "#257de0", "#f47230"          # categorical slots 1 and 2: lossless, lossy
 AQ, GR, DK, TXT = "#00b894", "#b8b8b8", "#666666", "#191919"
 DEV, HOLD, FWD = "#257de0", "#f2a600", "#00b894"
@@ -364,7 +367,8 @@ def main():
     mr = fig_mae_revenue()
     fig_info(); fig_level(); fig_dead()
     wg = fig_weights()
-    (OUT / "findings_numbers.json").write_text(json.dumps({"results": res, "mae_vs_revenue": mr, "weights": wg}, indent=1,
+    if figlang.LANG == "zh":
+        (OUT / "findings_numbers.json").write_text(json.dumps({"results": res, "mae_vs_revenue": mr, "weights": wg}, indent=1,
                                                           ensure_ascii=False, default=float))
     print(json.dumps({"results": res, "mae_vs_revenue": mr}, indent=1, default=float))
 

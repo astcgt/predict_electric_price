@@ -2,9 +2,10 @@
 
 Reads the shipped checkpoints in submission/saved_models (config, normalisation and every weight tensor), so the shapes and
 parameter counts printed in the figures come from the files that run in the evaluator. Writes docs/img/*.png.
-usage: python scripts/build_model_figures.py
+usage: python scripts/build_model_figures.py            (FIG_LANG=en: English labels into docs/img/en/, see scripts/figlang.py)
 """
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -15,7 +16,9 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
 import torch
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "docs/img"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import figlang  # noqa: E402
+OUT = figlang.out_dir(ROOT / "docs/img")
 MODELS = ROOT / "submission/saved_models"
 
 for f in font_manager.findSystemFonts() + [str(p) for p in Path.home().glob(".local/share/fonts/**/*.otf")]:
@@ -23,6 +26,7 @@ for f in font_manager.findSystemFonts() + [str(p) for p in Path.home().glob(".lo
         font_manager.fontManager.addfont(f)
 plt.rcParams["font.family"] = ["Noto Sans TC", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
+figlang.install()
 
 C = {"in": "#E8EAED", "lin": "#D6E4F5", "emb": "#DCEFD9", "att": "#FBE3C8", "ffn": "#E7DDF3", "norm": "#F1F1F1",
      "out": "#F8D7D3", "frame": "#FAFAFA", "edge": "#5F6368", "hi": "#C5221F", "txt": "#202124", "sub": "#5F6368"}
@@ -275,7 +279,8 @@ def spo_figure():
 def main():
     rows = [member_figure(n, i) for n, i in MEMBERS]
     blend_figure(); daytype_figure(); spo_figure()
-    (OUT / "arch_params.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
+    if figlang.LANG == "zh":
+        (OUT / "arch_params.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False))
     for r in rows:
         print(r)
 
