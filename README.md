@@ -68,7 +68,7 @@ Share of perfect-foresight revenue (lossless / lossy). Compare rows within a col
 | Lossless | `lossless_final2.zip`: hour-bias correction with clipped residuals + in-run fine-tuning | **84,967.97** | 84,738.91 |
 | Lossy | `lossy_final2.zip`: hour-bias correction with clipped residuals | **73,646.93** | 73,618.79 |
 
-The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md), sections 10–13.
+The last uploads were chosen after seeing earlier test scores, so these scores are not unbiased estimates. Details: [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md), sections 10–14 (section 13: why the two final2 uploads overtook first place).
 
 ## What worked
 

@@ -68,7 +68,7 @@
 | 無損 | `lossless_final2.zip`：線上偏差修正（誤差截斷）+ 評測中微調 | **84,967.97** | 84,738.91 |
 | 有損 | `lossy_final2.zip`：線上偏差修正（誤差截斷） | **73,646.93** | 73,618.79 |
 
-最後幾次上傳是看過之前的測試分數才挑的，所以這些分數不是無偏的估計。細節見 [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md) 第十到十三節。
+最後幾次上傳是看過之前的測試分數才挑的，所以這些分數不是無偏的估計。細節見 [docs/FINAL_MODELS.zh.md](docs/FINAL_MODELS.zh.md) 第十到十四節（第十三節：兩個 final2 為什麼能逆襲）。
 
 ## 有用的三件事
 
