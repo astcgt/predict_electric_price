@@ -19,7 +19,7 @@
 - **Main findings**: mean7 already reaches **95.1% (lossless) / 94.4% (lossy)** of oracle; the 48h-lookahead perfect foresight = the full-horizon optimum, and the 24h myopic one is only 1.2% / 1.0% lower → **the room that forecasting can win is only $4,546 / $4,686, and the ceiling of multi-day planning is only about 1%**. Every later method must first beat the mean7 floor. (figure fig1_headroom)
 
 ## Exp11 – Strategy S1: large architecture search for predict-then-optimize (PTO) (10_s1)
-- **What was tested**: 88 configurations × 10 folds × 2 seeds (1,360 training runs): Transformer (3 heads: today_linear / decoder / flat_mlp, 1–4 layers, d 32–256, hist 1–7 days, MSE / Huber / pinball, dropout / weight decay / epochs), MLP, N-BEATSx-lite, plus ridge / LightGBM controls. Evaluated on dev revenue and MAE.
+- **What was tested**: 88 configurations (68 neural configurations × 10 folds × 2 seeds, 1,360 training runs in total, plus 20 ridge/LightGBM controls × 10 folds): Transformer (3 heads: today_linear / decoder / flat_mlp, 1–4 layers, d 32–256, hist 1–7 days, MSE / Huber / pinball, dropout / weight decay / epochs), MLP, N-BEATSx-lite, plus ridge / LightGBM controls. Evaluated on dev revenue and MAE.
 - **Main findings**:
   - **Only the Transformer with the today_linear head beats mean7** (each hourly token directly reads out that hour's price); the best, tf_03 (hist 2, d128, 3 layers, MSE, 100 epochs), gets lossless 89,879 (+0.8%), lossy 80,529 (+1.3%), = 95.9% / 95.7% of oracle.
   - **Adding a decoder (one of the user's ideas) is actually worse**: the decoder / flat_mlp heads are all below mean7 (82k–87k); MLP, N-BEATSx, ridge and LightGBM are also all below mean7.

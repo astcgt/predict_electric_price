@@ -19,7 +19,7 @@
 - **主要發現**：mean7 已拿到 oracle 的 **95.1%（lossless）／94.4%（lossy）**；48h 前瞻完美預知 = 全程最適，24h 短視只少 1.2%／1.0% → **預測可爭取的空間只有 4,546／4,686 美元，多日規劃的天花板只有約 1%**。所有後續方法都必須先打敗 mean7 這個地板。（圖 fig1_headroom）
 
 ## Exp11 – 策略 S1：預測後最適化（PTO）的架構大搜尋（10_s1）
-- **測試內容**：88 組設定 × 10 折 × 2 種子（1,360 次訓練）：Transformer（3 種 head：today_linear／decoder／flat_mlp、1–4 層、d 32–256、hist 1–7 天、MSE／Huber／pinball、dropout／weight decay／epochs）、MLP、N-BEATSx-lite，加上 ridge／LightGBM 對照。評 dev 收益與 MAE。
+- **測試內容**：88 組設定（68 組神經網路 × 10 折 × 2 種子，共 1,360 次訓練；另 20 組 ridge／LightGBM 對照 × 10 折）：Transformer（3 種 head：today_linear／decoder／flat_mlp、1–4 層、d 32–256、hist 1–7 天、MSE／Huber／pinball、dropout／weight decay／epochs）、MLP、N-BEATSx-lite，加上 ridge／LightGBM 對照。評 dev 收益與 MAE。
 - **主要發現**：
   - **只有 today_linear head 的 Transformer 超過 mean7**（每小時 token 直接讀出該小時價格）；最佳 tf_03（hist 2、d128、3 層、MSE、100 epochs）lossless 89,879（+0.8%）、lossy 80,529（+1.3%），= oracle 的 95.9%／95.7%。
   - **加 decoder（使用者的點子之一）反而更差**：decoder／flat_mlp head 全部低於 mean7（82k–87k）；MLP、N-BEATSx、ridge、LightGBM 也都低於 mean7。
